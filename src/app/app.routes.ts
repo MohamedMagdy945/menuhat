@@ -596,7 +596,14 @@ export const routes: Routes = [
                         (m) => m.AdminProductFormComponent,
                     ),
             },
-            { path: 'users', data: { title: 'المستخدمين' }, loadComponent: loadAdminPlaceholder },
+            {
+                path: 'users',
+                data: { title: 'المستخدمين' },
+                loadComponent: () =>
+                    import('./features/admin-panel/users/admin-users.component').then(
+                        (m) => m.AdminUsersComponent,
+                    ),
+            },
             { path: 'orders', data: { title: 'الطلبات' }, loadComponent: loadAdminPlaceholder },
             { path: 'reports', data: { title: 'التقارير' }, loadComponent: loadAdminPlaceholder },
             { path: 'settings', data: { title: 'الإعدادات' }, loadComponent: loadAdminPlaceholder }

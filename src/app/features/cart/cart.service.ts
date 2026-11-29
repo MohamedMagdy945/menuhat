@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal, computed } from '@angular/core';
 import { Observable, switchMap, tap, finalize } from 'rxjs';
 import { environment } from '../../core/environments/environment';
+import { ToastService } from '../../core/services/toast.service';
+import { UserDataService } from '../../core/services/userData.service';
 import { AddCartItem } from './models/add-cart-item.model';
 import { AddCartResponse } from './models/add-cart-response.model';
 import { CartMenuItem } from './models/cart-menu-item.model';
@@ -12,6 +14,8 @@ import { CartMenuResponse } from './models/cart-menu-response.model';
 })
 export class CartService {
   private readonly _http = inject(HttpClient);
+  private readonly _userData = inject(UserDataService);
+  private readonly _toast = inject(ToastService);
 
   // Reactive state management
   readonly cartData = signal<CartMenuResponse | null>(null);
@@ -54,6 +58,16 @@ export class CartService {
     return this.AddItemsToCart(items).pipe(
       switchMap(() => this.GetCartsByUserId())
     );
+  }
+
+  /**
+   * Call before adding to the cart: returns false (and shows a warning toast) when the user is
+   * not logged in — the cart endpoints need a token.
+   */
+  ensureCanAddToCart(): boolean {
+    if (this._userData.isAuthenticated()) return true;
+    this._toast.warning('يجب تسجيل الدخول أولاً لإضافة المنتجات إلى السلة');
+    return false;
   }
 
   addItem(newItem: AddCartItem): Observable<CartMenuResponse> {

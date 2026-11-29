@@ -77,6 +77,7 @@ export class FavoriteDropdownComponent {
 
   addToCart(item: FavoriteProduct, event: Event): void {
     event.stopPropagation();
+    if (!this._cart.ensureCanAddToCart()) return;
     this._cart
       .addItem({ productId: item.id, productPriceId: null, quantity: 1, serial: item.serial ?? '' })
       .subscribe({

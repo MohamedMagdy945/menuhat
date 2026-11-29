@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { AdminDashboardService } from './admin-dashboard.service';
+import { AdminTopVisitedRestaurantComponent } from './components/top-visited-restaurant/top-visited-restaurant.component';
 import { AdminStatCard } from './models/admin-stat-card.model';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [DecimalPipe, NgTemplateOutlet],
+  imports: [DecimalPipe, AdminTopVisitedRestaurantComponent],
   templateUrl: './admin-dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -16,7 +17,8 @@ export class AdminDashboardComponent implements OnInit {
   readonly isLoading = this._dashboardService.isLoading;
   readonly error = this._dashboardService.error;
 
-  readonly menuCards: AdminStatCard[] = [
+  /** All stat tiles, shown in one grid. */
+  readonly cards: AdminStatCard[] = [
     {
       key: 'subscribedMenusCount',
       label: 'منيوهات مشتركة',
@@ -41,9 +43,6 @@ export class AdminDashboardComponent implements OnInit {
       icon: 'delete',
       iconClasses: 'bg-rose-50 text-rose-500',
     },
-  ];
-
-  readonly peopleCards: AdminStatCard[] = [
     {
       key: 'usersCount',
       label: 'المستخدمين',
@@ -56,9 +55,6 @@ export class AdminDashboardComponent implements OnInit {
       icon: 'moped',
       iconClasses: 'bg-violet-50 text-violet-600',
     },
-  ];
-
-  readonly complaintCards: AdminStatCard[] = [
     {
       key: 'newComplaintsCount',
       label: 'شكاوى جديدة',

@@ -10,7 +10,7 @@
          Restaurant Hero Card
     ========================== -->
 
-  <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white">
+  <div class="relative overflow-hidden rounded-2xl bg-white">
 
     <!-- Top Restaurant Banner -->
     <div class="relative h-44 w-full overflow-hidden md:h-65">
@@ -33,13 +33,13 @@
         <!-- Right Side (in RTL): Logo + Restaurant Info -->
         <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
           <!-- Restaurant Logo -->
-          <div class="relative h-22 w-22 shrink-0 overflow-hidden rounded-2xl
-                 border-3 border-white bg-white shadow-md sm:-mt-16 sm:h-28 sm:w-28 md:h-30 md:w-30">
+          <div class="relative h-22 w-22 shrink-0 overflow-hidden rounded-full
+                 shadow-md sm:-mt-16 sm:h-28 sm:w-28 md:h-30 md:w-30">
             @if (data.main.logoURL) {
             <img [src]="filesUrl + data.main.logoURL" (error)="$any($event.target).src = '/images/default-restaurant.png'" [alt]="data.main.clientName"
               class="h-full w-full rounded-full object-cover" />
             } @else {
-            <div class="flex h-full w-full items-center justify-center rounded-full
+            <div class="flex h-full w-full items-center justify-center 
                      bg-linear-to-tr from-orange-500 to-amber-500
                      text-2xl font-extrabold text-white sm:text-3xl">
               {{ data.main.clientName.charAt(0) }}
@@ -190,22 +190,22 @@
       <div class="flex overflow-x-auto text-sm font-bold text-gray-500 whitespace-nowrap">
         <button class="px-3 py-2 transition-colors border-b-2"
           [class]="activeTab() === 'menu' ? 'border-orange-500 text-orange-500' : 'border-transparent'"
-          (click)="activeTab.set('menu')">
+          (click)="openTab('menu')">
           المنيو
         </button>
         <button class="px-3 py-3  transition-colors border-b-2"
           [class]="activeTab() === 'most-ordered' ? 'border-orange-500 text-orange-500' : 'border-transparent'"
-          (click)="activeTab.set('most-ordered')">
+          (click)="openTab('most-ordered')">
           الأكثر طلباً
         </button>
         <button class="px-3 py-3  transition-colors border-b-2"
           [class]="activeTab() === 'images' ? 'border-orange-500 text-orange-500' : 'border-transparent'"
-          (click)="activeTab.set('images')">
+          (click)="openTab('images')">
           الصور
         </button>
         <button class="px-3 py-3  transition-colors border-b-2"
           [class]="activeTab() === 'reviews' ? 'border-orange-500 text-orange-500' : 'border-transparent'"
-          (click)="activeTab.set('reviews')">
+          (click)="openTab('reviews')">
           التقييمات
         </button>
       </div>
@@ -263,9 +263,37 @@
       <p class="py-12 text-center text-sm text-gray-500">لا توجد منتجات في هذا القسم حاليًا</p>
       }
       } @else if (activeTab() === 'most-ordered') {
-      <p class="py-12 text-center text-sm text-gray-500">محتوى الأكثر طلباً (قريباً)</p>
+      @if (isPopularLoading()) {
+      <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7" role="status" aria-label="جاري التحميل">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xs">
+          <div class="h-26 bg-slate-100 animate-pulse"></div>
+          <div class="space-y-2 px-3 py-2">
+            <span class="block h-3.5 w-3/4 rounded bg-slate-100 animate-pulse"></span>
+            <span class="block h-3.5 w-1/3 rounded bg-slate-100 animate-pulse"></span>
+          </div>
+        </div>
+        }
+      </div>
+      } @else if (popularError()) {
+      <div class="py-12 text-center space-y-3">
+        <p class="text-sm text-red-500" role="alert">{{ popularError() }}</p>
+        <button type="button" (click)="loadPopularProducts()"
+          class="bg-orange-500 text-white font-bold text-sm px-5 py-2.5 rounded-xl cursor-pointer">
+          إعادة المحاولة
+        </button>
+      </div>
+      } @else if (popularProducts()?.length) {
+      <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7">
+        @for (product of popularProducts(); track product.id) {
+        <app-restaurant-menu-item-card [item]="product"></app-restaurant-menu-item-card>
+        }
+      </div>
+      } @else {
+      <p class="py-12 text-center text-sm text-gray-500">لا توجد منتجات الأكثر طلباً حاليًا</p>
+      }
       } @else if (activeTab() === 'images') {
-      <p class="py-12 text-center text-sm text-gray-500">محتوى الصور (قريباً)</p>
+      <app-restaurant-gallery [menuId]="data.main.id"></app-restaurant-gallery>
       } @else if (activeTab() === 'reviews') {
       <app-restaurant-ratings [serial]="data.main.serial"></app-restaurant-ratings>
       }

@@ -7,6 +7,8 @@ import { environment } from '../environments/environment';
 export const ADMIN_API_ENDPOINTS = {
   /** GET → AdminDashboardStats */
   dashboardStats: `${environment.apiUrl}/Admin/GetDashboardStats`,
+  /** GET (no params; admin token) → { result: AdminTopVisitedRestaurant } — the most visited restaurant */
+  topVisits: `${environment.apiUrl}/Admin/GetTopVisits`,
   /** GET (paged, filterable) → AdminMenusResponse */
   allMenus: `${environment.apiUrl}/Admin/GetAllMenu`,
   /** GET /{id} → { result: menu (has orderConditionId, no address), rank, totalCount } */
@@ -94,4 +96,11 @@ export const ADMIN_API_ENDPOINTS = {
   deleteProductPhoto: `${environment.apiUrl}/Admin/DeletePhotoProduct`,
   /** DELETE /{id} — removes the product */
   deleteProduct: `${environment.apiUrl}/Admin/DeleteProduct`,
+
+  // ---------- Users ----------
+  /** GET (paged) ?SortField=id&PageNumber&PageSize&SearchValue&UserTypeId&GovernmentId&CityId
+   *  → { items: AdminUser[], itemsCount, totalPages } */
+  allUsers: `${environment.apiUrl}/Admin/GetUsers`,
+  /** DELETE /{id} — removes the user */
+  deleteUser: `${environment.apiUrl}/Admin/DeleteUser`,
 } as const;

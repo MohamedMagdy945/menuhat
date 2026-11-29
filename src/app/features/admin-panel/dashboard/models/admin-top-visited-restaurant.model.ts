@@ -1,0 +1,45 @@
+/** The restaurant of GET /Admin/GetTopVisits (`result`). */
+export interface AdminTopVisitedRestaurant {
+  id: number;
+  rowNo: number | null;
+  no: number | null;
+  userId: number | null;
+  fullName: string | null;
+  clientName: string | null;
+  clientName_En: string | null;
+  serial: string | null;
+  governmentId: number | null;
+  government_Ar: string | null;
+  government_En: string | null;
+  cityId: number | null;
+  city_Ar: string | null;
+  city_En: string | null;
+  address: string | null;
+  address_En: string | null;
+  fieldId: number | null;
+  field_Ar: string | null;
+  field_En: string | null;
+  fieldImageUrl: string | null;
+  createdDate: string | null;
+  expireDate: string | null;
+  notes: string | null;
+  pdfURL: string | null;
+  logoURL: string | null;
+  coverURL: string | null;
+  qrCodePath: string | null;
+  hasNoImage: boolean | null;
+  latitude: number | null;
+  longitude: number | null;
+  orderConditionId: number | null;
+  orderConditions_Ar: string | null;
+  orderConditions_En: string | null;
+  rate: number | null;
+  visitsCount: number | null;
+  isSponser: boolean | null;
+  fromTime: string | null;
+  toTime: string | null;
+  isVisable: boolean | null;
+  isOpen: boolean | null;
+  statusOpen: number | null;
+  deliveryCompanies: unknown;
+}

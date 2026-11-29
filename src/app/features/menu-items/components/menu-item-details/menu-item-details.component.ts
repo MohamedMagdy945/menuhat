@@ -227,6 +227,7 @@ export class MenuItemDetailsComponent implements OnInit {
     const currentItem = this.item();
     const productId = this.getProductId();
     if (this.isAddingToCart() || !currentItem || !productId) return;
+    if (!this._cartService.ensureCanAddToCart()) return;
 
     this.isAddingToCart.set(true);
 

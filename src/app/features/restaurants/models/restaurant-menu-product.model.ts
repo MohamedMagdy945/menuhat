@@ -1,3 +1,5 @@
+import { ProductDetailItem } from '../../menu-items/models/product-detail-item.model';
+
 export interface RestaurantMenuProduct {
   id: number;
   no: number;
@@ -15,5 +17,6 @@ export interface RestaurantMenuProduct {
   isOffer: boolean;
   discountPercentage: number;
   isFavorite: boolean;
-  details: unknown[];
+  /** Sizes; empty when the product has a single price. */
+  details: ProductDetailItem[];
 }

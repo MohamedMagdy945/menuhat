@@ -30,7 +30,7 @@
 
   @if (error() && !stats()) {
     <!-- Error -->
-    <div class="bg-white rounded-2xl p-8 text-center space-y-3">
+    <div class="bg-white rounded-2xl p-8 text-center space-y-3 shadow-xs">
       <span class="material-symbols-sharp text-4xl text-rose-400">error</span>
       <p class="text-sm font-semibold text-slate-700">{{ error() }}</p>
       <button
@@ -42,62 +42,10 @@
       </button>
     </div>
   } @else {
-    <!-- Menus -->
-    <ng-container
-      *ngTemplateOutlet="
-        group;
-        context: {
-          title: 'المنيوهات',
-          icon: 'restaurant_menu',
-          cards: menuCards,
-          cols: 'sm:grid-cols-2 xl:grid-cols-4',
-        }
-      "
-    />
-
-    <!-- People -->
-    <ng-container
-      *ngTemplateOutlet="
-        group;
-        context: {
-          title: 'المستخدمين',
-          icon: 'group',
-          cards: peopleCards,
-          cols: 'sm:grid-cols-2 xl:grid-cols-4',
-        }
-      "
-    />
-
-    <!-- Complaints (own row) -->
-    <ng-container
-      *ngTemplateOutlet="
-        group;
-        context: {
-          title: 'الشكاوى',
-          icon: 'support_agent',
-          cards: complaintCards,
-          cols: 'sm:grid-cols-2 xl:grid-cols-4',
-        }
-      "
-    />
-  }
-</div>
-
-<!-- A titled group of stat tiles -->
-<ng-template #group let-title="title" let-icon="icon" let-cards="cards" let-cols="cols">
-  <section class="space-y-3">
-    <div class="flex items-center gap-2.5">
-      <div
-        class="w-9 h-9 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0 border border-orange-100"
-      >
-        <span class="material-symbols-sharp text-[20px]">{{ icon }}</span>
-      </div>
-      <h2 class="text-base font-semibold text-gray-900">{{ title }}</h2>
-    </div>
-
-    <div class="grid grid-cols-1 gap-4" [class]="cols">
+    <!-- All stat tiles -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       @for (card of cards; track card.key) {
-        <div class="bg-white rounded-2xl p-5 flex items-center gap-4">
+        <div class="bg-white rounded-2xl p-5 flex items-center gap-4 shadow-xs">
           <div
             class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
             [class]="card.iconClasses"
@@ -117,5 +65,8 @@
         </div>
       }
     </div>
-  </section>
-</ng-template>
+  }
+
+  <!-- Most visited restaurant (own request, under the stat cards) -->
+  <app-admin-top-visited-restaurant />
+</div>
