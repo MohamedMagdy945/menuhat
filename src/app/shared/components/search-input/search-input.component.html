@@ -1,6 +1,11 @@
 <!-- Same field style as app-form-input (slate-50 → white + orange border on focus). -->
 <div
-  class="group relative flex w-full items-center rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 transition-colors duration-200 focus-within:border-orange-500 focus-within:bg-white"
+  class="group relative flex w-full items-center border-[1.5px] transition-colors duration-200 focus-within:border-orange-500 focus-within:bg-white"
+  [class]="
+    variant() === 'pill'
+      ? 'rounded-full border-transparent bg-white shadow-[0_2px_12px_rgba(15,23,42,0.08)]'
+      : 'rounded-2xl border-slate-200 bg-slate-50'
+  "
 >
   <span
     class="pointer-events-none absolute right-3.5 flex items-center justify-center text-slate-400 transition-colors duration-200 group-focus-within:text-orange-500"

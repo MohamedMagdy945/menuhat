@@ -9,7 +9,7 @@ import { FormSelectComponent } from '../../../../../shared/components/form-selec
 import { LoadingButtonComponent } from '../../../../../shared/components/loading-button/loading-button.component';
 import { FormSelectOption } from '../../../../../shared/models/form-select-option.model';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
-import { AdminCategoriesService } from '../../../categories/admin-categories.service';
+import { AdminCategoriesService } from '../../../restaurants/admin-categories.service';
 import { AdminRestaurantsService } from '../../../restaurants/admin-restaurants.service';
 import { AdminRestaurantMediaFieldComponent } from '../../../restaurants/components/restaurant-media-field/restaurant-media-field.component';
 import { ConfirmModalComponent } from '../../../restaurants/modals/confirm-modal/confirm-modal.component';

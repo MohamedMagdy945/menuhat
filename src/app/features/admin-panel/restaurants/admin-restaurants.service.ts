@@ -11,6 +11,8 @@ import { AdminMenuPreparedInsert } from './models/admin-menu-prepared-insert.mod
 import { AdminMenuCreateRequest } from './models/admin-menu-create-request.model';
 import { AdminMenuFilePayload } from './models/admin-menu-file-payload.model';
 import { AdminMenuRecord } from './models/admin-menu-record.model';
+import { AdminOrder } from './models/admin-order.model';
+import { AdminOrdersResponse } from './models/admin-orders-response.model';
 
 @Injectable({
   providedIn: 'root',
@@ -98,5 +100,29 @@ export class AdminRestaurantsService {
   /** DELETE /Admin/SoftDeleteMenu/{id} — can be restored later (RestoreMenu). */
   softDeleteMenu(id: number): Observable<unknown> {
     return this._http.delete(`${ADMIN_API_ENDPOINTS.softDeleteMenu}/${id}`);
+  }
+
+  /** PUT /Admin/SetVisable|SetUnVisable/{serial} — shows or hides the restaurant for customers. */
+  setVisibility(serial: string, visible: boolean): Observable<unknown> {
+    const base = visible ? ADMIN_API_ENDPOINTS.setMenuVisible : ADMIN_API_ENDPOINTS.setMenuHidden;
+    return this._http.put(`${base}/${encodeURIComponent(serial)}`, null);
+  }
+
+  /** GET /Admin/GetAllOrders?MenuId — newest orders of one restaurant (one big page). */
+  getMenuOrders(menuId: number, pageSize = 200): Observable<AdminOrdersResponse> {
+    const params = new HttpParams()
+      .set('SortField', 'id')
+      .set('SortDirection', 'desc')
+      .set('PageNumber', 1)
+      .set('PageSize', pageSize)
+      .set('MenuId', menuId);
+    return this._http
+      .get<{ items?: AdminOrder[]; itemsCount?: number }>(ADMIN_API_ENDPOINTS.allOrders, { params })
+      .pipe(
+        map((res) => ({
+          items: Array.isArray(res?.items) ? res.items : [],
+          itemsCount: res?.itemsCount ?? 0,
+        })),
+      );
   }
 }

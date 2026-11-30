@@ -6,9 +6,10 @@ import { ToastService } from '../../../../../core/services/toast.service';
 import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
 import { LoadingButtonComponent } from '../../../../../shared/components/loading-button/loading-button.component';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
-import { AdminRestaurantsService } from '../../../restaurants/admin-restaurants.service';
-import { AdminRestaurantMediaFieldComponent } from '../../../restaurants/components/restaurant-media-field/restaurant-media-field.component';
-import { ConfirmModalComponent } from '../../../restaurants/modals/confirm-modal/confirm-modal.component';
+import { AdminRestaurantsService } from '../../admin-restaurants.service';
+import { AdminRestaurantMediaFieldComponent } from '../restaurant-media-field/restaurant-media-field.component';
+import { ConfirmModalComponent } from '../../modals/confirm-modal/confirm-modal.component';
+import { RestaurantPageStore } from '../../restaurant-page.store';
 import { AdminCategoriesService } from '../../admin-categories.service';
 import { AdminCategory } from '../../models/admin-category.model';
 
@@ -16,9 +17,10 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 /**
  * Add / edit a sub category of a main category.
- * - `/admin/categories/:id/subcategories/new`: GetMainCategory/{id} → GetMenu/{menuId} (serial)
+ * Rendered inside the restaurant page (`/admin/restaurants/:serial/edit/categories/…`).
+ * - `…/categories/:id/subcategories/new`: GetMainCategory/{id} → GetMenu/{menuId} (serial)
  *   + PreparedForInsertSubCategory → PostSubCategory/{serial}.
- * - `/admin/categories/:id/subcategories/:subId/edit`: GetSubCategory/{subId} → PutSubCategory/{subId};
+ * - `…/categories/:id/subcategories/:subId/edit`: GetSubCategory/{subId} → PutSubCategory/{subId};
  *   photo saved immediately (UpdatePhotoSubCategory / DeletePhotoSubCategory).
  */
 @Component({
@@ -40,11 +42,15 @@ export class AdminSubCategoryFormComponent implements OnInit {
   private readonly _toast = inject(ToastService);
   private readonly _router = inject(Router);
   private readonly _fb = inject(FormBuilder);
+  private readonly _store = inject(RestaurantPageStore);
 
   private readonly _params = inject(ActivatedRoute).snapshot.paramMap;
   readonly mainId = Number(this._params.get('id')) || 0;
   private readonly _subId = Number(this._params.get('subId')) || 0;
   readonly isEdit = !!this._subId;
+  /** Back to the sub categories of the main category. */
+  readonly backLink = this._store.link('categories', this.mainId, 'subcategories');
+  readonly categoriesLink = this._store.link('categories');
 
   readonly isLoading = signal(true);
   readonly notFound = signal(false);
@@ -160,7 +166,7 @@ export class AdminSubCategoryFormComponent implements OnInit {
       next: () => {
         this.isSaving.set(false);
         this._toast.success(this.isEdit ? 'تم تحديث القسم الفرعي' : 'تم إضافة القسم الفرعي');
-        this._router.navigate(['/admin/categories', this.mainId, 'subcategories']);
+        this._router.navigate(this.backLink);
       },
       error: (err) => {
         console.error('Failed to save sub category:', err);

@@ -21,16 +21,14 @@
     @if (menu(); as m) {
       <div class="flex flex-wrap items-center gap-2">
         <a
-          routerLink="/admin/categories"
-          [queryParams]="{ menuId: m.id ?? m.menuId }"
+          [routerLink]="['/admin/restaurants/menu', m.id ?? m.menuId, 'edit', 'categories']"
           class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs"
         >
           <span class="material-symbols-sharp text-base text-orange-500">category</span>
           <span>الأقسام</span>
         </a>
         <a
-          routerLink="/admin/categories/new"
-          [queryParams]="{ menuId: m.id ?? m.menuId }"
+          [routerLink]="['/admin/restaurants/menu', m.id ?? m.menuId, 'edit', 'categories', 'new']"
           class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs"
         >
           <span class="material-symbols-sharp text-base text-orange-500">add</span>

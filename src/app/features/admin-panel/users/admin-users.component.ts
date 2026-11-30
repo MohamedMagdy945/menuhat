@@ -10,6 +10,14 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { USER_TYPES } from '../../../core/constants/user-types.constants';
+import { Router } from '@angular/router';
+import {
+  ADMIN_USER_TYPE_CLASSES,
+  ADMIN_USER_TYPE_FALLBACK_CLASS,
+  ADMIN_USER_TYPE_LABELS,
+  isAdminUserPhotoPath,
+  toAdminUserInitials,
+} from './admin-user-type.constants';
 import { ToastService } from '../../../core/services/toast.service';
 import { SearchInputComponent } from '../../../shared/components/search-input/search-input.component';
 import { ConfirmModalComponent } from '../restaurants/modals/confirm-modal/confirm-modal.component';
@@ -21,18 +29,6 @@ import { AdminUserTypeOption } from './models/admin-user-type-option.model';
 
 const PAGE_SIZE = 20;
 
-const TYPE_LABELS: Record<number, string> = {
-  [USER_TYPES.owner]: 'صاحب مطعم',
-  [USER_TYPES.admin]: 'مدير',
-  [USER_TYPES.customer]: 'عميل',
-};
-
-const TYPE_CLASSES: Record<number, string> = {
-  [USER_TYPES.owner]: 'bg-orange-50 text-orange-700 border-orange-100',
-  [USER_TYPES.admin]: 'bg-violet-50 text-violet-700 border-violet-100',
-  [USER_TYPES.customer]: 'bg-sky-50 text-sky-700 border-sky-100',
-};
-
 /** Admin users list — GET /Admin/GetUsers (search, user-type filter, paging, delete). */
 @Component({
   selector: 'app-admin-users',
@@ -43,6 +39,7 @@ const TYPE_CLASSES: Record<number, string> = {
 export class AdminUsersComponent {
   private readonly _usersService = inject(AdminUsersService);
   private readonly _toast = inject(ToastService);
+  private readonly _router = inject(Router);
 
   readonly typeOptions: AdminUserTypeOption[] = [
     { id: null, label: 'الكل' },
@@ -83,14 +80,16 @@ export class AdminUsersComponent {
         id: u.id,
         name,
         username: u.username?.trim() || null,
-        initials: toInitials(name),
+        initials: toAdminUserInitials(name),
         photoUrl:
-          broken.has(u.id) || !isPhotoPath(u.photoURL) ? '' : resolveAdminFileUrl(u.photoURL),
+          broken.has(u.id) || !isAdminUserPhotoPath(u.photoURL)
+            ? ''
+            : resolveAdminFileUrl(u.photoURL),
         mobile: u.mobile?.trim() || null,
         email: u.email?.trim() || null,
         location: location || null,
-        typeLabel: TYPE_LABELS[typeId] ?? 'غير محدد',
-        typeClass: TYPE_CLASSES[typeId] ?? 'bg-slate-50 text-slate-600 border-slate-100',
+        typeLabel: ADMIN_USER_TYPE_LABELS[typeId] ?? 'غير محدد',
+        typeClass: ADMIN_USER_TYPE_CLASSES[typeId] ?? ADMIN_USER_TYPE_FALLBACK_CLASS,
         insertDate: u.insertDate,
       };
     });
@@ -182,11 +181,17 @@ export class AdminUsersComponent {
       });
   }
 
+  /** Row click / Enter → user details page. */
+  openUser(id: number): void {
+    this._router.navigate(['/admin/users', id]);
+  }
+
   onPhotoError(id: number): void {
     this.brokenPhotos.update((set) => new Set(set).add(id));
   }
 
-  askDelete(id: number): void {
+  askDelete(id: number, event?: Event): void {
+    event?.stopPropagation();
     if (this.deletingId() !== null) return;
     this.pendingDelete.set(this.users().find((u) => u.id === id) ?? null);
   }
@@ -212,20 +217,4 @@ export class AdminUsersComponent {
       },
     });
   }
-}
-
-/** The backend stores placeholder values such as "string" — only real paths are images. */
-function isPhotoPath(path: string | null | undefined): boolean {
-  const value = path?.trim();
-  return !!value && value !== 'string' && (value.includes('/') || value.includes('.'));
-}
-
-function toInitials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase();
 }

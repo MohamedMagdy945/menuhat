@@ -14,15 +14,13 @@
           </h1>
           @if (itemsCount() > 0) {
             <span
-              class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-100 shrink-0"
+              class="px-2.5 py-0.5 rounded-full text-sm font-semibold bg-orange-50 text-orange-600 border border-orange-100 shrink-0"
             >
               {{ itemsCount() | number }}
             </span>
           }
         </div>
-        <p class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate">
-          أصحاب المطاعم والعملاء ومديرو المنصة
-        </p>
+        <p class="text-sm text-slate-400 mt-0.5 truncate">أصحاب المطاعم والعملاء ومديرو المنصة</p>
       </div>
     </div>
 
@@ -30,7 +28,7 @@
       type="button"
       (click)="load()"
       [disabled]="isLoading()"
-      class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs w-fit disabled:opacity-50"
+      class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs w-fit disabled:opacity-50"
     >
       <span
         class="material-symbols-sharp text-base text-slate-500"
@@ -45,6 +43,7 @@
   <div class="flex flex-col lg:flex-row lg:items-center gap-3">
     <app-search-input
       class="block flex-1"
+      variant="pill"
       [value]="search()"
       (valueChange)="onSearch($event)"
       placeholder="ابحث بالاسم أو الهاتف أو البريد..."
@@ -56,11 +55,11 @@
           type="button"
           (click)="setType(option.id)"
           [attr.aria-pressed]="userTypeId() === option.id"
-          class="px-3.5 py-2 rounded-xl border text-sm font-semibold whitespace-nowrap cursor-pointer"
+          class="px-4 py-2 rounded-full border text-sm font-semibold whitespace-nowrap cursor-pointer"
           [class]="
             userTypeId() === option.id
-              ? 'bg-orange-500 border-orange-500 text-white'
-              : 'bg-white border-gray-200 text-slate-600'
+              ? 'bg-orange-500 border-orange-500 text-white shadow-[0_2px_8px_rgba(249,115,22,0.35)]'
+              : 'bg-white border-transparent text-slate-600 shadow-[0_1px_6px_rgba(15,23,42,0.08)]'
           "
         >
           {{ option.label }}
@@ -114,7 +113,7 @@
       }
     </div>
   } @else {
-    <div class="bg-white rounded-2xl shadow-xs border border-slate-100 overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-sm" [class.opacity-60]="isLoading()">
           <thead>
@@ -139,7 +138,14 @@
           </thead>
           <tbody>
             @for (row of rows(); track row.id) {
-              <tr class="border-t border-slate-100">
+              <tr
+                (click)="openUser(row.id)"
+                (keydown.enter)="openUser(row.id)"
+                tabindex="0"
+                role="link"
+                [attr.aria-label]="'عرض تفاصيل ' + row.name"
+                class=" cursor-pointer outline-none transition-colors duration-150 hover:bg-orange-50/40 focus-visible:bg-orange-50/40"
+              >
                 <!-- Avatar + name -->
                 <td class="px-4 py-3">
                   <div class="flex items-center gap-3 min-w-0">
@@ -162,12 +168,12 @@
                       <p class="font-semibold text-slate-800 truncate max-w-48 sm:max-w-64">
                         {{ row.name }}
                       </p>
-                      <p class="text-xs text-slate-400 truncate max-w-48" dir="auto">
+                      <p class="text-sm text-slate-400 truncate max-w-48">
                         {{ row.username ? row.username : '#' + row.id }}
                       </p>
                       <!-- Mobile under the name on small screens -->
                       @if (row.mobile) {
-                        <p class="md:hidden mt-0.5 text-xs text-slate-600" dir="ltr">
+                        <p class="md:hidden mt-0.5 text-sm text-slate-600">
                           {{ row.mobile }}
                         </p>
                       }
@@ -183,7 +189,7 @@
                     >
                     <span dir="ltr">{{ row.mobile || 'فارغ' }}</span>
                   </p>
-                  <p class="flex items-center gap-1 text-xs text-slate-400 min-w-0">
+                  <p class="flex items-center gap-1 text-sm text-slate-400 min-w-0">
                     <span class="material-symbols-sharp text-[15px] shrink-0">mail</span>
                     <span class="truncate max-w-56" dir="auto">{{ row.email || 'فارغ' }}</span>
                   </p>
@@ -205,7 +211,7 @@
                 <!-- Type -->
                 <td class="px-4 py-3 whitespace-nowrap">
                   <span
-                    class="px-2 py-0.5 rounded-md border text-xs font-semibold"
+                    class="px-2 py-0.5 rounded-md border text-sm font-semibold"
                     [class]="row.typeClass"
                     >{{ row.typeLabel }}</span
                   >
@@ -218,10 +224,11 @@
 
                 <!-- Actions -->
                 <td class="px-4 py-3">
-                  <div class="flex items-center justify-end">
+                  <div class="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
-                      (click)="askDelete(row.id)"
+                      (click)="askDelete(row.id, $event)"
+                      (keydown.enter)="$event.stopPropagation()"
                       [disabled]="deletingId() === row.id"
                       class="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-50"
                       title="حذف"
@@ -235,6 +242,12 @@
                         <span class="material-symbols-sharp text-[17px]">delete</span>
                       }
                     </button>
+                    <span
+                      class="w-8 h-8 rounded-full text-slate-400 flex items-center justify-center shrink-0"
+                      aria-hidden="true"
+                    >
+                      <span class="material-symbols-sharp text-[20px]">chevron_left</span>
+                    </span>
                   </div>
                 </td>
               </tr>
@@ -249,28 +262,32 @@
         class="flex flex-col sm:flex-row items-center justify-between gap-3"
         aria-label="الصفحات"
       >
-        <p class="text-xs text-slate-400">{{ rangeLabel() }}</p>
-        <div class="flex items-center gap-1">
+        <p class="text-sm text-slate-400">{{ rangeLabel() }}</p>
+        <div class="flex items-center gap-1.5">
           <button
             type="button"
             (click)="goToPage(page() - 1)"
             [disabled]="page() === 1 || isLoading()"
-            class="w-9 h-9 rounded-xl bg-white text-slate-600 flex items-center justify-center cursor-pointer disabled:opacity-40"
+            class="w-8 h-8 rounded-full bg-white text-slate-700 flex items-center justify-center cursor-pointer shadow-[0_1px_6px_rgba(15,23,42,0.08)] disabled:text-slate-300 disabled:shadow-none disabled:cursor-not-allowed"
             aria-label="الصفحة السابقة"
           >
-            <span class="material-symbols-sharp text-[20px]">chevron_right</span>
+            <span class="material-symbols-sharp text-[18px]">chevron_right</span>
           </button>
           @for (p of pageItems(); track $index) {
             @if (p === 0) {
-              <span class="w-9 text-center text-slate-400">…</span>
+              <span class="w-6 text-center text-sm text-slate-400 select-none">…</span>
             } @else {
               <button
                 type="button"
                 (click)="goToPage(p)"
                 [disabled]="isLoading()"
                 [attr.aria-current]="p === page() ? 'page' : null"
-                class="w-9 h-9 rounded-xl text-sm font-semibold cursor-pointer"
-                [class]="p === page() ? 'bg-orange-500 text-white' : 'bg-white text-slate-600'"
+                class="min-w-8 h-8 px-1.5 rounded-full text-sm font-semibold flex items-center justify-center cursor-pointer"
+                [class]="
+                  p === page()
+                    ? 'bg-orange-500 text-white shadow-[0_2px_8px_rgba(249,115,22,0.4)]'
+                    : 'bg-white text-slate-700 shadow-[0_1px_6px_rgba(15,23,42,0.08)]'
+                "
               >
                 {{ p }}
               </button>
@@ -280,10 +297,10 @@
             type="button"
             (click)="goToPage(page() + 1)"
             [disabled]="page() === totalPages() || isLoading()"
-            class="w-9 h-9 rounded-xl bg-white text-slate-600 flex items-center justify-center cursor-pointer disabled:opacity-40"
+            class="w-8 h-8 rounded-full bg-white text-slate-700 flex items-center justify-center cursor-pointer shadow-[0_1px_6px_rgba(15,23,42,0.08)] disabled:text-slate-300 disabled:shadow-none disabled:cursor-not-allowed"
             aria-label="الصفحة التالية"
           >
-            <span class="material-symbols-sharp text-[20px]">chevron_left</span>
+            <span class="material-symbols-sharp text-[18px]">chevron_left</span>
           </button>
         </div>
       </nav>

@@ -13,7 +13,7 @@ import { Subject, Subscription, debounceTime } from 'rxjs';
 import { ToastService } from '../../../core/services/toast.service';
 import { SearchInputComponent } from '../../../shared/components/search-input/search-input.component';
 import { resolveAdminFileUrl } from '../utils/admin-file-url';
-import { AdminCategoriesService } from '../categories/admin-categories.service';
+import { AdminCategoriesService } from '../restaurants/admin-categories.service';
 import { AdminRestaurantsService } from '../restaurants/admin-restaurants.service';
 import { ConfirmModalComponent } from '../restaurants/modals/confirm-modal/confirm-modal.component';
 import { AdminProductsService } from './admin-products.service';

@@ -7,17 +7,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subject, Subscription, debounceTime } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ToastService } from '../../../../../core/services/toast.service';
-import { SearchInputComponent } from '../../../../../shared/components/search-input/search-input.component';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
-import { ConfirmModalComponent } from '../../../restaurants/modals/confirm-modal/confirm-modal.component';
+import { ConfirmModalComponent } from '../../modals/confirm-modal/confirm-modal.component';
+import { RestaurantPageStore } from '../../restaurant-page.store';
 import { AdminCategoriesService } from '../../admin-categories.service';
-import { AdminCategoryTableComponent } from '../category-table/category-table.component';
 import { AdminCategory } from '../../models/admin-category.model';
 import { AdminCategoryTile } from '../../models/admin-category-tile.model';
 import { AdminSubCategory } from '../../models/admin-sub-category.model';
@@ -25,25 +21,20 @@ import { AdminSubCategory } from '../../models/admin-sub-category.model';
 const PAGE_SIZE = 48;
 
 /**
- * Sub categories of one main category — `/admin/categories/:id/subcategories`.
+ * Sub categories of one main category — `/admin/restaurants/:serial/edit/categories/:id/subcategories`
+ * (inside the restaurant page; RestaurantPageStore builds the links).
  * GET /Admin/GetMainCategory/{id} (header) + GET /Admin/GetAllSubCategory?MenuCategoryId={id}.
  */
 @Component({
   selector: 'app-admin-sub-categories',
-  imports: [
-    SearchInputComponent,
-    DecimalPipe,
-    FormsModule,
-    RouterLink,
-    AdminCategoryTableComponent,
-    ConfirmModalComponent,
-  ],
+  imports: [RouterLink, ConfirmModalComponent],
   templateUrl: './sub-categories.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminSubCategoriesComponent implements OnInit {
   private readonly _categoriesService = inject(AdminCategoriesService);
   private readonly _toast = inject(ToastService);
+  readonly store = inject(RestaurantPageStore);
 
   readonly mainId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || 0;
 
@@ -54,7 +45,6 @@ export class AdminSubCategoriesComponent implements OnInit {
   readonly itemsCount = signal(0);
   readonly totalPages = signal(1);
   readonly page = signal(1);
-  readonly search = signal('');
   readonly isLoading = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -65,7 +55,21 @@ export class AdminSubCategoriesComponent implements OnInit {
       `هل أنت متأكد من حذف القسم الفرعي "${this.pendingDelete()?.menuSubCategoryName ?? ''}"؟ لا يمكن التراجع عن هذا الإجراء.`,
   );
 
-  readonly mainPhoto = computed(() => resolveAdminFileUrl(this.main()?.photoURL));
+  /** Visible page numbers; 0 marks a gap. */
+  readonly pageItems = computed<number[]>(() => {
+    const total = this.totalPages();
+    const current = this.page();
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const pages = [...new Set([1, total, current, current - 1, current + 1])]
+      .filter((p) => p >= 1 && p <= total)
+      .sort((a, b) => a - b);
+    const result: number[] = [];
+    pages.forEach((p, i) => {
+      if (i > 0 && p - pages[i - 1] > 1) result.push(0);
+      result.push(p);
+    });
+    return result;
+  });
 
   readonly tiles = computed<AdminCategoryTile[]>(() =>
     this.subs().map((s) => ({
@@ -76,21 +80,15 @@ export class AdminSubCategoriesComponent implements OnInit {
       order: s.catOrder ?? s.no,
       subtitle: s.description,
       subtitleIcon: 'notes',
-      editLink: ['/admin/categories', this.mainId, 'subcategories', s.id, 'edit'],
+      editLink: this.store.link('categories', this.mainId, 'subcategories', s.id, 'edit'),
       openLink: ['/admin/products'],
       openQueryParams: { subCategoryId: s.id },
-      openLabel: 'المنتجات',
-      openIcon: 'restaurant_menu',
     })),
   );
 
-  private readonly _searchChanges = new Subject<void>();
   private _request?: Subscription;
 
   constructor() {
-    this._searchChanges
-      .pipe(debounceTime(400), takeUntilDestroyed())
-      .subscribe(() => this.goToPage(1));
     inject(DestroyRef).onDestroy(() => this._request?.unsubscribe());
   }
 
@@ -109,11 +107,6 @@ export class AdminSubCategoriesComponent implements OnInit {
     this.load();
   }
 
-  onSearch(value: string): void {
-    this.search.set(value);
-    this._searchChanges.next();
-  }
-
   goToPage(page: number): void {
     this.page.set(Math.min(Math.max(page, 1), Math.max(this.totalPages(), 1)));
     this.load();
@@ -128,7 +121,6 @@ export class AdminSubCategoriesComponent implements OnInit {
       .getSubCategories({
         pageNumber: this.page(),
         pageSize: PAGE_SIZE,
-        searchValue: this.search(),
         menuCategoryId: this.mainId,
       })
       .subscribe({
@@ -171,5 +163,10 @@ export class AdminSubCategoriesComponent implements OnInit {
         this._toast.error(err?.error?.message?.value || 'تعذر حذف القسم الفرعي');
       },
     });
+  }
+
+  onPhotoError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (!img.src.endsWith('/images/default.png')) img.src = '/images/default.png';
   }
 }

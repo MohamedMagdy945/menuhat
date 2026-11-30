@@ -20,6 +20,7 @@ Binding rules for anyone (human or AI agent) changing the **Menuhat** Angular fr
 - Do **not** write `:hover` / `:active` rules in component CSS or `styles.css`.
   (Only exception: the `input:-webkit-autofill:hover` resets that keep autofill colors *stable*.)
 - Colors, borders and opacity stay identical when the pointer is over or presses an element.
+- **Only exception (requested by the owner):** clickable admin list rows that navigate to a details page may use a light row tint `hover:bg-orange-50/40` (pair it with `focus-visible:bg-orange-50/40`, `cursor-pointer`, `tabindex="0"` and `(keydown.enter)`). Nothing else may change on hover.
 
 ### 1.2 No scale or movement
 - No `scale-*` / `translate-*` reactions to interaction, no floating or bouncing effects.
@@ -96,7 +97,7 @@ Binding rules for anyone (human or AI agent) changing the **Menuhat** Angular fr
 ## 5. Session, state & cross-component services
 
 - **Session:** read and write the user/token only through `UserDataService` (`core/services/userData.service.ts`: `setUserData`, `getUserData`, `currentUser`, `isAuthenticated`, `clearUserData`). Never touch `localStorage['usertoken' | 'userData']` directly from features. (Only the interceptor and the guards read the token directly.)
-- **Guards:** `authGuard` (requires a token → otherwise `/login`) protects `/dashboard/**`. `logedGuard` (guests only → otherwise `/home`) exists for auth pages but is not applied, because the register → phone-verification → create-restaurant flow runs with a fresh token.
+- **Guards:** `authGuard` (requires a token → otherwise `/login`) protects `/dashboard/**` and `/admin/**`. `roleGuard('/admin' | '/dashboard')` (`core/guards/role.guard.ts`) lets only the matching role into each layout; `roleRedirectGuard` on the main layout sends a signed-in admin to `/admin` and an owner to `/dashboard` (role resolved by `UserDataService.getRoleHomeUrl()`). `logedGuard` (guests only → otherwise `/home`) exists for auth pages but is not applied, because the register → phone-verification → create-restaurant flow runs with a fresh token.
 - **Header dropdowns** (cart, favorites, notifications, account): only one may be open. Always use `DropdownStateService` — `open(id)`, `toggle(id)`, `close(id?)`, `closeAll()`, `isOpen(id)` (or read the `activeDropdown` signal). It also closes everything on navigation.
 - **User feedback:** use `ToastService` (`success`, `error`, `warning`, `info`) — never `alert()`. The single `<app-toast-container />` is in `App`. Destructive confirmations use `<app-confirm-modal>` (`features/admin-panel/restaurants/modals/confirm-modal`; move it to `shared/` once another feature needs it: `open`, `title`, `message`, `confirmText`, `icon`, `variant`, `loading` → `confirmed` / `cancelled`), kept in the template and driven by `[open]` so its enter/leave animation plays — never the native `confirm()`. (Some older pages still call `confirm()`; migrate them when you touch them.)
 - **Responsive switches:** use the `ResponsiveService.isMobile` signal rather than ad-hoc `window` checks.

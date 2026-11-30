@@ -65,6 +65,8 @@ export class AdminRestaurantsComponent implements OnInit {
 
   // Delete
   readonly deletingId = signal<number | null>(null);
+  /** Restaurant whose visibility is being changed. */
+  readonly togglingId = signal<number | null>(null);
   /** Restaurant waiting for confirmation in the confirm modal. */
   readonly pendingDelete = signal<AdminMenu | null>(null);
   readonly deleteMessage = 'هل أنت متأكد من حذف هذا المطعم؟ يمكن استعادته لاحقًا.';
@@ -79,8 +81,15 @@ export class AdminRestaurantsComponent implements OnInit {
     ...this.cities().map((c) => ({ value: c.id, label: c.name })),
   ]);
 
+  /** Whether the government/city filter panel is open. */
+  readonly showFilters = signal(false);
+
   readonly hasFilters = computed(
     () => !!this.search().trim() || !!this.governmentId() || !!this.cityId(),
+  );
+  /** Dropdown filters in use (badge on the filter button). */
+  readonly activeFilterCount = computed(
+    () => (this.governmentId() ? 1 : 0) + (this.cityId() ? 1 : 0),
   );
 
   private readonly _governmentNames = computed(
@@ -248,12 +257,34 @@ export class AdminRestaurantsComponent implements OnInit {
     });
   }
 
+  /** Shows/hides a restaurant for customers, then updates its card in place. */
+  toggleVisibility(menu: AdminMenu): void {
+    if (this.togglingId() !== null) return;
+    const visible = !menu.isVisable;
+
+    this.togglingId.set(menu.menuId);
+    this._restaurantsService.setVisibility(menu.serial, visible).subscribe({
+      next: () => {
+        this.togglingId.set(null);
+        this.menus.update((list) =>
+          list.map((m) => (m.menuId === menu.menuId ? { ...m, isVisable: visible } : m)),
+        );
+        this._toast.success(visible ? 'تم إظهار المطعم' : 'تم إخفاء المطعم');
+      },
+      error: (err) => {
+        console.error('Failed to change menu visibility:', err);
+        this.togglingId.set(null);
+        this._toast.error(err?.error?.message || 'تعذر تغيير ظهور المطعم');
+      },
+    });
+  }
+
   private formatDate(raw: string): string {
     const d = new Date(raw);
     if (isNaN(d.getTime())) return '';
-    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+    return new Intl.DateTimeFormat('en-GB', {
       day: '2-digit',
-      month: 'short',
+      month: '2-digit',
       year: 'numeric',
     }).format(d);
   }

@@ -31,6 +31,10 @@ export const ADMIN_API_ENDPOINTS = {
   deleteMenuLogo: `${environment.apiUrl}/Admin/DeleteLogoURLMenu`,
   /** DELETE /{id} — soft delete (restorable, counted as deleted in the stats) */
   softDeleteMenu: `${environment.apiUrl}/Admin/SoftDeleteMenu`,
+  /** PUT /{serial} — shows the restaurant to customers */
+  setMenuVisible: `${environment.apiUrl}/Admin/SetVisable`,
+  /** PUT /{serial} — hides the restaurant from customers */
+  setMenuHidden: `${environment.apiUrl}/Admin/SetUnVisable`,
 
   // ---------- Main categories ----------
   /** GET (paged) ?SortField=Id&PageNumber&PageSize&SearchValue&MenuId → AdminCategoriesResponse.
@@ -103,4 +107,12 @@ export const ADMIN_API_ENDPOINTS = {
   allUsers: `${environment.apiUrl}/Admin/GetUsers`,
   /** DELETE /{id} — removes the user */
   deleteUser: `${environment.apiUrl}/Admin/DeleteUser`,
+  /** GET /{id} — one user (AdminUser shape; may be wrapped in `result`) */
+  userById: `${environment.apiUrl}/Admin/GetUserById`,
+  /** GET (paged) ?SortField=id&PageNumber&PageSize&UserId — menus owned by a user */
+  menusOfUser: `${environment.apiUrl}/Admin/GetMenusOfUser`,
+
+  // ---------- Orders ----------
+  /** GET (paged) ?SortField=id&SortDirection&PageNumber&PageSize&SearchValue&MenuId&UserId → { items, itemsCount, totalPages } */
+  allOrders: `${environment.apiUrl}/Admin/GetAllOrders`,
 } as const;

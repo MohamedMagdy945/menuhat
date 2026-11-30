@@ -1,4 +1,4 @@
-/** One row of the admin category table (used for main and sub categories). */
+/** One category card (main categories tab and sub categories page of the restaurant page). */
 export interface AdminCategoryTile {
   id: number;
   name: string | null;
@@ -10,11 +10,8 @@ export interface AdminCategoryTile {
   /** Material icon shown before the subtitle. */
   subtitleIcon: string;
   editLink: (string | number)[];
-  /** When set, the name and an action button open this link (e.g. the sub categories of a main category). */
-  openLink?: (string | number)[];
-  openLabel?: string;
-  /** Material icon of the open button (default `account_tree`). */
-  openIcon?: string;
+  /** Opened by the photo and name (sub categories of a main category / products of a sub category). */
+  openLink: (string | number)[];
   /** Query params of `openLink`. */
   openQueryParams?: Record<string, number>;
 }

@@ -1,28 +1,21 @@
-<div class="space-y-5 pt-12 lg:pt-0">
-  <!-- Page header -->
-  <div class="flex items-center gap-3.5 min-w-0 pb-1">
+<div class="space-y-5">
+  <!-- Sub header (the restaurant header + tabs come from the page shell) -->
+  <div class="flex items-center gap-3 min-w-0">
     <a
-      [routerLink]="['/admin/categories', mainId, 'subcategories']"
-      class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-slate-600 flex items-center justify-center shrink-0"
+      [routerLink]="backLink"
+      class="w-9 h-9 rounded-full bg-white text-slate-600 flex items-center justify-center shrink-0 shadow-[0_1px_6px_rgba(15,23,42,0.08)]"
       aria-label="رجوع إلى الأقسام الفرعية"
       title="رجوع"
     >
-      <span class="material-symbols-sharp text-[22px]">arrow_forward</span>
+      <span class="material-symbols-sharp text-[20px]">arrow_forward</span>
     </a>
-    <div
-      class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
-    >
-      <span class="material-symbols-sharp text-2xl text-orange-500">{{
-        isEdit ? 'edit_square' : 'add_box'
-      }}</span>
-    </div>
     <div class="min-w-0">
-      <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+      <h2 class="text-base sm:text-lg font-bold text-slate-900">
         {{ isEdit ? 'تعديل قسم فرعي' : 'إضافة قسم فرعي' }}
-      </h1>
-      <p class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate">
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-400 truncate">
         @if (main(); as m) {
-          {{ m.menuMainCategoryName || 'فارغ' }} · {{ m.clientName || 'فارغ' }}
+          {{ m.menuMainCategoryName || 'فارغ' }}
           @if (!isEdit && nextNumber()) {
             · رقم #{{ nextNumber() }}
           }
@@ -38,7 +31,7 @@
       <span class="material-symbols-sharp text-4xl text-slate-300">search_off</span>
       <p class="text-sm font-semibold text-slate-700">لم يتم العثور على هذا القسم</p>
       <a
-        routerLink="/admin/categories"
+        [routerLink]="categoriesLink"
         class="inline-block bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl"
       >
         العودة إلى الأقسام
@@ -164,7 +157,7 @@
             [showArrow]="false"
           />
           <a
-            [routerLink]="['/admin/categories', mainId, 'subcategories']"
+            [routerLink]="backLink"
             class="flex items-center justify-center bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-4 py-3 rounded-xl"
           >
             إلغاء

@@ -1,13 +1,17 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminMenu } from '../../models/admin-menu.model';
 import { AdminRestaurantRow } from '../../models/admin-restaurant-row.model';
 
+const COMPACT_NUMBER = new Intl.NumberFormat('en', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
 /** One restaurant in the admin restaurants grid. */
 @Component({
   selector: 'app-admin-restaurant-card',
-  imports: [DecimalPipe, RouterLink],
+  imports: [RouterLink],
   templateUrl: './restaurant-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -16,9 +20,17 @@ export class AdminRestaurantCardComponent {
   readonly row = input.required<AdminRestaurantRow>();
   /** True while this restaurant is being deleted. */
   readonly deleting = input(false);
+  /** True while the visibility of this restaurant is being changed. */
+  readonly toggling = input(false);
+
+  /** Visits in compact form, e.g. 14.2K. */
+  readonly visitsLabel = computed(() => COMPACT_NUMBER.format(this.row().menu.visitsCount ?? 0));
+  /** Average rating with one decimal, e.g. 4.8. */
+  readonly rateLabel = computed(() => (this.row().menu.rate ?? 0).toFixed(1));
 
   readonly edit = output<AdminMenu>();
   readonly delete = output<AdminMenu>();
+  readonly toggleVisibility = output<AdminMenu>();
 
   onLogoError(event: Event): void {
     const img = event.target as HTMLImageElement;

@@ -231,7 +231,10 @@
             ) {
               <a
                 [routerLink]="[
-                  '/admin/categories',
+                  '/admin/restaurants/menu',
+                  restaurant()?.menuId,
+                  'edit',
+                  'categories',
                   form.controls.menuCategoryId.value,
                   'subcategories',
                   'new',

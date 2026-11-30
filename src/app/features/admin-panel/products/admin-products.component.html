@@ -4,7 +4,14 @@
     <div class="flex items-center gap-3.5 min-w-0">
       @if (context()?.subCategoryId && context()?.categoryId) {
         <a
-          [routerLink]="['/admin/categories', context()!.categoryId, 'subcategories']"
+          [routerLink]="[
+            '/admin/restaurants/menu',
+            context()!.menuId,
+            'edit',
+            'categories',
+            context()!.categoryId,
+            'subcategories',
+          ]"
           class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-slate-600 flex items-center justify-center shrink-0"
           aria-label="رجوع إلى الأقسام الفرعية"
           title="رجوع"
@@ -67,75 +74,6 @@
       </a>
     </div>
   </div>
-
-  <!-- Scope breadcrumb: restaurant › main category › sub category -->
-  @if (isScoped()) {
-    <section
-      class="relative bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden"
-      aria-label="نطاق المنتجات"
-    >
-      <span class="absolute inset-y-0 right-0 w-1 bg-orange-500"></span>
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-4">
-        @if (context(); as c) {
-          <nav class="flex-1 flex flex-wrap items-center gap-1.5 text-sm min-w-0">
-            @if (c.menuId) {
-              <a
-                routerLink="/admin/products"
-                [queryParams]="{ menuId: c.menuId }"
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border min-w-0"
-                [class]="
-                  !c.categoryId
-                    ? 'bg-orange-50 border-orange-100 text-orange-700'
-                    : 'bg-slate-50 border-slate-100 text-slate-700'
-                "
-              >
-                <span class="material-symbols-sharp text-[17px] shrink-0">storefront</span>
-                <span class="font-medium truncate max-w-48">{{ c.restaurantName || 'فارغ' }}</span>
-              </a>
-            }
-            @if (c.categoryId) {
-              <span class="material-symbols-sharp text-[18px] text-slate-300">chevron_left</span>
-              <a
-                routerLink="/admin/products"
-                [queryParams]="{ categoryId: c.categoryId }"
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border min-w-0"
-                [class]="
-                  !c.subCategoryId
-                    ? 'bg-orange-50 border-orange-100 text-orange-700'
-                    : 'bg-slate-50 border-slate-100 text-slate-700'
-                "
-              >
-                <span class="material-symbols-sharp text-[17px] shrink-0">account_tree</span>
-                <span class="font-medium truncate max-w-48">{{ c.categoryName || 'فارغ' }}</span>
-              </a>
-            }
-            @if (c.subCategoryId) {
-              <span class="material-symbols-sharp text-[18px] text-slate-300">chevron_left</span>
-              <span
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border bg-orange-50 border-orange-100 text-orange-700 min-w-0"
-              >
-                <span class="material-symbols-sharp text-[17px] shrink-0">segment</span>
-                <span class="font-medium truncate max-w-48">{{ c.subCategoryName || 'فارغ' }}</span>
-              </span>
-            }
-          </nav>
-        } @else {
-          <div class="flex-1 flex items-center gap-2">
-            <span class="h-8 w-32 rounded-lg bg-slate-100 animate-pulse"></span>
-            <span class="h-8 w-28 rounded-lg bg-slate-100 animate-pulse"></span>
-          </div>
-        }
-
-        <a
-          routerLink="/admin/products"
-          class="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 shrink-0"
-        >
-          <span class="material-symbols-sharp text-[18px]">close</span>
-          <span>كل المنتجات</span>
-        </a>
-      </div>
-    </section>
-  }
 
   <!-- Search -->
   <app-search-input

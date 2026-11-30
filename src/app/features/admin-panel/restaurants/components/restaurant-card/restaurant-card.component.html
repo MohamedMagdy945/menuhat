@@ -1,233 +1,198 @@
 <article
-  class="h-full bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden flex flex-col"
+  class="h-full bg-white rounded-3xl shadow-xs overflow-hidden flex flex-col"
 >
-  <div class="flex-1 flex flex-col p-4">
-    <!-- Header -->
-    <div class="flex items-start gap-3.5">
-      <div
-        class="w-17 h-17 rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden shrink-0"
-      >
-        <img
-          [src]="row().logoUrl || '/images/default-restaurant.png'"
-          [alt]="row().menu.clientName"
-          (error)="onLogoError($event)"
-          loading="lazy"
-          class="w-full h-full object-cover"
-        />
-      </div>
+  <!-- Cover -->
+  <a
+    [routerLink]="['/admin/restaurants', row().menu.menuId]"
+    class="relative block h-40 bg-slate-100 overflow-hidden"
+    aria-label="تفاصيل المطعم"
+  >
+    <img
+      [src]="row().logoUrl || '/images/default-restaurant.png'"
+      [alt]="row().menu.clientName"
+      (error)="onLogoError($event)"
+      loading="lazy"
+      class="absolute inset-0 w-full h-full object-contain"
+    />
 
+    <!-- Open / closed status -->
+    <span
+      class="absolute top-2 right-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-white"
+      [class]="row().menu.isOpen ? 'bg-emerald-500' : 'bg-rose-500'"
+    >
+      <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+      {{ row().menu.isOpen ? 'مفتوح الآن' : 'مغلق الآن' }}
+    </span>
+
+    <!-- Rating -->
+    <span
+      class="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-xl bg-slate-900/50 px-2.5 py-1 text-white"
+      dir="ltr"
+    >
+      @if (row().menu.ratesCount !== null && row().menu.ratesCount !== undefined) {
+        <span class="text-xs text-white/80">({{ row().menu.ratesCount }})</span>
+      }
+      <span class="text-sm font-semibold">{{ rateLabel() }}</span>
+      <span class="material-symbols-sharp icon-fill text-[18px] text-amber-400">star</span>
+    </span>
+  </a>
+
+  <div class="flex-1 flex flex-col p-4">
+    <!-- Name + visibility -->
+    <div class="flex items-center gap-3 min-w-0">
       <div class="flex-1 min-w-0">
-        <div class="flex items-start justify-between gap-2">
-          <h3 class="text-base sm:text-lg font-semibold text-slate-900 truncate">
-            {{ row().menu.clientName }}
-          </h3>
-          <span
-            class="shrink-0 text-[11px] font-medium text-slate-400 bg-slate-50 border border-slate-100 px-2 py-0.5 rounded-md mt-1"
-            >#{{ row().menu.serial }}</span
-          >
-        </div>
+        <h3 class="font-semibold text-slate-900 truncate">{{ row().menu.clientName }}</h3>
         @if (row().menu.clientName_En) {
-          <p class="text-sm text-slate-400 truncate text-right" dir="ltr">
+          <p class="text-slate-700 truncate text-right" dir="ltr">
             {{ row().menu.clientName_En }}
           </p>
         }
+      </div>
 
-        <div class="mt-2 flex flex-wrap items-center gap-1.5">
+      <div class="shrink-0 flex items-center gap-2 rounded-2xl border border-slate-100 p-1.5">
+        <span
+          class="rounded-xl px-2 py-1 text-sm font-bold"
+          [class]="
+            row().menu.isVisable ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+          "
+        >
+          الظهور: {{ row().menu.isVisable ? 'مفعّل' : 'معطّل' }}
+        </span>
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="!!row().menu.isVisable"
+          aria-label="ظهور المطعم للعملاء"
+          (click)="toggleVisibility.emit(row().menu)"
+          [disabled]="toggling() || deleting()"
+          class="relative h-6 w-11 shrink-0 rounded-full cursor-pointer disabled:opacity-50"
+          [class]="row().menu.isVisable ? 'bg-emerald-700' : 'bg-slate-300'"
+        >
           <span
-            class="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-md border"
-            [class]="
-              row().menu.isOpen
-                ? 'bg-emerald-50 border-emerald-100 text-emerald-700'
-                : 'bg-rose-50 border-rose-100 text-rose-600'
-            "
+            class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-xs flex items-center justify-center"
+            [class]="row().menu.isVisable ? 'left-0.5' : 'right-0.5'"
           >
-            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-            {{ row().menu.isOpen ? 'مفتوح' : 'مغلق' }}
+            @if (toggling()) {
+              <span
+                class="h-3 w-3 animate-spin rounded-full border-2 border-slate-400 border-t-transparent"
+              ></span>
+            }
           </span>
-          <span
-            class="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md border"
-            [class]="
-              row().menu.isVisable
-                ? 'bg-sky-50 border-sky-100 text-sky-700'
-                : 'bg-slate-50 border-slate-200 text-slate-500'
-            "
-          >
-            <span class="material-symbols-sharp text-[14px]">{{
-              row().menu.isVisable ? 'visibility' : 'visibility_off'
-            }}</span>
-            {{ row().menu.isVisable ? 'ظاهر' : 'مخفي' }}
-          </span>
-        </div>
+        </button>
       </div>
     </div>
 
     <!-- Details -->
-    <ul class="mt-4 space-y-2.5 text-sm">
-      <li class="flex items-center gap-2.5 min-w-0">
-        <span
-          class="w-8 h-8 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
-        >
-          <span class="material-symbols-sharp text-[18px]">location_on</span>
-        </span>
-        <span class="truncate text-slate-700">
-          {{ row().location || row().menu.address || 'غير محدد' }}
-        </span>
+    <ul class="mt-3 space-y-2 text-slate-700">
+      <li class="flex items-center gap-2">
+        <span class="material-symbols-sharp text-[20px] text-slate-400 shrink-0">schedule</span>
+        <span>{{ row().hours }}</span>
       </li>
-      <li class="flex items-center gap-2.5">
-        <span
-          class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"
-        >
-          <span class="material-symbols-sharp text-[18px]">schedule</span>
-        </span>
-        <span class="text-slate-500">ساعات العمل</span>
-        <span class="font-medium text-slate-800 mr-auto" dir="ltr">{{ row().hours }}</span>
-      </li>
+      @if (row().createdLabel) {
+        <li class="flex items-center gap-2">
+          <span class="material-symbols-sharp text-[20px] text-slate-400 shrink-0"
+            >calendar_month</span
+          >
+          <span>تاريخ الإنشاء: {{ row().createdLabel }}</span>
+        </li>
+      }
     </ul>
 
-    <!-- Stats bar -->
-    <div
-      class="mt-4 grid grid-cols-3 divide-x divide-x-reverse divide-slate-100 rounded-2xl border border-slate-100 bg-slate-50/60"
-    >
-      <div class="px-2 py-3 text-center">
-        <p class="text-lg font-semibold text-slate-900 leading-tight">
-          {{ row().menu.visitsCount | number }}
-        </p>
-        <p class="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500">
-          <span class="material-symbols-sharp text-[14px]">trending_up</span>
-          زيارة
+    <!-- Notes -->
+    @if (row().menu.notes) {
+      <div
+        class="mt-3 flex items-center gap-2 rounded-full border border-orange-500 px-3 py-1.5 text-sm text-slate-700"
+        [title]="row().menu.notes"
+      >
+        <span class="material-symbols-sharp text-[20px] text-orange-500 shrink-0">notes</span>
+        <p class="truncate">
+          <span class="font-semibold text-orange-500">ملاحظات:</span>
+          {{ row().menu.notes }}
         </p>
       </div>
+    }
 
-      <div class="px-2 py-3 text-center">
+    <!-- Visits -->
+    <div
+      class="mt-3 flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3"
+    >
+      <span class="text-slate-500">الزيارات</span>
+      <span class="font-bold text-slate-900">{{ visitsLabel() }}</span>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-auto pt-3">
+      <div class="border-t border-slate-100 pt-3 flex items-center gap-2">
+        <button
+          type="button"
+          (click)="edit.emit(row().menu)"
+          [disabled]="deleting()"
+          class="h-9 px-4 rounded-full bg-orange-50 text-orange-500 text-sm font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+          aria-label="تعديل المطعم"
+        >
+          <span class="material-symbols-sharp text-[18px]">edit</span>
+          تعديل
+        </button>
+        <button
+          type="button"
+          (click)="delete.emit(row().menu)"
+          [disabled]="deleting()"
+          class="h-9 px-4 rounded-full bg-red-50 text-red-600 text-sm font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+          aria-label="حذف المطعم"
+        >
+          @if (deleting()) {
+            <span
+              class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-red-500 border-t-transparent"
+            ></span>
+          } @else {
+            <span class="material-symbols-sharp text-[18px]">delete</span>
+          }
+          حذف
+        </button>
+
+        <span class="flex-1"></span>
+
         @if (row().pdfUrl) {
           <a
             [href]="row().pdfUrl"
             target="_blank"
             rel="noopener"
-            class="inline-flex flex-col items-center gap-0.5"
+            class="h-9 px-3 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-sm font-semibold inline-flex items-center gap-1"
             title="فتح ملف PDF"
           >
-            <span class="material-symbols-sharp text-[22px] text-emerald-600">picture_as_pdf</span>
-            <span class="text-xs font-semibold text-emerald-600">PDF متاح</span>
+            <span class="material-symbols-sharp text-[18px]">picture_as_pdf</span>
+            PDF
           </a>
         } @else {
-          <div class="inline-flex flex-col items-center gap-0.5">
-            <span class="material-symbols-sharp text-[22px] text-slate-300">picture_as_pdf</span>
-            <span class="text-xs text-slate-400">لا يوجد PDF</span>
-          </div>
+          <span
+            class="h-9 px-3 rounded-full border border-slate-100 text-slate-300 text-sm font-semibold inline-flex items-center gap-1"
+            title="لا يوجد PDF"
+          >
+            <span class="material-symbols-sharp text-[18px]">picture_as_pdf</span>
+            PDF
+          </span>
         }
-      </div>
 
-      <div class="px-2 py-3 text-center">
         @if (row().qrUrl) {
           <a
             [href]="row().qrUrl"
             target="_blank"
             rel="noopener"
-            class="inline-flex flex-col items-center gap-0.5"
+            class="h-9 px-3 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-sm font-semibold inline-flex items-center gap-1"
             title="فتح QR Code"
           >
-            <span class="material-symbols-sharp text-[22px] text-emerald-600">qr_code_2</span>
-            <span class="text-xs font-semibold text-emerald-600">QR متاح</span>
+            <span class="material-symbols-sharp text-[18px]">qr_code_2</span>
+            QR
           </a>
         } @else {
-          <div class="inline-flex flex-col items-center gap-0.5">
-            <span class="material-symbols-sharp text-[22px] text-slate-300">qr_code_2</span>
-            <span class="text-xs text-slate-400">لا يوجد QR</span>
-          </div>
+          <span
+            class="h-9 px-3 rounded-full border border-slate-100 text-slate-300 text-sm font-semibold inline-flex items-center gap-1"
+            title="لا يوجد QR"
+          >
+            <span class="material-symbols-sharp text-[18px]">qr_code_2</span>
+            QR
+          </span>
         }
-      </div>
-    </div>
-
-    <!-- Notes -->
-    @if (row().menu.notes) {
-      <div
-        class="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-sm text-amber-800"
-        [title]="row().menu.notes"
-      >
-        <span class="material-symbols-sharp text-[18px] text-amber-500 shrink-0"
-          >sticky_note_2</span
-        >
-        <p class="line-clamp-2">{{ row().menu.notes }}</p>
-      </div>
-    }
-
-    <!-- Footer -->
-    <div class="mt-auto pt-4">
-      <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-3">
-        <span class="material-symbols-sharp text-[14px]">calendar_today</span>
-        <span>أُنشئ {{ row().createdLabel }}</span>
-      </div>
-
-      <div class="flex items-center gap-2 mb-2">
-        <a
-          routerLink="/admin/categories"
-          [queryParams]="{ menuId: row().menu.menuId }"
-          class="flex-1 h-10 rounded-xl bg-orange-500 text-white text-sm font-semibold flex items-center justify-center gap-1.5 shadow-xs"
-          aria-label="أقسام المطعم"
-        >
-          <span class="material-symbols-sharp text-[18px]">category</span>
-          <span>الأقسام</span>
-        </a>
-        <a
-          routerLink="/admin/products"
-          [queryParams]="{ menuId: row().menu.menuId }"
-          class="flex-1 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-600 text-sm font-semibold flex items-center justify-center gap-1.5"
-          aria-label="منتجات المطعم"
-        >
-          <span class="material-symbols-sharp text-[18px]">restaurant_menu</span>
-          <span>المنتجات</span>
-        </a>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <a
-          [routerLink]="['/admin/restaurants', row().menu.menuId]"
-          class="flex-1 h-10 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold flex items-center justify-center gap-1.5"
-          aria-label="تفاصيل المطعم"
-        >
-          <span class="material-symbols-sharp text-[18px]">info</span>
-          <span>التفاصيل</span>
-        </a>
-
-        <span class="w-px h-6 bg-slate-200 mx-0.5"></span>
-
-        <button
-          type="button"
-          (click)="edit.emit(row().menu)"
-          [disabled]="deleting()"
-          class="w-10 h-10 rounded-xl border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer disabled:opacity-50"
-          title="تعديل"
-          aria-label="تعديل المطعم"
-        >
-          <span class="material-symbols-sharp text-[20px]">edit</span>
-        </button>
-        <a
-          [href]="'/restaurants/' + row().menu.serial"
-          target="_blank"
-          rel="noopener"
-          class="w-10 h-10 rounded-xl border border-slate-200 text-slate-600 flex items-center justify-center"
-          title="صفحة المطعم"
-          aria-label="صفحة المطعم"
-        >
-          <span class="material-symbols-sharp text-[20px]">open_in_new</span>
-        </a>
-        <button
-          type="button"
-          (click)="delete.emit(row().menu)"
-          [disabled]="deleting()"
-          class="w-10 h-10 rounded-xl border border-red-100 bg-red-50 text-red-500 flex items-center justify-center cursor-pointer disabled:opacity-50"
-          title="حذف"
-          aria-label="حذف المطعم"
-        >
-          @if (deleting()) {
-            <span
-              class="h-4 w-4 animate-spin rounded-full border-2 border-red-500 border-t-transparent"
-            ></span>
-          } @else {
-            <span class="material-symbols-sharp text-[20px]">delete</span>
-          }
-        </button>
       </div>
     </div>
   </div>

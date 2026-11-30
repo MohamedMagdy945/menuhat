@@ -22,4 +22,8 @@ export interface AdminMenu {
   isOpen: boolean | null;
   qrCodePath: string | null;
   visitsCount: number;
+  /** Average rating, when the backend sends it. */
+  rate?: number | null;
+  /** Number of ratings, when the backend sends it. */
+  ratesCount?: number | null;
 }

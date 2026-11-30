@@ -1,6 +1,7 @@
 import { Injectable, inject, PLATFORM_ID, signal, computed } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { LoginUserData } from '../../features/auth/models/login-user-data.model';
+import { USER_TYPES } from '../constants/user-types.constants';
 
 @Injectable({
   providedIn: 'root'
@@ -100,6 +101,28 @@ export class UserDataService {
     }
     if (isPlatformBrowser(this.platformId)) {
       return localStorage.getItem('usertoken');
+    }
+    return null;
+  }
+
+  /**
+   * Landing URL of the layout that matches the signed-in user's role:
+   * admin → `/admin`, restaurant owner → `/dashboard`, otherwise `null`
+   * (customer or guest → the main site).
+   */
+  getRoleHomeUrl(): '/admin' | '/dashboard' | null {
+    if (!this.getToken()) {
+      return null;
+    }
+    const user = this.getUserData();
+    if (!user) {
+      return null;
+    }
+    if (user.userTypeId === USER_TYPES.admin) {
+      return '/admin';
+    }
+    if (user.userTypeId === USER_TYPES.owner || !!user.businessOwner) {
+      return '/dashboard';
     }
     return null;
   }

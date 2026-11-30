@@ -1,6 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
-/** Preview + pick/remove buttons for one restaurant file (logo or menu PDF/image). */
+/**
+ * Drag & drop upload field for one restaurant file.
+ * - `tile`: tall dropzone with a centered call to action (logo, cover); shows an image preview.
+ * - `row`: compact horizontal bar (menu PDF); shows the file state with open/change/remove.
+ */
 @Component({
   selector: 'app-admin-restaurant-media-field',
   templateUrl: './restaurant-media-field.component.html',
@@ -8,10 +12,20 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
   host: { class: 'block' },
 })
 export class AdminRestaurantMediaFieldComponent {
-  readonly label = input.required<string>();
+  readonly layout = input<'tile' | 'row'>('tile');
+  /** Field label above the dropzone (optional). */
+  readonly label = input('');
+  readonly required = input(false);
+  /** Extra note next to the label, e.g. "(اختياري)". */
+  readonly labelNote = input('');
+  /** Call to action inside the empty dropzone. */
+  readonly title = input('اسحب الملف هنا أو تصفح');
   readonly hint = input('');
+  readonly buttonText = input('اختيار ملف');
   readonly icon = input('image');
   readonly accept = input('image/*');
+  /** `cover` crops the preview to fill the box; `contain` keeps the whole image (logos). */
+  readonly fit = input<'contain' | 'cover'>('contain');
   /** Resolved file URL or a local data URL; empty when there is no file. */
   readonly url = input('');
   /** True while an upload/delete for this file is running. */
@@ -20,6 +34,10 @@ export class AdminRestaurantMediaFieldComponent {
 
   readonly fileSelected = output<File>();
   readonly remove = output<void>();
+
+  readonly dragging = signal(false);
+
+  readonly locked = computed(() => this.busy() || this.disabled());
 
   readonly isPdf = computed(() => {
     const url = this.url().toLowerCase();
@@ -33,6 +51,24 @@ export class AdminRestaurantMediaFieldComponent {
     const inputEl = event.target as HTMLInputElement;
     const file = inputEl.files?.[0];
     inputEl.value = '';
+    if (file) this.fileSelected.emit(file);
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (!this.locked()) this.dragging.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    if (!target.contains(event.relatedTarget as Node | null)) this.dragging.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(false);
+    if (this.locked()) return;
+    const file = event.dataTransfer?.files?.[0];
     if (file) this.fileSelected.emit(file);
   }
 

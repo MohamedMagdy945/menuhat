@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { ADMIN_API_ENDPOINTS } from '../../../core/constants/admin-api.constants';
+import { AdminMenu } from '../restaurants/models/admin-menu.model';
 import { AdminUser } from './models/admin-user.model';
 import { AdminUsersQuery } from './models/admin-users-query.model';
 import { AdminUsersResponse } from './models/admin-users-response.model';
@@ -37,6 +38,34 @@ export class AdminUsersService {
           totalPages: res?.totalPages ?? 1,
         })),
       );
+  }
+
+  /** GET /Admin/GetUserById/{id} — accepts the user directly or wrapped in `result` / `data`. */
+  getUserById(id: number): Observable<AdminUser | null> {
+    return this._http
+      .get<AdminUser | { result?: AdminUser; data?: AdminUser } | null>(
+        `${ADMIN_API_ENDPOINTS.userById}/${id}`,
+      )
+      .pipe(
+        map((res) => {
+          if (!res) return null;
+          const wrapped = res as { result?: AdminUser; data?: AdminUser };
+          const user = wrapped.result ?? wrapped.data ?? (res as AdminUser);
+          return user && typeof user === 'object' && 'id' in user ? user : null;
+        }),
+      );
+  }
+
+  /** GET /Admin/GetMenusOfUser?UserId — restaurants owned by the user (first 50). */
+  getMenusOfUser(userId: number): Observable<AdminMenu[]> {
+    const params = new HttpParams()
+      .set('SortField', 'id')
+      .set('PageNumber', 1)
+      .set('PageSize', 50)
+      .set('UserId', userId);
+    return this._http
+      .get<{ items?: AdminMenu[] } | AdminMenu[]>(ADMIN_API_ENDPOINTS.menusOfUser, { params })
+      .pipe(map((res) => (Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [])));
   }
 
   /** DELETE /Admin/DeleteUser/{id} */

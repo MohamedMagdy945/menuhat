@@ -1,0 +1,448 @@
+<form
+  [formGroup]="form()"
+  (ngSubmit)="submitted.emit()"
+  class="space-y-5"
+  [class.opacity-60]="loading()"
+>
+  <!-- ============ 1. Media & visual identity ============ -->
+  <section class="bg-white rounded-3xl p-4 sm:p-6 shadow-xs">
+    <header class="flex items-start justify-between gap-3 mb-6">
+      <div class="flex items-start gap-3 min-w-0">
+        <span
+          class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
+        >
+          <span class="material-symbols-sharp text-[20px]">perm_media</span>
+        </span>
+        <div class="min-w-0">
+          <h2 class="text-[15px] font-bold text-slate-900">الوسائط والهوية البصرية</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            {{
+              isEdit()
+                ? 'يتم حفظ الشعار وقائمة الأسعار فور رفعهما أو حذفهما'
+                : 'قم برفع شعار الفرع وصورة الغلاف وقائمة الأسعار المعتمدة'
+            }}
+          </p>
+        </div>
+      </div>
+      <span
+        class="shrink-0 rounded-full bg-orange-50 border border-orange-100 px-2.5 py-0.5 text-[11px] font-semibold text-orange-500"
+      >
+        الهوية البصرية
+      </span>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <app-admin-restaurant-media-field
+        label="شعار المطعم (Logo)"
+        title="اسحب الشعار أو تصفح"
+        hint="PNG أو JPG بحد أقصى 5 ميجابايت، ويفضّل مقاس مربع"
+        buttonText="اختيار الشعار"
+        icon="storefront"
+        accept="image/*"
+        [url]="logo()"
+        [busy]="logoBusy()"
+        [disabled]="loading() || saving()"
+        (fileSelected)="fileSelected.emit({ kind: 'logo', file: $event })"
+        (remove)="fileRemoved.emit('logo')"
+      />
+
+      <div class="md:col-span-2">
+        @if (isEdit()) {
+          <p class="mb-2.5 mr-1 text-sm font-semibold text-slate-800">صورة الغلاف (Cover Banner)</p>
+          <div
+            class="h-44 rounded-2xl border-[1.5px] border-dashed border-slate-200 bg-slate-50/60 flex flex-col items-center justify-center gap-1.5 px-4 text-center"
+          >
+            <span
+              class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center mb-1"
+            >
+              <span class="material-symbols-sharp text-[22px]">wallpaper</span>
+            </span>
+            <span class="text-[13px] font-bold text-slate-600">
+              تعديل الغلاف غير متاح من لوحة الإدارة
+            </span>
+            <span class="text-[11px] text-slate-400">
+              يمكن إضافة صورة الغلاف عند إنشاء المطعم فقط
+            </span>
+          </div>
+        } @else {
+          <app-admin-restaurant-media-field
+            label="صورة الغلاف (Cover Banner)"
+            title="اضغط لرفع غلاف الفرع أو اسحبه إلى هنا"
+            hint="صيغ JPG أو PNG أو WebP بحد أقصى 5 ميجابايت، ويفضّل مقاس 1200×675"
+            buttonText="رفع الغلاف الرئيسي"
+            icon="wallpaper"
+            accept="image/*"
+            fit="cover"
+            [url]="cover()"
+            [disabled]="saving()"
+            (fileSelected)="fileSelected.emit({ kind: 'cover', file: $event })"
+            (remove)="fileRemoved.emit('cover')"
+          />
+        }
+      </div>
+
+      <app-admin-restaurant-media-field
+        class="md:col-span-3"
+        layout="row"
+        label="قائمة الطعام المعتمدة (Menu PDF)"
+        labelNote="(اختياري للعملاء)"
+        title="رفع قائمة الأسعار بصيغة PDF"
+        hint="ملف المنيو الرسمي الذي يظهر للعملاء، PDF أو صورة بحد أقصى 5 ميجابايت"
+        buttonText="اختر ملف PDF"
+        icon="menu_book"
+        accept="application/pdf,image/*"
+        [url]="pdf()"
+        [busy]="pdfBusy()"
+        [disabled]="loading() || saving()"
+        (fileSelected)="fileSelected.emit({ kind: 'pdf', file: $event })"
+        (remove)="fileRemoved.emit('pdf')"
+      />
+    </div>
+  </section>
+
+  <!-- ============ 2. Branch data ============ -->
+  <section class="bg-white rounded-3xl p-4 sm:p-6 shadow-xs">
+    <header class="flex items-start justify-between gap-3 mb-6">
+      <div class="flex items-start gap-3 min-w-0">
+        <span
+          class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
+        >
+          <span class="material-symbols-sharp text-[20px]">storefront</span>
+        </span>
+        <div class="min-w-0">
+          <h2 class="text-[15px] font-bold text-slate-900">بيانات الفرع والتشغيل</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            المعلومات الأساسية والنشاط والعنوان ومواعيد العمل للمطعم
+          </p>
+        </div>
+      </div>
+      <span
+        class="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500"
+      >
+        البيانات الأساسية
+      </span>
+    </header>
+
+    @if (!isEdit()) {
+      <div
+        class="mb-5 rounded-2xl bg-slate-50/70 border border-slate-100 p-4 pb-0 grid grid-cols-1 sm:grid-cols-2 gap-x-4"
+      >
+        <app-form-input
+          formControlName="userId"
+          label="رقم المستخدم (المالك) *"
+          placeholder="مثال: 1069"
+          type="number"
+          [customErrors]="userIdErrors"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >badge</span
+          >
+        </app-form-input>
+
+        <label
+          class="flex items-center justify-between gap-3 h-12 mt-0 sm:mt-8 mb-4.5 px-4 rounded-2xl border-[1.5px] border-slate-200 bg-white cursor-pointer"
+        >
+          <span class="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <span class="material-symbols-sharp text-[20px] text-slate-400">visibility</span>
+            ظاهر للعملاء
+          </span>
+          <input
+            type="checkbox"
+            formControlName="isVisable"
+            class="w-5 h-5 accent-orange-500 cursor-pointer"
+          />
+        </label>
+        <p class="sm:col-span-2 text-xs text-slate-400 -mt-2 mb-4">
+          يجب أن يكون المستخدم صاحب مطعم وليس لديه منيو بالفعل.
+        </p>
+      </div>
+    }
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
+      <app-form-input
+        formControlName="clientName"
+        label="اسم المطعم بالعربي *"
+        placeholder="مثال: بيت المندي الأصيل - فرع السادات"
+      >
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+          >restaurant</span
+        >
+      </app-form-input>
+
+      <app-form-input
+        formControlName="clientName_En"
+        label="اسم المطعم بالإنجليزي"
+        placeholder="e.g. Beit El Mandi - Sadat Branch"
+      >
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+          >translate</span
+        >
+      </app-form-input>
+
+      <app-form-select
+        formControlName="fieldId"
+        label="النشاط / تصنيف المأكولات *"
+        placeholder="اختر التصنيف الرئيسي"
+        [options]="fieldOptions()"
+      >
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+          >category</span
+        >
+      </app-form-select>
+
+      <app-form-select
+        formControlName="governmentId"
+        label="المحافظة *"
+        placeholder="اختر المحافظة"
+        [options]="governmentOptions()"
+      >
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+          >map</span
+        >
+      </app-form-select>
+
+      <app-form-select
+        formControlName="cityId"
+        label="المدينة / المركز *"
+        placeholder="اختر المدينة"
+        [options]="cityOptions()"
+      >
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+          >location_city</span
+        >
+      </app-form-select>
+
+      <app-form-select
+        formControlName="orderConditionId"
+        label="شروط الطلب *"
+        placeholder="اختر شرط الطلب"
+        [options]="orderConditionOptions()"
+      >
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+          >rule</span
+        >
+      </app-form-select>
+
+      <app-form-input formControlName="fromTime" label="يفتح من *" type="time">
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+          >schedule</span
+        >
+      </app-form-input>
+
+      <app-form-input formControlName="toTime" label="يغلق في *" type="time">
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+          >schedule</span
+        >
+      </app-form-input>
+
+      <div class="hidden lg:flex items-center mb-4.5 mt-7.5 text-xs text-slate-400">
+        @if (currentHours()) {
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-sharp text-[16px]">history</span>
+            المواعيد الحالية: {{ currentHours() }}
+          </span>
+        }
+      </div>
+
+      <div class="sm:col-span-2 lg:col-span-3">
+        <app-form-input
+          formControlName="address"
+          label="العنوان التفصيلي بالعربي"
+          placeholder="المنطقة الصناعية / المنطقة السكنية، الشارع الرئيسي بجوار ميدان السادات، عمارة 45"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >home_pin</span
+          >
+        </app-form-input>
+      </div>
+
+      <div class="sm:col-span-2 lg:col-span-3">
+        <app-form-input
+          formControlName="address_En"
+          label="العنوان التفصيلي بالإنجليزي"
+          placeholder="e.g. Residential Area 4, Main Commercial Street, Near Central Plaza, Bldg 45"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >home_pin</span
+          >
+        </app-form-input>
+      </div>
+
+      <div class="sm:col-span-2 lg:col-span-3">
+        <label
+          for="restaurant-notes"
+          class="mb-2.5 mr-3 block text-sm font-semibold text-slate-700"
+        >
+          ملاحظات تشغيلية وإدارية
+        </label>
+        <textarea
+          id="restaurant-notes"
+          formControlName="notes"
+          rows="4"
+          placeholder="أية اشتراطات خاصة باستلام الطلبات، أوقات الذروة، أو تعليمات إضافية لمندوبي التوصيل..."
+          class="w-full resize-y rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition-colors duration-200 placeholder:text-[13px] placeholder:text-slate-400 focus:border-orange-500 focus:bg-white"
+        ></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. Location (GPS) ============ -->
+  <section class="bg-white rounded-3xl p-4 sm:p-6 shadow-xs">
+    <header class="flex items-start justify-between gap-3 mb-6">
+      <div class="flex items-start gap-3 min-w-0">
+        <span
+          class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
+        >
+          <span class="material-symbols-sharp text-[20px]">location_on</span>
+        </span>
+        <div class="min-w-0">
+          <h2 class="text-[15px] font-bold text-slate-900">الموقع الجغرافي للفرع</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            تحديد إحداثيات GPS بدقة لتسهيل وصول العملاء ومندوبي التوصيل
+          </p>
+        </div>
+      </div>
+      <span
+        class="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500"
+      >
+        الإحداثيات
+      </span>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Location preview (no map library: pin + coordinates + Google Maps check) -->
+      <div
+        class="lg:col-span-2 relative min-h-64 rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden flex flex-col items-center justify-center gap-3 p-6 text-center bg-[radial-gradient(rgb(148_163_184/0.35)_1px,transparent_1px)] bg-size-[18px_18px]"
+      >
+        @if (coords(); as c) {
+          <span
+            class="rounded-full bg-white border border-slate-200 px-3 py-1 text-[11px] font-semibold text-slate-700 shadow-xs"
+          >
+            {{ pinLabel() }}
+          </span>
+          <span
+            class="w-12 h-12 rounded-full bg-orange-500 text-white flex items-center justify-center shadow-[0_4px_14px_rgba(249,115,22,0.45)] ring-8 ring-orange-500/15"
+          >
+            <span class="material-symbols-sharp text-[24px]">restaurant</span>
+          </span>
+          <span class="text-xs font-semibold text-slate-600" dir="ltr">
+            {{ c.lat }}, {{ c.lng }}
+          </span>
+        } @else {
+          <span
+            class="w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-400 flex items-center justify-center"
+          >
+            <span class="material-symbols-sharp text-[24px]">location_off</span>
+          </span>
+          <span class="text-sm font-semibold text-slate-600">لم يتم تحديد موقع الفرع بعد</span>
+          <span class="text-xs text-slate-400 max-w-72">
+            أدخل خط العرض وخط الطول، أو استخدم موقعك الحالي إذا كنت داخل الفرع
+          </span>
+        }
+
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
+          <button
+            type="button"
+            (click)="useCurrentLocation()"
+            [disabled]="locating()"
+            class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs cursor-pointer disabled:opacity-60"
+          >
+            @if (locating()) {
+              <span
+                class="w-3.5 h-3.5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"
+              ></span>
+            } @else {
+              <span class="material-symbols-sharp text-[16px] text-orange-500">my_location</span>
+            }
+            استخدام موقعي الحالي
+          </button>
+          @if (googleMapsUrl(); as mapsUrl) {
+            <a
+              [href]="mapsUrl"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3.5 py-2 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(249,115,22,0.35)]"
+            >
+              <span class="material-symbols-sharp text-[16px]">open_in_new</span>
+              عرض على خرائط Google
+            </a>
+          }
+        </div>
+      </div>
+
+      <!-- GPS coordinates panel -->
+      <div class="rounded-2xl border border-slate-200 p-4 pb-3 flex flex-col">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="material-symbols-sharp text-[20px] text-orange-500">satellite_alt</span>
+          <h3 class="text-sm font-bold text-slate-900">إحداثيات GPS المباشرة</h3>
+        </div>
+        <p class="text-[11px] leading-relaxed text-slate-400 mb-4">
+          يمكنك كتابة الإحداثيات المستخرجة من خرائط Google لضمان دقة توجيه طلبات التوصيل والعملاء.
+        </p>
+
+        <app-form-input
+          formControlName="latitude"
+          label="خط العرض (Latitude)"
+          placeholder="30.381482"
+          [customErrors]="coordinateErrors"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >south</span
+          >
+        </app-form-input>
+
+        <app-form-input
+          formControlName="longitude"
+          label="خط الطول (Longitude)"
+          placeholder="30.505417"
+          [customErrors]="coordinateErrors"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >east</span
+          >
+        </app-form-input>
+
+        <div
+          class="mt-auto flex items-start gap-2 rounded-xl px-3 py-2.5 text-[11px] font-semibold leading-relaxed"
+          [class]="coords() ? 'bg-emerald-50 text-emerald-600' : 'bg-orange-50 text-orange-600'"
+        >
+          <span class="material-symbols-sharp text-[17px] shrink-0">{{
+            coords() ? 'verified' : 'info'
+          }}</span>
+          {{
+            coords()
+              ? 'تم تحديد الإحداثيات، تحقق من تطابق الموقع على خرائط Google'
+              : 'الإحداثيات اختيارية لكنها تساعد العملاء في الوصول للفرع'
+          }}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Actions (static, end of the form) ============ -->
+  <div
+    class="bg-white rounded-2xl p-3 shadow-xs flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3"
+  >
+    <p class="text-xs text-slate-400 sm:mr-2">
+      الحقول المعلّمة بـ <span class="text-rose-500">*</span> مطلوبة
+    </p>
+    <div class="flex items-center gap-2 w-full sm:w-auto">
+      <a
+        routerLink="/admin/restaurants"
+        class="flex-1 sm:flex-none sm:w-28 flex items-center justify-center h-12 bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-6 rounded-2xl"
+      >
+        إلغاء
+      </a>
+      <div class="min-w-0 flex-1 sm:flex-none sm:w-44">
+        <app-loading-button
+          type="submit"
+          [text]="isEdit() ? 'حفظ التعديلات' : 'إضافة المطعم'"
+          loadingText="جاري الحفظ..."
+          [loading]="saving()"
+          [disabled]="loading() || logoBusy() || pdfBusy()"
+          [showArrow]="false"
+        />
+      </div>
+    </div>
+  </div>
+</form>

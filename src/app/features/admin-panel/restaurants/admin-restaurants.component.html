@@ -48,50 +48,76 @@
     </div>
   </div>
 
-  <!-- Filters (shared app-form-select for the dropdowns) -->
-  <div class="rounded-2xl p-4 pb-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-3">
-    <app-search-input
-      class="mb-4.5 sm:col-span-2 lg:col-span-2"
-      [value]="search()"
-      (valueChange)="onSearch($event)"
-      placeholder="ابحث باسم المطعم..."
-      [loading]="isLoading()"
-    />
-
-    <app-form-select
-      [ngModel]="governmentId() ?? 0"
-      (ngModelChange)="onGovernmentChange($event)"
-      [options]="governmentOptions()"
-    >
-      <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
-        >map</span
-      >
-    </app-form-select>
-
-    <div class="flex items-start gap-2">
-      <app-form-select
+  <!-- Filters: pill search + round filter / clear buttons; dropdowns open in a panel -->
+  <div class="space-y-3">
+    <div class="flex items-center gap-2.5">
+      <app-search-input
         class="flex-1 min-w-0"
-        [ngModel]="cityId() ?? 0"
-        (ngModelChange)="onCityChange($event)"
-        [disabled]="!governmentId()"
-        [options]="cityOptions()"
+        variant="pill"
+        [value]="search()"
+        (valueChange)="onSearch($event)"
+        placeholder="ابحث باسم المطعم..."
+        [loading]="isLoading()"
+      />
+
+      <button
+        type="button"
+        (click)="showFilters.set(!showFilters())"
+        class="relative shrink-0 w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center cursor-pointer shadow-[0_2px_8px_rgba(249,115,22,0.35)]"
+        [attr.aria-expanded]="showFilters()"
+        aria-label="الفلاتر"
+        title="الفلاتر"
       >
-        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
-          >location_city</span
-        >
-      </app-form-select>
-      @if (hasFilters()) {
-        <button
-          type="button"
-          (click)="clearFilters()"
-          class="shrink-0 w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"
-          aria-label="مسح الفلاتر"
-          title="مسح الفلاتر"
-        >
-          <span class="material-symbols-sharp text-[20px]">filter_alt_off</span>
-        </button>
-      }
+        <span class="material-symbols-sharp text-[20px]">{{
+          showFilters() ? 'close' : 'filter_alt'
+        }}</span>
+        @if (activeFilterCount() > 0) {
+          <span
+            class="absolute -top-1 -left-1 min-w-4.5 h-4.5 px-1 rounded-full bg-slate-900 text-white text-[10px] font-semibold flex items-center justify-center"
+          >
+            {{ activeFilterCount() }}
+          </span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="clearFilters()"
+        [disabled]="!hasFilters()"
+        class="shrink-0 w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center cursor-pointer shadow-[0_2px_8px_rgba(249,115,22,0.35)] disabled:opacity-50 disabled:cursor-not-allowed"
+        aria-label="مسح الفلاتر"
+        title="مسح الفلاتر"
+      >
+        <span class="material-symbols-sharp text-[20px]">filter_alt_off</span>
+      </button>
     </div>
+
+    @if (showFilters()) {
+      <div
+        class="bg-white rounded-2xl p-4 pb-0 grid grid-cols-1 sm:grid-cols-2 gap-x-3 shadow-[0_2px_12px_rgba(15,23,42,0.06)]"
+      >
+        <app-form-select
+          [ngModel]="governmentId() ?? 0"
+          (ngModelChange)="onGovernmentChange($event)"
+          [options]="governmentOptions()"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >map</span
+          >
+        </app-form-select>
+
+        <app-form-select
+          [ngModel]="cityId() ?? 0"
+          (ngModelChange)="onCityChange($event)"
+          [disabled]="!governmentId()"
+          [options]="cityOptions()"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >location_city</span
+          >
+        </app-form-select>
+      </div>
+    }
   </div>
 
   <!-- Content -->
@@ -136,7 +162,7 @@
   } @else {
     <!-- Restaurant cards -->
     <div
-      class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5"
+      class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-10"
       [class.opacity-60]="isLoading()"
     >
       @for (row of rows(); track row.menu.menuId) {
@@ -156,27 +182,31 @@
         aria-label="الصفحات"
       >
         <p class="text-xs text-slate-400">{{ rangeLabel() }}</p>
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1.5">
           <button
             type="button"
             (click)="goToPage(page() - 1)"
             [disabled]="page() === 1 || isLoading()"
-            class="w-9 h-9 rounded-xl bg-white text-slate-600 flex items-center justify-center cursor-pointer disabled:opacity-40"
+            class="w-8 h-8 rounded-full bg-white text-slate-700 flex items-center justify-center cursor-pointer shadow-[0_1px_6px_rgba(15,23,42,0.08)] disabled:text-slate-300 disabled:shadow-none disabled:cursor-not-allowed"
             aria-label="الصفحة السابقة"
           >
-            <span class="material-symbols-sharp text-[20px]">chevron_right</span>
+            <span class="material-symbols-sharp text-[18px]">chevron_right</span>
           </button>
           @for (p of pageItems(); track $index) {
             @if (p === 0) {
-              <span class="w-9 text-center text-slate-400">…</span>
+              <span class="w-6 text-center text-xs text-slate-400 select-none">…</span>
             } @else {
               <button
                 type="button"
                 (click)="goToPage(p)"
                 [disabled]="isLoading()"
                 [attr.aria-current]="p === page() ? 'page' : null"
-                class="w-9 h-9 rounded-xl text-sm font-semibold cursor-pointer"
-                [class]="p === page() ? 'bg-orange-500 text-white' : 'bg-white text-slate-600'"
+                class="min-w-8 h-8 px-1.5 rounded-full text-xs font-semibold flex items-center justify-center cursor-pointer"
+                [class]="
+                  p === page()
+                    ? 'bg-orange-500 text-white shadow-[0_2px_8px_rgba(249,115,22,0.4)]'
+                    : 'bg-white text-slate-700 shadow-[0_1px_6px_rgba(15,23,42,0.08)]'
+                "
               >
                 {{ p }}
               </button>
@@ -186,10 +216,10 @@
             type="button"
             (click)="goToPage(page() + 1)"
             [disabled]="page() === totalPages() || isLoading()"
-            class="w-9 h-9 rounded-xl bg-white text-slate-600 flex items-center justify-center cursor-pointer disabled:opacity-40"
+            class="w-8 h-8 rounded-full bg-white text-slate-700 flex items-center justify-center cursor-pointer shadow-[0_1px_6px_rgba(15,23,42,0.08)] disabled:text-slate-300 disabled:shadow-none disabled:cursor-not-allowed"
             aria-label="الصفحة التالية"
           >
-            <span class="material-symbols-sharp text-[20px]">chevron_left</span>
+            <span class="material-symbols-sharp text-[18px]">chevron_left</span>
           </button>
         </div>
       </nav>

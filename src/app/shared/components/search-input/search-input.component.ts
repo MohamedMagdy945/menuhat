@@ -17,6 +17,8 @@ export class SearchInputComponent {
   readonly ariaLabel = input('بحث');
   /** Shows a spinner in place of the search icon (e.g. while results load). */
   readonly loading = input(false);
+  /** `field` matches app-form-input; `pill` is a white rounded-full bar with a soft shadow. */
+  readonly variant = input<'field' | 'pill'>('field');
 
   onInput(event: Event): void {
     this.value.set((event.target as HTMLInputElement).value);
