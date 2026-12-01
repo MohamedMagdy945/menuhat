@@ -54,6 +54,8 @@ export class RestaurantFormFieldsComponent implements OnInit {
   readonly form = input.required<RestaurantFormGroup>();
   /** Edit mode: no owner fields, no cover upload, files are saved immediately. */
   readonly isEdit = input(false);
+  /** Details view: every field and file action locked, no save bar (restaurant page until the edit icon). */
+  readonly locked = input(false);
   readonly loading = input(false);
   readonly saving = input(false);
   readonly logo = input('');

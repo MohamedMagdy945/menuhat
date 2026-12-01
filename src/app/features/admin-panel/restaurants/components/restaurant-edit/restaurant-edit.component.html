@@ -2,29 +2,48 @@
   <!-- Page header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
     <div class="flex items-center gap-3.5 min-w-0">
-      <a
-        routerLink="/admin/restaurants"
-        class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-slate-600 flex items-center justify-center shrink-0"
-        aria-label="رجوع إلى المطاعم"
-        title="رجوع"
-      >
-        <span class="material-symbols-sharp text-[22px]">arrow_forward</span>
-      </a>
       <div
         class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
       >
-        <span class="material-symbols-sharp text-2xl text-orange-500">edit_square</span>
+        <span class="material-symbols-sharp text-2xl text-orange-500">{{
+          editing() && activeTab() === 'info' ? 'edit_square' : 'storefront'
+        }}</span>
       </div>
       <div class="min-w-0">
         <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
-          تعديل المطعم
+          {{ editing() && activeTab() === 'info' ? 'تعديل المطعم' : 'تفاصيل المطعم' }}
         </h1>
         <p class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate">
           {{ summary()?.clientName || 'تحميل بيانات المطعم...' }}
         </p>
       </div>
+
+      <!-- Edit icon: unlocks the form (details ↔ edit) -->
+      @if (!notFound()) {
+        <div class="flex items-center gap-2 shrink-0 ms-1">
+          <button
+            type="button"
+            (click)="toggleEdit()"
+            [disabled]="isLoading()"
+            class="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-50"
+            [class]="
+              editing() && activeTab() === 'info'
+                ? 'bg-slate-100 text-slate-600'
+                : 'bg-orange-50 text-orange-500'
+            "
+            [attr.aria-label]="
+              editing() && activeTab() === 'info' ? 'إلغاء التعديل' : 'تعديل المطعم'
+            "
+            [title]="editing() && activeTab() === 'info' ? 'إلغاء التعديل' : 'تعديل'"
+          >
+            <span class="material-symbols-sharp text-[20px]">{{
+              editing() && activeTab() === 'info' ? 'close' : 'edit'
+            }}</span>
+          </button>
+        </div>
+      }
     </div>
-    <!-- Edit tabs (top left of the header) -->
+    <!-- Tabs (top left of the header) -->
     @if (!notFound()) {
       <div
         class="flex w-full sm:w-fit items-center gap-1 rounded-2xl bg-slate-100/80 border border-slate-200/60 p-1 overflow-x-auto"
@@ -176,9 +195,11 @@
       <!-- Categories / sub categories / their forms / orders (child routes) -->
       <router-outlet />
     } @else {
+      <!-- Same form as add / edit; locked (details view) until the edit icon is pressed. -->
       <app-restaurant-form-fields
         [form]="form"
         [isEdit]="true"
+        [locked]="!editing()"
         [loading]="isLoading()"
         [saving]="isSaving()"
         [logo]="logo()"

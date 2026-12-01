@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { USER_TYPES } from '../../../../../core/constants/user-types.constants';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmModalComponent } from '../../../restaurants/modals/confirm-modal/confirm-modal.component';
+import { RestaurantOrdersSectionComponent } from '../../../restaurants/components/restaurant-orders-section/restaurant-orders-section.component';
 import { AdminMenu } from '../../../restaurants/models/admin-menu.model';
 import { AdminDetailSection } from '../../../restaurants/models/admin-detail-section.model';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
@@ -20,11 +21,13 @@ import { AdminUserMenuRow } from '../../models/admin-user-menu-row.model';
 
 /**
  * Admin user details — `/admin/users/:id`.
- * GET /Admin/GetUserById/{id}; restaurant owners also load GET /Admin/GetMenusOfUser?UserId.
+ * GET /Admin/GetUserById/{id}, then GET /Admin/GetAllMenu?SortField=id&UserId for every user: the
+ * restaurants section shows for owners (with an empty state) and for anyone who owns one.
+ * Orders: app-restaurant-orders-section with [userId] → GET /Admin/GetAllOrders?UserId.
  */
 @Component({
   selector: 'app-admin-user-details',
-  imports: [RouterLink, DecimalPipe, ConfirmModalComponent],
+  imports: [RouterLink, DecimalPipe, ConfirmModalComponent, RestaurantOrdersSectionComponent],
   templateUrl: './user-details.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -48,7 +51,11 @@ export class AdminUserDetailsComponent {
   readonly confirmDelete = signal(false);
   readonly deleting = signal(false);
 
-  readonly isOwner = computed(() => this.user()?.userTypeId === USER_TYPES.owner);
+  readonly isOwner = computed(() => Number(this.user()?.userTypeId) === USER_TYPES.owner);
+  /** Restaurants section: every owner (even without a restaurant) and anyone who owns one. */
+  readonly showMenus = computed(
+    () => this.isOwner() || (!this.menusLoading() && this.menus().length > 0),
+  );
 
   readonly name = computed(() => {
     const u = this.user();
@@ -139,7 +146,8 @@ export class AdminUserDetailsComponent {
         }
         this.photoBroken.set(false);
         this.user.set(user);
-        if (user.userTypeId === USER_TYPES.owner) this.loadMenus();
+        // Always ask: the user type alone does not tell whether a restaurant exists.
+        this.loadMenus();
       },
       error: (err) => {
         console.error('Failed to load user:', err);
@@ -151,6 +159,7 @@ export class AdminUserDetailsComponent {
   }
 
   private loadMenus(): void {
+    this.menus.set([]);
     this.menusLoading.set(true);
     this._usersService.getMenusOfUser(this.id).subscribe({
       next: (list) => {
@@ -165,7 +174,7 @@ export class AdminUserDetailsComponent {
   }
 
   openMenu(menuId: number): void {
-    if (menuId) this._router.navigate(['/admin/restaurants', menuId]);
+    if (menuId) this._router.navigate(['/admin/restaurants/menu', menuId, 'edit']);
   }
 
   deleteUser(): void {

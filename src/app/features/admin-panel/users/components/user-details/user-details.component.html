@@ -2,14 +2,6 @@
   <!-- Page header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
     <div class="flex items-center gap-3.5 min-w-0">
-      <a
-        routerLink="/admin/users"
-        class="w-10 h-10 rounded-full bg-white text-slate-600 flex items-center justify-center shrink-0 shadow-[0_1px_6px_rgba(15,23,42,0.08)]"
-        aria-label="رجوع إلى المستخدمين"
-        title="رجوع"
-      >
-        <span class="material-symbols-sharp text-[22px]">arrow_forward</span>
-      </a>
       <div class="min-w-0">
         <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
           تفاصيل المستخدم
@@ -72,7 +64,7 @@
       </button>
     </div>
   } @else if (user(); as u) {
-    <!-- Identity -->
+    <!-- Identity + contact + account: one card -->
     <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs">
       <div class="flex flex-col md:flex-row md:items-center gap-5">
         <div class="flex items-center gap-4 flex-1 min-w-0">
@@ -105,6 +97,19 @@
                 >
                   <span class="material-symbols-sharp text-[15px]">shield_person</span>
                   مدير
+                </span>
+              }
+              @if (showMenus() && !menusLoading()) {
+                <span
+                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-semibold"
+                  [class]="
+                    menus().length
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-slate-100 text-slate-500'
+                  "
+                >
+                  <span class="material-symbols-sharp text-[15px]">storefront</span>
+                  {{ menus().length ? 'لديه مطعم' : 'لا يوجد مطعم' }}
                 </span>
               }
             </div>
@@ -144,46 +149,46 @@
           }
         </div>
       </div>
+
+      <!-- Field groups -->
+      @for (section of sections(); track section.title) {
+        <div class="mt-6">
+          <header class="flex items-center gap-3 mb-5">
+            <span
+              class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
+            >
+              <span class="material-symbols-sharp text-[20px]">{{ section.icon }}</span>
+            </span>
+            <h2 class="text-[15px] font-bold text-slate-900">{{ section.title }}</h2>
+          </header>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            @for (field of section.fields; track field.label) {
+              <div
+                class="rounded-2xl bg-slate-50 p-3.5 min-w-0"
+                [class.sm:col-span-2]="field.wide"
+                [class.lg:col-span-4]="field.wide"
+              >
+                <dt class="text-sm text-slate-500">{{ field.label }}</dt>
+                @if (field.value !== null) {
+                  <dd
+                    class="mt-1 text-sm font-semibold text-slate-800 break-words"
+                    [attr.dir]="field.ltr ? 'ltr' : null"
+                    [class.text-right]="field.ltr"
+                  >
+                    {{ field.value }}
+                  </dd>
+                } @else {
+                  <dd class="mt-1 text-sm font-medium text-slate-400">{{ emptyLabel }}</dd>
+                }
+              </div>
+            }
+          </dl>
+        </div>
+      }
     </section>
 
-    <!-- Field sections -->
-    @for (section of sections(); track section.title) {
-      <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs">
-        <header class="flex items-center gap-3 mb-5">
-          <span
-            class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
-          >
-            <span class="material-symbols-sharp text-[20px]">{{ section.icon }}</span>
-          </span>
-          <h2 class="text-[15px] font-bold text-slate-900">{{ section.title }}</h2>
-        </header>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          @for (field of section.fields; track field.label) {
-            <div
-              class="rounded-2xl bg-slate-50 p-3.5 min-w-0"
-              [class.sm:col-span-2]="field.wide"
-              [class.lg:col-span-4]="field.wide"
-            >
-              <dt class="text-sm text-slate-500">{{ field.label }}</dt>
-              @if (field.value !== null) {
-                <dd
-                  class="mt-1 text-sm font-semibold text-slate-800 break-words"
-                  [attr.dir]="field.ltr ? 'ltr' : null"
-                  [class.text-right]="field.ltr"
-                >
-                  {{ field.value }}
-                </dd>
-              } @else {
-                <dd class="mt-1 text-sm font-medium text-slate-400">{{ emptyLabel }}</dd>
-              }
-            </div>
-          }
-        </dl>
-      </section>
-    }
-
     <!-- Owner: restaurants -->
-    @if (isOwner()) {
+    @if (showMenus()) {
       <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs">
         <header class="flex items-center justify-between gap-3 mb-5">
           <div class="flex items-center gap-3 min-w-0">
@@ -272,6 +277,11 @@
           </ul>
         }
       </section>
+    }
+
+    <!-- Orders: GET /Admin/GetAllOrders?UserId -->
+    @if (!isOwner()) {
+      <app-restaurant-orders-section [userId]="u.id" />
     }
   }
 

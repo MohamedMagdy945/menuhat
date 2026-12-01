@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Router } from '@angular/router';
 import { AdminMenu } from '../../models/admin-menu.model';
 import { AdminRestaurantRow } from '../../models/admin-restaurant-row.model';
 
@@ -11,7 +11,7 @@ const COMPACT_NUMBER = new Intl.NumberFormat('en', {
 /** One restaurant in the admin restaurants grid. */
 @Component({
   selector: 'app-admin-restaurant-card',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './restaurant-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -31,6 +31,25 @@ export class AdminRestaurantCardComponent {
   readonly edit = output<AdminMenu>();
   readonly delete = output<AdminMenu>();
   readonly toggleVisibility = output<AdminMenu>();
+
+  private readonly _router = inject(Router);
+
+  /**
+   * Card click → restaurant page (details on the basic data tab). Clicks on the switch, the
+   * edit / delete buttons and the PDF / QR links are ignored here.
+   * GetMenu does not return the address, so it is passed in the router state.
+   */
+  openDetails(event: Event): void {
+    if ((event.target as HTMLElement | null)?.closest('button, a')) return;
+    const menu = this.row().menu;
+    if (menu.serial) {
+      this._router.navigate(['/admin/restaurants', menu.serial, 'edit'], {
+        state: { address: menu.address ?? '' },
+      });
+    } else if (menu.menuId) {
+      this._router.navigate(['/admin/restaurants/menu', menu.menuId, 'edit']);
+    }
+  }
 
   onLogoError(event: Event): void {
     const img = event.target as HTMLImageElement;

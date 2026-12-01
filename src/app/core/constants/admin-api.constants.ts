@@ -110,7 +110,6 @@ export const ADMIN_API_ENDPOINTS = {
   /** GET /{id} — one user (AdminUser shape; may be wrapped in `result`) */
   userById: `${environment.apiUrl}/Admin/GetUserById`,
   /** GET (paged) ?SortField=id&PageNumber&PageSize&UserId — menus owned by a user */
-  menusOfUser: `${environment.apiUrl}/Admin/GetMenusOfUser`,
 
   // ---------- Orders ----------
   /** GET (paged) ?SortField=id&SortDirection&PageNumber&PageSize&SearchValue&MenuId&UserId → { items, itemsCount, totalPages } */

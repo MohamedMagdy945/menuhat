@@ -1,14 +1,6 @@
 <div class="space-y-5">
   <!-- Sub header (the restaurant header + tabs come from the page shell) -->
   <div class="flex items-center gap-3 min-w-0">
-    <a
-      [routerLink]="backLink"
-      class="w-9 h-9 rounded-full bg-white text-slate-600 flex items-center justify-center shrink-0 shadow-[0_1px_6px_rgba(15,23,42,0.08)]"
-      aria-label="رجوع إلى الأقسام"
-      title="رجوع"
-    >
-      <span class="material-symbols-sharp text-[20px]">arrow_forward</span>
-    </a>
     <div class="min-w-0">
       <h2 class="text-base sm:text-lg font-bold text-slate-900">
         {{ isEdit ? 'تعديل القسم' : 'إضافة قسم' }}

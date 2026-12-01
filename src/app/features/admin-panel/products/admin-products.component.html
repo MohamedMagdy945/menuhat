@@ -2,32 +2,6 @@
   <!-- Page header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
     <div class="flex items-center gap-3.5 min-w-0">
-      @if (context()?.subCategoryId && context()?.categoryId) {
-        <a
-          [routerLink]="[
-            '/admin/restaurants/menu',
-            context()!.menuId,
-            'edit',
-            'categories',
-            context()!.categoryId,
-            'subcategories',
-          ]"
-          class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-slate-600 flex items-center justify-center shrink-0"
-          aria-label="رجوع إلى الأقسام الفرعية"
-          title="رجوع"
-        >
-          <span class="material-symbols-sharp text-[22px]">arrow_forward</span>
-        </a>
-      } @else if (context()?.menuId && !context()?.categoryId) {
-        <a
-          [routerLink]="['/admin/restaurants', context()!.menuId]"
-          class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-slate-600 flex items-center justify-center shrink-0"
-          aria-label="رجوع إلى المطعم"
-          title="رجوع"
-        >
-          <span class="material-symbols-sharp text-[22px]">arrow_forward</span>
-        </a>
-      }
       <div
         class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
       >

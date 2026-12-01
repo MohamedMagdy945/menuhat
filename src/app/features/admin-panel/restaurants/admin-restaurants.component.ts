@@ -224,7 +224,7 @@ export class AdminRestaurantsComponent implements OnInit {
   /** GetMenus / GetMenu do not return the address, so pass it to the edit page. */
   openEdit(menu: AdminMenu): void {
     this._router.navigate(['/admin/restaurants', menu.serial, 'edit'], {
-      state: { address: menu.address ?? '' },
+      state: { address: menu.address ?? '', edit: true },
     });
   }
 

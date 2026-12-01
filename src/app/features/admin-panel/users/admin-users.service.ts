@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { ADMIN_API_ENDPOINTS } from '../../../core/constants/admin-api.constants';
 import { AdminMenu } from '../restaurants/models/admin-menu.model';
+import { AdminMenusResponse } from '../restaurants/models/admin-menus-response.model';
 import { AdminUser } from './models/admin-user.model';
 import { AdminUsersQuery } from './models/admin-users-query.model';
 import { AdminUsersResponse } from './models/admin-users-response.model';
@@ -56,16 +57,21 @@ export class AdminUsersService {
       );
   }
 
-  /** GET /Admin/GetMenusOfUser?UserId — restaurants owned by the user (first 50). */
+  /** GET /Admin/GetAllMenu?SortField=id&UserId — restaurants owned by the user (first 50). */
   getMenusOfUser(userId: number): Observable<AdminMenu[]> {
     const params = new HttpParams()
       .set('SortField', 'id')
       .set('PageNumber', 1)
       .set('PageSize', 50)
       .set('UserId', userId);
-    return this._http
-      .get<{ items?: AdminMenu[] } | AdminMenu[]>(ADMIN_API_ENDPOINTS.menusOfUser, { params })
-      .pipe(map((res) => (Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [])));
+    return this._http.get<AdminMenusResponse>(ADMIN_API_ENDPOINTS.allMenus, { params }).pipe(
+      map((res) =>
+        (Array.isArray(res?.items) ? res.items : []).filter(
+          // Guard against the filter being ignored: keep only this user's restaurants.
+          (m) => m.userId == null || Number(m.userId) === userId,
+        ),
+      ),
+    );
   }
 
   /** DELETE /Admin/DeleteUser/{id} */

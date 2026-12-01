@@ -21,6 +21,7 @@ Binding rules for anyone (human or AI agent) changing the **Menuhat** Angular fr
   (Only exception: the `input:-webkit-autofill:hover` resets that keep autofill colors *stable*.)
 - Colors, borders and opacity stay identical when the pointer is over or presses an element.
 - **Only exception (requested by the owner):** clickable admin list rows that navigate to a details page may use a light row tint `hover:bg-orange-50/40` (pair it with `focus-visible:bg-orange-50/40`, `cursor-pointer`, `tabindex="0"` and `(keydown.enter)`). Nothing else may change on hover.
+- **Second owner exception:** the admin restaurant card (`admin-panel/restaurants/components/restaurant-card`) lifts slightly on hover/focus — `transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:-translate-y-1` plus `motion-reduce:` resets. Do not copy it to other components unless the owner asks.
 
 ### 1.2 No scale or movement
 - No `scale-*` / `translate-*` reactions to interaction, no floating or bouncing effects.

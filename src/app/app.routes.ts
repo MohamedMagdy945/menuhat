@@ -509,12 +509,11 @@ export const routes: Routes = [
           ),
       },
       {
+        // Old details URL (menu id) → the restaurant page, whose basic data tab shows the details.
+        // pathMatch 'full': as a prefix it would also swallow `restaurants/:serial/edit`.
         path: 'restaurants/:id',
-        data: { title: 'تفاصيل المطعم' },
-        loadComponent: () =>
-          import('./features/admin-panel/restaurants/components/restaurant-details/restaurant-details.component').then(
-            (m) => m.AdminRestaurantDetailsComponent,
-          ),
+        pathMatch: 'full',
+        redirectTo: 'restaurants/menu/:id/edit',
       },
       {
         // Menu id → serial redirect into the restaurant page (used by products).

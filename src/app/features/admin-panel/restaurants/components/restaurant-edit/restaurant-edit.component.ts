@@ -33,9 +33,11 @@ import { RestaurantPageStore } from '../../restaurant-page.store';
 import { RestaurantFormFieldsComponent } from '../restaurant-form-fields/restaurant-form-fields.component';
 
 /**
- * Edit restaurant page — `/admin/restaurants/:serial/edit` (the restaurant page shell).
- * Header + tabs; the basic data tab shows the summary and app-restaurant-form-fields (same design
- * as the add page), the other tabs are child routes in the <router-outlet>.
+ * Restaurant page — `/admin/restaurants/:serial/edit` (the restaurant page shell; also the
+ * restaurant details page: `/admin/restaurants/:id` redirects here).
+ * Header (edit icon) + tabs; the basic data tab shows the summary and app-restaurant-form-fields
+ * (same design as the add page) locked as a details view — the edit icon unlocks it.
+ * The other tabs are child routes in the <router-outlet>.
  * GetMenus/{serial} + GetMenu/{id} → PutMenu/{id}; logo and menu PDF are uploaded / deleted
  * immediately through their own endpoints.
  */
@@ -72,6 +74,8 @@ export class RestaurantEditComponent implements OnInit {
   readonly isLoading = signal(true);
   readonly notFound = signal(false);
   readonly isSaving = signal(false);
+  /** Basic data tab: false = read-only details, true = the edit form. */
+  readonly editing = signal(this.readNavigationState().edit === true);
 
   /** Restaurant info from GetMenus/{serial}. */
   readonly summary = signal<AdminMenuSerialMain | null>(null);
@@ -122,8 +126,21 @@ export class RestaurantEditComponent implements OnInit {
     this.loadMenu();
   }
 
+  // ---------- Header actions ----------
+  /** Edit icon: opens the form on the basic data tab (or closes it). */
+  toggleEdit(): void {
+    if (this.activeTab() !== 'info') {
+      this.editing.set(true);
+      this._router.navigate(this.store.link());
+      return;
+    }
+    if (this.editing()) this.loadMenu(); // Cancel: drop unsaved changes.
+    this.editing.update((v) => !v);
+  }
+
   // ---------- Load ----------
   private loadMenu(): void {
+    this.isLoading.set(true);
     let bySerial: AdminMenuBySerial | null = null;
 
     this._restaurantsService
@@ -216,7 +233,8 @@ export class RestaurantEditComponent implements OnInit {
         next: () => {
           this.isSaving.set(false);
           this._toast.success('تم تحديث بيانات المطعم');
-          this._router.navigate(['/admin/restaurants']);
+          this.editing.set(false);
+          this.loadMenu();
         },
         error: (err) => {
           console.error('Failed to update menu:', err);
@@ -228,6 +246,7 @@ export class RestaurantEditComponent implements OnInit {
 
   // ---------- Logo / menu file (saved immediately) ----------
   async onFileSelected({ kind, file }: RestaurantMediaSelection): Promise<void> {
+    if (!this.editing()) return; // Details view: files change only in edit mode.
     if (kind === 'cover') return; // No admin cover endpoint; the field is hidden on edit.
     const problem = restaurantFileProblem(kind, file);
     if (problem) {
@@ -272,6 +291,7 @@ export class RestaurantEditComponent implements OnInit {
 
   /** Saved files are deleted on the server — ask first (confirmFileRemove runs the delete). */
   onFileRemoved(kind: RestaurantMediaKind): void {
+    if (!this.editing()) return;
     if (kind !== 'cover') this.pendingRemove.set(kind);
   }
 
@@ -305,9 +325,14 @@ export class RestaurantEditComponent implements OnInit {
   }
 
   private readNavigationAddress(): string {
+    const address = this.readNavigationState().address;
+    return typeof address === 'string' ? address : '';
+  }
+
+  /** Router state from the list page: `address` (not returned by GetMenu) and `edit` (open the form). */
+  private readNavigationState(): { address?: unknown; edit?: unknown } {
     const state =
       this._router.currentNavigation()?.extras.state ?? (history.state as object | null);
-    const address = (state as { address?: unknown } | null)?.address;
-    return typeof address === 'string' ? address : '';
+    return (state as { address?: unknown; edit?: unknown } | null) ?? {};
   }
 }

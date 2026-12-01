@@ -34,7 +34,7 @@
     </div>
   } @else if (view(); as v) {
     <a
-      [routerLink]="['/admin/restaurants', v.id]"
+      [routerLink]="['/admin/restaurants/menu', v.id, 'edit']"
       class="bg-white rounded-2xl shadow-xs p-5 flex flex-col sm:flex-row sm:items-center gap-4"
     >
       <!-- Logo + identity -->

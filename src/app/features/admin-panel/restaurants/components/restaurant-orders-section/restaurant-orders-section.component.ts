@@ -4,12 +4,13 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
   untracked,
 } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { SearchInputComponent } from '../../../../../shared/components/search-input/search-input.component';
-import { AdminRestaurantsService } from '../../admin-restaurants.service';
+import { AdminOrdersService } from '../../../orders/admin-orders.service';
 import { AdminOrder } from '../../models/admin-order.model';
 import { AdminOrderRow } from '../../models/admin-order-row.model';
 import { AdminOrderStatusFilter } from '../../models/admin-order-status-filter.model';
@@ -37,9 +38,12 @@ const STATUSES: Record<string, { label: string; classes: string }> = {
 };
 
 /**
- * "الطلبات" tab of the restaurant page (`…/edit/orders`).
- * GET /Admin/GetAllOrders?MenuId (newest MAX_ORDERS); search, status chips, date range and paging
- * run in the browser because the endpoint only filters by menu / user / search text.
+ * Admin orders list.
+ * - "الطلبات" tab of the restaurant page (`…/edit/orders`): GET /Admin/GetAllOrders?MenuId
+ *   (menu id from RestaurantPageStore).
+ * - User details page: `[userId]` → GET /Admin/GetAllOrders?UserId.
+ * Newest MAX_ORDERS are loaded once; search, status chips, date range and paging run in the
+ * browser because the endpoint only filters by menu / user / search text.
  */
 @Component({
   selector: 'app-restaurant-orders-section',
@@ -49,8 +53,13 @@ const STATUSES: Record<string, { label: string; classes: string }> = {
   host: { class: 'block' },
 })
 export class RestaurantOrdersSectionComponent {
-  private readonly _restaurantsService = inject(AdminRestaurantsService);
-  readonly store = inject(RestaurantPageStore);
+  private readonly _ordersService = inject(AdminOrdersService);
+  /** Only provided inside the restaurant edit page. */
+  private readonly _store = inject(RestaurantPageStore, { optional: true });
+
+  /** When set, shows this customer's orders instead of the restaurant's. */
+  readonly userId = input(0);
+  readonly forUser = computed(() => this.userId() > 0);
 
   readonly statusOptions: AdminOrderStatusOption[] = [
     { id: 'all', label: 'الكل' },
@@ -90,7 +99,7 @@ export class RestaurantOrdersSectionComponent {
       if (to && (!r.date || r.date > to)) return false;
       if (!q) return true;
       const o = r.order;
-      return [r.number, o.serialOrder, o.fullName, o.mobile, o.mobile2, String(o.id)]
+      return [r.number, o.serialOrder, o.fullName, o.clientName, o.mobile, o.mobile2, String(o.id)]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q));
     });
@@ -123,14 +132,19 @@ export class RestaurantOrdersSectionComponent {
   constructor() {
     // The restaurant may still be loading when the tab URL is opened directly.
     effect(() => {
-      if (this.store.ready()) untracked(() => this.load());
+      if (this.userId() > 0 || this._store?.ready()) untracked(() => this.load());
     });
   }
 
   load(): void {
+    const filter = this.forUser()
+      ? { userId: this.userId() }
+      : { menuId: this._store?.menuId() ?? 0 };
+    if (!filter.userId && !filter.menuId) return;
+
     this.isLoading.set(true);
     this.error.set(false);
-    this._restaurantsService.getMenuOrders(this.store.menuId(), MAX_ORDERS).subscribe({
+    this._ordersService.getOrders(filter, MAX_ORDERS).subscribe({
       next: (res) => {
         this.orders.set(res.items);
         this.totalCount.set(res.itemsCount || res.items.length);

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { AdminRestaurantsService } from '../../admin-restaurants.service';
 import { RestaurantMediaKind } from '../../models/restaurant-media-kind.model';
@@ -21,7 +21,7 @@ import { RestaurantFormFieldsComponent } from '../restaurant-form-fields/restaur
  */
 @Component({
   selector: 'app-restaurant-create',
-  imports: [RouterLink, RestaurantFormFieldsComponent],
+  imports: [RestaurantFormFieldsComponent],
   templateUrl: './restaurant-create.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
