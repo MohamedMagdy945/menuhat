@@ -1,0 +1,102 @@
+<div class="w-full flex items-center justify-center py-2 sm:py-4">
+  <div
+    class="relative z-10 mx-auto flex w-full max-w-114 flex-col rounded-3xl bg-white shadow-xs p-6"
+  >
+    <!-- Back to the email step -->
+    <a
+      routerLink="/delivery-company-send-email-otp"
+      class="absolute top-4 right-4 w-10 h-8 text-[24px] rounded-full flex items-center justify-center text-slate-800"
+      aria-label="رجوع إلى إدخال البريد الإلكتروني"
+      title="رجوع"
+    >
+      <span class="material-symbols-sharp">arrow_forward</span>
+    </a>
+
+    <!-- Brand -->
+    <div class="flex flex-col items-center text-center">
+      <a routerLink="/" class="inline-block" aria-label="Menuhat Home">
+        <img src="/icons/menuhat-logo.svg" alt="Menuhat Logo" class="h-15 w-auto object-contain" />
+      </a>
+      <h1 class="mt-4 text-xl font-semibold tracking-tight text-slate-900">
+        تأكيد البريد الإلكتروني
+      </h1>
+      <p class="mt-1 font-semibold text-xs sm:text-sm text-gray-400">
+        أدخل رمز التحقق المكون من 6 أرقام المرسل إلى
+        <span dir="ltr" class="block mt-0.5 font-bold text-slate-700">{{ email() }}</span>
+      </p>
+    </div>
+
+    <!-- OTP boxes -->
+    <div class="my-6 flex items-center justify-center gap-2 sm:gap-2.5" dir="ltr">
+      @for (d of digits(); track $index) {
+        <input
+          #otpInput
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          [value]="d"
+          [attr.aria-label]="'رقم ' + ($index + 1)"
+          (input)="onInput($event, $index)"
+          (keydown)="onKeyDown($event, $index)"
+          (focus)="$any($event.target).select()"
+          class="h-13 w-11 sm:h-14 sm:w-13 text-center text-xl sm:text-2xl font-black text-slate-900 bg-slate-50 border-[1.5px] border-slate-200 rounded-2xl outline-none transition-colors duration-200 focus:border-orange-500 focus:bg-white"
+        />
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <div
+        class="login-error-alert mb-4 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50/90 px-3.5 py-3 text-red-700"
+        role="alert"
+      >
+        <span class="material-symbols-sharp shrink-0 select-none text-[20px] text-red-500"
+          >error</span
+        >
+        <span class="flex-1 text-xs sm:text-sm font-medium leading-relaxed">{{
+          errorMessage()
+        }}</span>
+      </div>
+    }
+
+    <app-loading-button
+      type="button"
+      text="تأكيد الرمز"
+      loadingText="جاري التحقق..."
+      [loading]="isLoading()"
+      [disabled]="!canVerify()"
+      [fullWidth]="true"
+      [showArrow]="false"
+      (clicked)="onVerify()"
+    />
+
+    <!-- Resend + change email -->
+    <div class="mt-6 flex flex-col items-center justify-center gap-3 text-center text-sm">
+      @if (timeLeft() > 0) {
+        <p class="text-xs sm:text-sm font-medium text-slate-500">
+          إعادة إرسال الرمز خلال
+          <span class="font-bold text-orange-600 tracking-wider">{{ timeLabel() }}</span>
+        </p>
+      } @else {
+        <button
+          type="button"
+          (click)="resend()"
+          [disabled]="isResending()"
+          class="inline-flex cursor-pointer items-center gap-1.5 font-bold text-orange-600 disabled:opacity-60"
+        >
+          <span class="material-symbols-sharp select-none text-[18px]">refresh</span>
+          <span>{{ isResending() ? 'جاري الإرسال...' : 'إعادة إرسال الرمز' }}</span>
+        </button>
+      }
+
+      <div
+        class="flex w-full items-center justify-center gap-1.5 border-t border-slate-100 pt-3 text-xs sm:text-sm text-slate-500"
+      >
+        <span>أدخلت بريداً خاطئاً؟</span>
+        <a routerLink="/delivery-company-send-email-otp" class="font-bold text-orange-600"
+          >تغيير البريد</a
+        >
+      </div>
+    </div>
+  </div>
+</div>

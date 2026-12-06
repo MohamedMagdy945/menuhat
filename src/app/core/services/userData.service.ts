@@ -2,9 +2,12 @@ import { Injectable, inject, PLATFORM_ID, signal, computed } from '@angular/core
 import { isPlatformBrowser } from '@angular/common';
 import { LoginUserData } from '../../features/auth/models/login-user-data.model';
 import { USER_TYPES } from '../constants/user-types.constants';
+import { DeliverySession } from '../models/delivery-session.model';
+
+const DELIVERY_KEY = 'deliveryData';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserDataService {
   private readonly platformId = inject(PLATFORM_ID);
@@ -13,6 +16,8 @@ export class UserDataService {
   readonly currentUser = signal<LoginUserData | null>(null);
   readonly token = signal<string | null>(null);
   readonly isAuthenticated = computed(() => !!this.currentUser());
+  /** Signed-in delivery company / driver (separate from the customer/owner/admin user). */
+  readonly deliverySession = signal<DeliverySession | null>(null);
 
   constructor() {
     this.loadUserData();
@@ -29,6 +34,11 @@ export class UserDataService {
     try {
       const savedToken = localStorage.getItem('usertoken');
       this.token.set(savedToken);
+
+      const savedDelivery = localStorage.getItem(DELIVERY_KEY);
+      this.deliverySession.set(
+        savedDelivery ? (JSON.parse(savedDelivery) as DeliverySession) : null,
+      );
 
       const savedUser = localStorage.getItem('userData');
       if (savedUser) {
@@ -49,6 +59,7 @@ export class UserDataService {
    */
   setUserData(userData: LoginUserData, token?: string): void {
     this.currentUser.set(userData);
+    this.deliverySession.set(null);
 
     if (token !== undefined) {
       this.token.set(token);
@@ -57,11 +68,32 @@ export class UserDataService {
     if (isPlatformBrowser(this.platformId)) {
       try {
         localStorage.setItem('userData', JSON.stringify(userData));
+        localStorage.removeItem(DELIVERY_KEY);
         if (token) {
           localStorage.setItem('usertoken', token);
         }
       } catch (error) {
         console.error('Error saving user data to localStorage:', error);
+      }
+    }
+  }
+
+  /**
+   * Starts a delivery company / driver session (DeliveryCompany/login). Replaces any
+   * customer/owner/admin session; the token goes to `usertoken` so the interceptor sends it.
+   */
+  setDeliverySession(session: DeliverySession, token: string): void {
+    this.currentUser.set(null);
+    this.deliverySession.set(session);
+    this.token.set(token);
+
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        localStorage.removeItem('userData');
+        localStorage.setItem(DELIVERY_KEY, JSON.stringify(session));
+        localStorage.setItem('usertoken', token);
+      } catch (error) {
+        console.error('Error saving delivery session to localStorage:', error);
       }
     }
   }
@@ -107,12 +139,15 @@ export class UserDataService {
 
   /**
    * Landing URL of the layout that matches the signed-in user's role:
-   * admin → `/admin`, restaurant owner → `/dashboard`, otherwise `null`
-   * (customer or guest → the main site).
+   * admin → `/admin`, restaurant owner → `/dashboard`, delivery company / driver →
+   * `/delivery-company`, otherwise `null` (customer or guest → the main site).
    */
-  getRoleHomeUrl(): '/admin' | '/dashboard' | null {
+  getRoleHomeUrl(): '/admin' | '/dashboard' | '/delivery-company' | null {
     if (!this.getToken()) {
       return null;
+    }
+    if (this.deliverySession()) {
+      return '/delivery-company';
     }
     const user = this.getUserData();
     if (!user) {
@@ -133,10 +168,12 @@ export class UserDataService {
   clearUserData(): void {
     this.currentUser.set(null);
     this.token.set(null);
+    this.deliverySession.set(null);
 
     if (isPlatformBrowser(this.platformId)) {
       try {
         localStorage.removeItem('userData');
+        localStorage.removeItem(DELIVERY_KEY);
         localStorage.removeItem('usertoken');
       } catch (error) {
         console.error('Error clearing user data from localStorage:', error);

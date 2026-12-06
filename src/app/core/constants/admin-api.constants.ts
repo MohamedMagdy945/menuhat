@@ -114,4 +114,22 @@ export const ADMIN_API_ENDPOINTS = {
   // ---------- Orders ----------
   /** GET (paged) ?SortField=id&SortDirection&PageNumber&PageSize&SearchValue&MenuId&UserId → { items, itemsCount, totalPages } */
   allOrders: `${environment.apiUrl}/Admin/GetAllOrders`,
+
+  // ---------- Complaints ----------
+  /** GET (paged) ?SortField=id&SortDirection&PageNumber&PageSize&SearchValue&DateFrom&DateTo */
+  complaints: `${environment.apiUrl}/Admin/GetComplaintSupport`,
+  /** GET /{id} — one complaint (SupportComplaints controller; admin has no own endpoint) */
+  complaintById: `${environment.apiUrl}/SupportComplaints/GetSupportComplaint`,
+  /** GET ?ComplaintId= — images attached to one complaint */
+  complaintImages: `${environment.apiUrl}/Admin/GetSupportComplaintImages`,
+  /** GET — complaint statuses dropdown (public) */
+  complaintStatuses: `${environment.apiUrl}/CommonData/FillComplaintStatusesDropdown`,
+
+  // ---------- System images (image library products pick from by keyword) ----------
+  /** GET ?searchModel= — all system images (optionally filtered by text) */
+  systemImages: `${environment.apiUrl}/Admin/GetAllSystemImage`,
+  /** POST SystemImageDTO — adds one system image with its names / category / keywords */
+  addSystemImage: `${environment.apiUrl}/Admin/AddCategoriesKeywords`,
+  /** POST multipart/form-data { file } — imports categories / keywords / images from an Excel sheet */
+  importSystemImages: `${environment.apiUrl}/Admin/ImportCategoriesImages`,
 } as const;

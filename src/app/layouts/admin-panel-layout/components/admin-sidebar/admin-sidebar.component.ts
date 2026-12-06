@@ -33,9 +33,14 @@ export class AdminSidebarComponent {
     { id: 'home', label: 'الرئيسية', icon: 'space_dashboard', route: '/admin', exact: true },
     { id: 'restaurants', label: 'المطاعم', icon: 'storefront', route: '/admin/restaurants' },
     { id: 'users', label: 'المستخدمين', icon: 'group', route: '/admin/users' },
-    { id: 'orders', label: 'الطلبات', icon: 'receipt_long', route: '/admin/orders' },
-    { id: 'reports', label: 'التقارير', icon: 'bar_chart', route: '/admin/reports' },
-    { id: 'settings', label: 'الإعدادات', icon: 'settings', route: '/admin/settings' },
+    { id: 'complaints', label: 'الشكاوي', icon: 'support_agent', route: '/admin/complaints' },
+    {
+      id: 'system-images',
+      label: 'صور النظام',
+      icon: 'photo_library',
+      route: '/admin/system-images',
+    },
+    { id: 'reports', label: 'التقارير', icon: 'bar_chart', route: '/admin/reports' }
   ];
 
   close(): void {

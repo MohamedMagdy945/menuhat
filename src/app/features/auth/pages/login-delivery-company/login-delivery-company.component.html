@@ -1,0 +1,136 @@
+<div class="w-full flex items-center justify-center py-2 sm:py-4">
+  <div
+    class="relative z-10 mx-auto flex w-full max-w-110 flex-col rounded-3xl  bg-white shadow-xs p-6 "
+  >
+    <!-- Back to the main login -->
+    <a
+      routerLink="/login"
+      class="absolute top-4 right-4 w-10 h-8  text-[24px] rounded-full flex items-center justify-center text-slate-800"
+      aria-label="رجوع إلى تسجيل الدخول"
+      title="رجوع"
+    >
+      <span class="material-symbols-sharp">arrow_forward</span>
+    </a>
+
+    <!-- Brand -->
+    <div class="flex flex-col items-center text-center">
+      <a routerLink="/" class="inline-block" aria-label="Menuhat Home">
+        <img src="/icons/menuhat-logo.svg" alt="Menuhat Logo" class="h-15 w-auto object-contain" />
+      </a>
+      <h1 class="mt-4 text-xl font-semibold tracking-tight text-slate-900">دخول شركات التوصيل</h1>
+    </div>
+
+    <!-- Account type: شركة / مندوب -->
+    <div
+      class="mt-3 grid grid-cols-2 gap-3 rounded-full bg-slate-100 border border-slate-200/70 p-1"
+      role="tablist"
+      aria-label="نوع الحساب"
+    >
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="accountType() === 'company'"
+        (click)="setType('company')"
+        class="h-11 rounded-full inline-flex items-center justify-center gap-2 text-sm font-semibold cursor-pointer"
+        [class]="
+          accountType() === 'company'
+            ? 'bg-orange-500 text-white shadow-[0_4px_12px_rgba(249,115,22,0.35)]'
+            : 'text-slate-500'
+        "
+      >
+        <span class="material-symbols-sharp icon-fill text-[22px] leading-none">domain</span>
+        شركة
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="accountType() === 'driver'"
+        (click)="setType('driver')"
+        class="h-11 rounded-full inline-flex items-center justify-center gap-2 text-sm font-semibold cursor-pointer"
+        [class]="
+          accountType() === 'driver'
+            ? 'bg-orange-500 text-white shadow-[0_4px_12px_rgba(249,115,22,0.35)]'
+            : 'text-slate-500'
+        "
+      >
+        <span class="material-symbols-sharp icon-fill text-[22px] leading-none">moped</span>
+        مندوب
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 w-full">
+      <app-form-input
+        formControlName="emailOrPhone"
+        [label]="identifierLabel()"
+        [placeholder]="identifierPlaceholder()"
+        autocomplete="username"
+        [customErrors]="validationMessages.emailOrPhone"
+      >
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]">{{
+          accountType() === 'company' ? 'mail' : 'call'
+        }}</span>
+      </app-form-input>
+
+      <app-form-input
+        formControlName="password"
+        label="كلمة المرور"
+        type="password"
+        placeholder="أدخل كلمة المرور"
+        autocomplete="current-password"
+        [customErrors]="validationMessages.password"
+      >
+        <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+          >lock</span
+        >
+      </app-form-input>
+
+      <a
+        routerLink="/send-otp"
+        class="-mt-3 mb-6 ms-auto block w-fit text-[13px] font-semibold text-orange-600"
+      >
+        نسيت كلمة المرور؟
+      </a>
+
+      @if (errorMessage()) {
+        <div
+          class="login-error-alert mb-4 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50/90 px-3.5 py-3 text-red-700"
+          role="alert"
+        >
+          <span class="material-symbols-sharp shrink-0 select-none text-[20px] text-red-500"
+            >error</span
+          >
+          <span class="flex-1 text-xs sm:text-sm font-medium leading-relaxed">{{
+            errorMessage()
+          }}</span>
+        </div>
+      }
+
+      <app-loading-button
+        type="submit"
+        text="تسجيل الدخول"
+        loadingText="جاري تسجيل الدخول..."
+        [loading]="isLoading()"
+        [disabled]="form.invalid || isLoading()"
+        [fullWidth]="true"
+        [showArrow]="false"
+      />
+    </form>
+
+    <!-- New company: always in the layout (hidden for مندوب) so the card height never changes -->
+    <p
+      class="mt-4 flex items-center justify-center gap-1.5 text-sm text-slate-500"
+      [class.invisible]="accountType() !== 'company'"
+      [attr.aria-hidden]="accountType() !== 'company'"
+    >
+      <span>شركة جديدة؟</span>
+      <a
+        routerLink="/delivery-company-send-email-otp"
+        [attr.tabindex]="accountType() !== 'company' ? -1 : null"
+        class="font-semibold text-orange-600 cursor-pointer"
+      >
+        سجل كشركة توصيل
+      </a>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,54 @@
+<div class="w-full flex items-center justify-center py-2 sm:py-4">
+  <div
+    class="relative z-10 mx-auto flex w-full max-w-114 flex-col rounded-3xl bg-white shadow-xs p-6"
+  >
+    <!-- Header: title + exit (left) -->
+    <div class="relative flex h-12 items-center justify-center">
+      <h1 class="text-xl font-bold tracking-tight text-slate-900">حساب الشركة</h1>
+      <button
+        type="button"
+        (click)="leave()"
+        class="absolute left-0 top-1/2 flex h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-red-50 text-red-500"
+        aria-label="خروج"
+        title="خروج"
+      >
+        <span class="material-symbols-sharp select-none leading-none text-[24px]">logout</span>
+      </button>
+    </div>
+
+    <!-- Company -->
+    <div class="mt-8 flex flex-col items-center text-center">
+      <span
+        class="material-symbols-sharp icon-fill select-none leading-none text-[64px] text-orange-500"
+        >local_shipping</span
+      >
+      <h2 class="mt-4 text-2xl font-bold text-slate-900">{{ name }}</h2>
+      <p dir="ltr" class="mt-1 text-sm text-slate-500">{{ email }}</p>
+    </div>
+
+    <!-- Pending notice -->
+    <div class="mt-8 flex items-center gap-4 rounded-3xl bg-orange-50 px-5 py-5" role="status">
+      <span
+        class="material-symbols-sharp icon-fill shrink-0 select-none leading-none text-[30px] text-orange-500"
+        >hourglass_top</span
+      >
+      <p class="flex-1 text-sm leading-7 text-slate-700">
+        حسابك في انتظار موافقة الإدارة. اضغط تحديث الحالة لمعرفة آخر التطورات.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="checkStatus()"
+      [disabled]="isChecking()"
+      class="mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[25px] border border-orange-200 bg-white text-sm font-semibold text-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <span
+        class="material-symbols-sharp select-none leading-none text-[20px]"
+        [class.animate-spin]="isChecking()"
+        >refresh</span
+      >
+      {{ isChecking() ? 'جاري التحقق...' : 'تحديث الحالة' }}
+    </button>
+  </div>
+</div>

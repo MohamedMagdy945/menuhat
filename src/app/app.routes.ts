@@ -5,8 +5,10 @@ import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { DashboardLayoutComponent } from './layouts/dashboard-layout/dashboard-layout.component';
 import { AdminPanelLayoutComponent } from './layouts/admin-panel-layout/admin-panel-layout.component';
+import { DeliveryCompanyLayoutComponent } from './layouts/delivery-company-layout/delivery-company-layout.component';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard, roleRedirectGuard } from './core/guards/role.guard';
+import { deliveryGuard } from './core/guards/delivery.guard';
 
 /** Placeholder for admin sections until their real pages are built. */
 const loadAdminPlaceholder = () =>
@@ -19,6 +21,76 @@ export const routes: Routes = [
   // Authentication Layout & Routes
   // =====================================================
 
+  {
+    // Delivery companies / drivers sign-in (DeliveryCompany/login).
+    path: 'login-delivery-company',
+    component: AuthLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/auth/pages/login-delivery-company/login-delivery-company.component').then(
+            (m) => m.LoginDeliveryCompanyComponent,
+          ),
+      },
+    ],
+  },
+  {
+    // Delivery company registration, step 1: email OTP (DeliveryCompany/SendGamilOtp).
+    path: 'delivery-company-send-email-otp',
+    component: AuthLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import(
+            './features/auth/pages/delivery-company-send-email-otp/delivery-company-send-email-otp.component'
+          ).then((m) => m.DeliveryCompanySendEmailOtpComponent),
+      },
+    ],
+  },
+  {
+    // Delivery company registration, step 2: validate the email OTP (DeliveryCompany/ValidateGamilOtp).
+    path: 'delivery-company-validate-email-otp',
+    component: AuthLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import(
+            './features/auth/pages/delivery-company-validate-email-otp/delivery-company-validate-email-otp.component'
+          ).then((m) => m.DeliveryCompanyValidateEmailOtpComponent),
+      },
+    ],
+  },
+  {
+    // Delivery company registration, step 3: company form (DeliveryCompany/Register).
+    path: 'register-delivery-company',
+    component: AuthLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import(
+            './features/auth/pages/register-delivery-company/register-delivery-company.component'
+          ).then((m) => m.RegisterDeliveryCompanyComponent),
+      },
+    ],
+  },
+  {
+    // Delivery company waiting for admin approval (DeliveryCompany/CheckActivation).
+    path: 'delivery-company-pending',
+    component: AuthLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import(
+            './features/auth/pages/delivery-company-pending/delivery-company-pending.component'
+          ).then((m) => m.DeliveryCompanyPendingComponent),
+      },
+    ],
+  },
   {
     path: 'login',
     component: AuthLayoutComponent,
@@ -629,9 +701,62 @@ export const routes: Routes = [
             (m) => m.AdminUserDetailsComponent,
           ),
       },
+      {
+        path: 'complaints',
+        data: { title: 'الشكاوي' },
+        loadComponent: () =>
+          import('./features/admin-panel/complaints/admin-complaints.component').then(
+            (m) => m.AdminComplaintsComponent,
+          ),
+      },
+      {
+        path: 'complaints/:id',
+        data: { title: 'تفاصيل الشكوى' },
+        loadComponent: () =>
+          import('./features/admin-panel/complaints/components/complaint-details/complaint-details.component').then(
+            (m) => m.AdminComplaintDetailsComponent,
+          ),
+      },
+      {
+        path: 'system-images',
+        data: { title: 'صور النظام' },
+        loadComponent: () =>
+          import('./features/admin-panel/system-images/admin-system-images.component').then(
+            (m) => m.AdminSystemImagesComponent,
+          ),
+      },
+      {
+        path: 'system-images/new',
+        data: { title: 'إضافة صورة للنظام' },
+        loadComponent: () =>
+          import('./features/admin-panel/system-images/components/system-image-form/system-image-form.component').then(
+            (m) => m.AdminSystemImageFormComponent,
+          ),
+      },
       { path: 'orders', data: { title: 'الطلبات' }, loadComponent: loadAdminPlaceholder },
       { path: 'reports', data: { title: 'التقارير' }, loadComponent: loadAdminPlaceholder },
       { path: 'settings', data: { title: 'الإعدادات' }, loadComponent: loadAdminPlaceholder },
+    ],
+  },
+
+  // =====================================================
+  // Delivery companies (layouts/delivery-company-layout)
+  // Needs a delivery company / driver session (login-delivery-company → UserDataService.setDeliverySession).
+  // =====================================================
+  {
+    path: 'delivery-company',
+    component: DeliveryCompanyLayoutComponent,
+    canActivate: [deliveryGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'orders' },
+      {
+        path: 'orders',
+        data: { title: 'الطلبات' },
+        loadComponent: () =>
+          import('./features/delivery-company/orders/delivery-company-orders.component').then(
+            (m) => m.DeliveryCompanyOrdersComponent,
+          ),
+      },
     ],
   },
 

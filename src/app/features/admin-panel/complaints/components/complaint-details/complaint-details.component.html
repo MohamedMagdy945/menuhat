@@ -1,0 +1,188 @@
+<div class="space-y-5 max-w-5xl pt-12 lg:pt-0">
+  <!-- Page header -->
+  <div class="flex items-center gap-3.5 min-w-0 pb-1">
+    <div
+      class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+    >
+      <span class="material-symbols-sharp text-2xl text-orange-500">support_agent</span>
+    </div>
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+          تفاصيل الشكوى
+        </h1>
+        @if (row(); as r) {
+          <span
+            class="px-2.5 py-0.5 rounded-lg text-sm font-bold bg-orange-50 text-orange-600 border border-orange-100"
+            dir="ltr"
+          >
+            {{ r.number }}
+          </span>
+        }
+      </div>
+      <p class="text-sm text-slate-400 mt-0.5 truncate">
+        {{ row()?.title || 'عرض جميع بيانات الشكوى' }}
+      </p>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-6 space-y-4">
+      <span class="block h-5 w-1/3 rounded bg-slate-100 animate-pulse"></span>
+      <span class="block h-24 w-full rounded-2xl bg-slate-100 animate-pulse"></span>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <span class="h-16 rounded-xl bg-slate-100 animate-pulse"></span>
+        }
+      </div>
+    </div>
+  } @else if (notFound()) {
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center space-y-3">
+      <span class="material-symbols-sharp text-4xl text-slate-300">search_off</span>
+      <p class="text-sm font-semibold text-slate-700">لم يتم العثور على هذه الشكوى</p>
+      <a
+        routerLink="/admin/complaints"
+        class="inline-block bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl"
+      >
+        العودة إلى الشكاوي
+      </a>
+    </div>
+  } @else if (error()) {
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center space-y-3">
+      <span class="material-symbols-sharp text-4xl text-rose-400">error</span>
+      <p class="text-sm font-semibold text-slate-700">{{ error() }}</p>
+      <button
+        type="button"
+        (click)="load()"
+        class="bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+      >
+        إعادة المحاولة
+      </button>
+    </div>
+  } @else if (row(); as r) {
+    <section class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-6 space-y-5">
+      <!-- Title + status -->
+      <div class="bg-slate-50 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-xs text-slate-400 block font-medium">عنوان المشكلة</span>
+          <p class="text-base font-bold text-slate-800 mt-0.5 break-words">{{ r.title }}</p>
+        </div>
+        <span
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold border shrink-0"
+          [class]="r.statusClass"
+        >
+          <span class="w-1.5 h-1.5 rounded-full shrink-0" [class]="r.statusDot"></span>
+          {{ r.statusLabel }}
+        </span>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <span class="text-sm font-bold text-slate-500 block mb-1.5">شرح وتفاصيل المشكلة:</span>
+        <p
+          class="text-sm text-slate-700 bg-slate-50/70 border border-gray-100 rounded-2xl p-4 leading-relaxed whitespace-pre-line break-words"
+        >
+          {{ r.description || 'لا يوجد وصف' }}
+        </p>
+      </div>
+
+      <!-- Sender & contact -->
+      <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-slate-50/70 rounded-xl p-3 min-w-0">
+          <dt class="text-xs text-slate-400 font-medium">المرسل</dt>
+          <dd class="text-sm font-bold text-slate-800 mt-1 truncate">{{ r.sender }}</dd>
+        </div>
+        <div class="bg-slate-50/70 rounded-xl p-3 min-w-0">
+          <dt class="text-xs text-slate-400 font-medium">المطعم</dt>
+          <dd class="text-sm font-bold text-slate-800 mt-1 truncate">{{ r.restaurant || '—' }}</dd>
+        </div>
+        <div class="bg-slate-50/70 rounded-xl p-3 min-w-0">
+          <dt class="text-xs text-slate-400 font-medium">رقم الهاتف</dt>
+          <dd class="text-sm font-bold text-slate-800 mt-1 text-right" dir="ltr">
+            @if (r.phone) {
+              <a [href]="'tel:' + r.phone">{{ r.phone }}</a>
+            } @else {
+              —
+            }
+          </dd>
+        </div>
+        <div class="bg-slate-50/70 rounded-xl p-3 min-w-0">
+          <dt class="text-xs text-slate-400 font-medium">تاريخ الإرسال</dt>
+          <dd class="text-sm font-bold text-slate-800 mt-1">
+            {{ r.date ? (r.date | date: 'd MMM y - HH:mm') : '—' }}
+          </dd>
+        </div>
+        <div class="bg-slate-50/70 rounded-xl p-3 min-w-0 sm:col-span-2 lg:col-span-4">
+          <dt class="text-xs text-slate-400 font-medium">البريد الإلكتروني</dt>
+          <dd class="text-sm font-bold text-slate-800 mt-1 truncate text-right" dir="ltr">
+            @if (r.email) {
+              <a [href]="'mailto:' + r.email">{{ r.email }}</a>
+            } @else {
+              —
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Images -->
+    <section class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-6">
+      <header class="flex items-center gap-2.5 mb-4">
+        <span class="w-1.5 h-6 rounded-full bg-orange-500 inline-block"></span>
+        <h2 class="font-bold text-slate-900">الصور المرفقة</h2>
+        @if (!imagesLoading() && images().length) {
+          <span
+            class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-500"
+            >{{ images().length }}</span
+          >
+        }
+      </header>
+      @if (imagesLoading()) {
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <span class="aspect-square rounded-2xl bg-slate-100 animate-pulse"></span>
+          }
+        </div>
+      } @else if (images().length === 0) {
+        <div class="rounded-2xl border-[1.5px] border-dashed border-slate-200 p-6 text-center">
+          <span class="material-symbols-sharp text-3xl text-slate-300">image</span>
+          <p class="mt-1 text-sm font-semibold text-slate-500">لا توجد صور مرفقة</p>
+        </div>
+      } @else {
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          @for (url of images(); track url) {
+            <button
+              type="button"
+              (click)="preview.set(url)"
+              class="aspect-square rounded-2xl bg-slate-50 border border-gray-100 overflow-hidden cursor-pointer"
+              aria-label="عرض الصورة"
+            >
+              <img [src]="url" alt="صورة مرفقة" loading="lazy" class="w-full h-full object-cover" />
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <!-- Full-size image -->
+  @if (preview(); as url) {
+    <div
+      class="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+      (click)="preview.set(null)"
+      role="dialog"
+      aria-modal="true"
+      aria-label="معاينة الصورة"
+    >
+      <img [src]="url" alt="صورة مرفقة" class="max-w-full max-h-full rounded-xl object-contain" />
+      <button
+        type="button"
+        (click)="preview.set(null)"
+        class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/90 text-slate-700 flex items-center justify-center cursor-pointer"
+        aria-label="إغلاق"
+      >
+        <span class="material-symbols-sharp">close</span>
+      </button>
+    </div>
+  }
+</div>
