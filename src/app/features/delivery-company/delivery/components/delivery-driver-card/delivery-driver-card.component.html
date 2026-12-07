@@ -1,0 +1,60 @@
+@let d = driver();
+<article
+  class="cursor-pointer rounded-3xl  bg-white p-5 shadow-2xs"
+  tabindex="0"
+  role="link"
+  [attr.aria-label]="'تفاصيل المندوب ' + d.nameAr"
+  (click)="openDetails($event)"
+  (keydown.enter)="openDetails()"
+>
+  <div class="flex items-start gap-3">
+    <span
+      class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-base font-bold text-orange-600"
+      >{{ initials() || '؟' }}</span
+    >
+    <div class="min-w-0 flex-1">
+      <h3 class="truncate font-bold text-slate-900">{{ d.nameAr }}</h3>
+      <p class="truncate text-sm text-slate-400" dir="ltr">&#64;{{ d.username }}</p>
+    </div>
+    <span
+      class="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+      [class]="d.isActive ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'"
+    >
+      <span
+        class="h-1.5 w-1.5 rounded-full"
+        [class]="d.isActive ? 'bg-emerald-500' : 'bg-slate-400'"
+      ></span>
+      {{ d.isActive ? 'نشط' : 'غير نشط' }}
+    </span>
+  </div>
+
+  <ul class="mt-4 space-y-2 text-sm">
+    <li class="flex items-center gap-2 text-slate-600">
+      <span class="material-symbols-sharp text-lg text-orange-500">call</span>
+      <a [href]="'tel:' + d.phone" dir="ltr" class="font-medium text-slate-800">{{ d.phone }}</a>
+    </li>
+    <li class="flex items-center gap-2 text-slate-600">
+      <span class="material-symbols-sharp text-lg text-orange-500">two_wheeler</span>
+      رقم المركبة:
+      <span class="font-medium text-slate-800">{{ d.vehicleNumber || '—' }}</span>
+    </li>
+  </ul>
+
+  <div class="mt-4 flex items-center gap-2">
+    <a
+      [routerLink]="['/delivery-company/delivery', d.id, 'edit']"
+      class="flex h-9 flex-1 items-center justify-center gap-1 rounded-xl bg-slate-50 text-sm font-semibold text-slate-700"
+    >
+      <span class="material-symbols-sharp text-base">edit</span>
+      تعديل
+    </a>
+    <button
+      type="button"
+      (click)="delete.emit(d)"
+      class="flex h-9 flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl bg-red-50 text-sm font-semibold text-red-600"
+    >
+      <span class="material-symbols-sharp text-base">delete</span>
+      حذف
+    </button>
+  </div>
+</article>

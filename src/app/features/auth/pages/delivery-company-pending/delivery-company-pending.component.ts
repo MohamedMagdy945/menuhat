@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastService } from '../../../../core/services/toast.service';
 import { DeliveryAuthService } from '../../services/delivery-auth.service';
+import { DeliveryPendingService } from '../../services/delivery-pending.service';
 
 /**
  * Delivery company waiting for admin approval — `/delivery-company-pending?email=&name=`.
@@ -19,10 +20,13 @@ export class DeliveryCompanyPendingComponent {
   private readonly _auth = inject(DeliveryAuthService);
   private readonly _router = inject(Router);
   private readonly _toast = inject(ToastService);
+  private readonly _pending = inject(DeliveryPendingService);
 
   private readonly _query = inject(ActivatedRoute).snapshot.queryParamMap;
-  readonly email = this._query.get('email') ?? '';
-  readonly name = this._query.get('name') || 'شركة التوصيل';
+  /** From the query, else the registration saved in localStorage (website reopened later). */
+  private readonly _saved = this._pending.get();
+  readonly email = this._query.get('email') || this._saved?.email || '';
+  readonly name = this._query.get('name') || this._saved?.name || 'شركة التوصيل';
 
   readonly isChecking = signal(false);
 
@@ -42,8 +46,7 @@ export class DeliveryCompanyPendingComponent {
       next: (active) => {
         this.isChecking.set(false);
         if (active) {
-          this._toast.success('تم تفعيل حسابك، يمكنك تسجيل الدخول الآن');
-          this._router.navigate(['/login-delivery-company']);
+          this._pending.goToLogin(this.email);
         } else if (!silent) {
           this._toast.info('حسابك ما زال في انتظار موافقة الإدارة');
         }
@@ -55,7 +58,9 @@ export class DeliveryCompanyPendingComponent {
     });
   }
 
+  /** Exit: stop waiting for this company on this browser. */
   leave(): void {
+    this._pending.clear();
     this._router.navigate(['/login-delivery-company']);
   }
 }

@@ -48,7 +48,7 @@
     aria-label="روابط شركة التوصيل"
   >
     <ul class="flex flex-col gap-1 p-0 m-0 list-none" role="list">
-      @for (item of navItems; track item.id) {
+      @for (item of navItems(); track item.id) {
         <li>
           <a
             [routerLink]="item.route"

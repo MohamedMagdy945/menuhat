@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { DeliverySession } from '../../../../core/models/delivery-session.model';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -13,6 +13,7 @@ import { DeliveryCompanyAccount } from '../../models/delivery-company-account.mo
 import { DeliveryDriverAccount } from '../../models/delivery-driver-account.model';
 import { DeliveryLoginResponse } from '../../models/delivery-login-response.model';
 import { DeliveryAuthService } from '../../services/delivery-auth.service';
+import { DeliveryPendingService } from '../../services/delivery-pending.service';
 
 /**
  * Delivery companies sign-in — `/login-delivery-company` (from the login page card).
@@ -31,6 +32,7 @@ export class LoginDeliveryCompanyComponent {
   private readonly _userData = inject(UserDataService);
   private readonly _router = inject(Router);
   private readonly _toast = inject(ToastService);
+  private readonly _pending = inject(DeliveryPendingService);
 
   /** شركة (company) or مندوب (driver). */
   readonly accountType = signal<'company' | 'driver'>('company');
@@ -38,7 +40,11 @@ export class LoginDeliveryCompanyComponent {
   readonly errorMessage = signal('');
 
   readonly form = inject(FormBuilder).nonNullable.group({
-    emailOrPhone: ['', Validators.required],
+    // Filled in when coming from the "account activated" redirect (?email=).
+    emailOrPhone: [
+      inject(ActivatedRoute).snapshot.queryParamMap.get('email') ?? '',
+      Validators.required,
+    ],
     password: ['', Validators.required],
   });
 
@@ -96,9 +102,7 @@ export class LoginDeliveryCompanyComponent {
         // session / the sidebar layout — it waits on the pending page instead.
         const company = isCompany ? (data as DeliveryCompanyAccount) : null;
         if (company && (company.authorize !== true || company.isActive === false)) {
-          this._router.navigate(['/delivery-company-pending'], {
-            queryParams: { email: company.email || body.emailOrPhone, name: company.nameAr },
-          });
+          this._pending.open({ email: company.email || body.emailOrPhone, name: company.nameAr });
           return;
         }
         if (data.isActive === false) {
@@ -111,6 +115,7 @@ export class LoginDeliveryCompanyComponent {
             : toDriverSession(data as DeliveryDriverAccount),
           data.token,
         );
+        this._pending.clear();
         this._toast.success('تم تسجيل الدخول بنجاح');
         this._router.navigate(['/delivery-company']);
       },

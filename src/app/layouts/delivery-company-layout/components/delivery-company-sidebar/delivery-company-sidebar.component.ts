@@ -41,9 +41,21 @@ export class DeliveryCompanySidebarComponent {
       .toUpperCase(),
   );
 
-  readonly navItems: SidebarNavItem[] = [
+  /** The profile (GET /DeliveryCompany/profile) exists for companies only, not drivers. */
+  readonly navItems = computed<SidebarNavItem[]>(() => [
     { id: 'orders', label: 'الطلبات', icon: 'receipt_long', route: '/delivery-company/orders' },
-  ];
+    { id: 'delivery', label: 'المناديب', icon: 'moped', route: '/delivery-company/delivery' },
+    ...(this.session()?.kind === 'company'
+      ? [
+          {
+            id: 'profile',
+            label: 'الملف الشخصي',
+            icon: 'account_circle',
+            route: '/delivery-company/profile',
+          },
+        ]
+      : []),
+  ]);
 
   close(): void {
     this.closed.emit();

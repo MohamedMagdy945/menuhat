@@ -43,9 +43,9 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            './features/auth/pages/delivery-company-send-email-otp/delivery-company-send-email-otp.component'
-          ).then((m) => m.DeliveryCompanySendEmailOtpComponent),
+          import('./features/auth/pages/delivery-company-send-email-otp/delivery-company-send-email-otp.component').then(
+            (m) => m.DeliveryCompanySendEmailOtpComponent,
+          ),
       },
     ],
   },
@@ -57,9 +57,9 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            './features/auth/pages/delivery-company-validate-email-otp/delivery-company-validate-email-otp.component'
-          ).then((m) => m.DeliveryCompanyValidateEmailOtpComponent),
+          import('./features/auth/pages/delivery-company-validate-email-otp/delivery-company-validate-email-otp.component').then(
+            (m) => m.DeliveryCompanyValidateEmailOtpComponent,
+          ),
       },
     ],
   },
@@ -71,9 +71,9 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            './features/auth/pages/register-delivery-company/register-delivery-company.component'
-          ).then((m) => m.RegisterDeliveryCompanyComponent),
+          import('./features/auth/pages/register-delivery-company/register-delivery-company.component').then(
+            (m) => m.RegisterDeliveryCompanyComponent,
+          ),
       },
     ],
   },
@@ -85,9 +85,9 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            './features/auth/pages/delivery-company-pending/delivery-company-pending.component'
-          ).then((m) => m.DeliveryCompanyPendingComponent),
+          import('./features/auth/pages/delivery-company-pending/delivery-company-pending.component').then(
+            (m) => m.DeliveryCompanyPendingComponent,
+          ),
       },
     ],
   },
@@ -755,6 +755,46 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/delivery-company/orders/delivery-company-orders.component').then(
             (m) => m.DeliveryCompanyOrdersComponent,
+          ),
+      },
+      {
+        path: 'delivery',
+        data: { title: 'المناديب' },
+        loadComponent: () =>
+          import('./features/delivery-company/delivery/delivery-drivers.component').then(
+            (m) => m.DeliveryDriversComponent,
+          ),
+      },
+      {
+        path: 'delivery/new',
+        data: { title: 'إضافة مندوب' },
+        loadComponent: () =>
+          import('./features/delivery-company/delivery/components/delivery-form/delivery-form.component').then(
+            (m) => m.DeliveryFormComponent,
+          ),
+      },
+      {
+        path: 'delivery/:id',
+        data: { title: 'تفاصيل المندوب' },
+        loadComponent: () =>
+          import('./features/delivery-company/delivery/components/delivery-details/delivery-details.component').then(
+            (m) => m.DeliveryDetailsComponent,
+          ),
+      },
+      {
+        path: 'delivery/:id/edit',
+        data: { title: 'تعديل المندوب' },
+        loadComponent: () =>
+          import('./features/delivery-company/delivery/components/delivery-form/delivery-form.component').then(
+            (m) => m.DeliveryFormComponent,
+          ),
+      },
+      {
+        path: 'profile',
+        data: { title: 'الملف الشخصي' },
+        loadComponent: () =>
+          import('./features/delivery-company/profile/delivery-company-profile.component').then(
+            (m) => m.DeliveryCompanyProfileComponent,
           ),
       },
     ],

@@ -1,0 +1,225 @@
+<div class="space-y-4 max-w-6xl pt-12 lg:pt-0">
+  <!-- Page header -->
+  <div class="flex items-center gap-3.5 pb-1">
+    <div
+      class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+    >
+      <span class="material-symbols-sharp text-2xl text-orange-500">{{
+        isEdit ? 'edit' : 'person_add'
+      }}</span>
+    </div>
+    <div class="min-w-0">
+      <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+        {{ isEdit ? 'تعديل المندوب' : 'إضافة مندوب' }}
+      </h1>
+      <p class="text-sm text-slate-400 mt-0.5">الحقول المعلّمة بـ * مطلوبة</p>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="h-96 animate-pulse rounded-3xl border border-slate-100 bg-white"></div>
+  } @else {
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6"
+    >
+      <fieldset [disabled]="isSaving()" class="m-0 min-w-0 space-y-3 border-0 p-0">
+        <!-- Personal / account -->
+        <section>
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <h2 class="flex items-center gap-2 text-base font-bold text-slate-800">
+              <span class="material-symbols-sharp text-xl text-orange-500">person</span>
+              بيانات المندوب
+            </h2>
+            <!-- Active switch -->
+            <label
+              class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700"
+            >
+              <span>{{ isActive() ? 'نشط' : 'غير نشط' }}</span>
+              <input
+                type="checkbox"
+                class="peer sr-only"
+                [checked]="isActive()"
+                (change)="isActive.set($any($event.target).checked)"
+              />
+              <span
+                class="relative h-6 w-11 rounded-full bg-slate-200 transition-colors peer-checked:bg-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-orange-300 after:absolute after:top-0.5 after:right-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:-translate-x-5"
+              ></span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 gap-x-4 gap-y-1 md:grid-cols-2">
+            <app-form-input
+              formControlName="nameAr"
+              label="الاسم بالعربية *"
+              placeholder="مثال: محمد أحمد"
+              [customErrors]="validationMessages.nameAr"
+            >
+              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+                >badge</span
+              >
+            </app-form-input>
+            <app-form-input
+              formControlName="nameEn"
+              label="الاسم بالإنجليزية"
+              placeholder="Mohamed Ahmed"
+              [customErrors]="validationMessages.nameEn"
+            >
+              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+                >translate</span
+              >
+            </app-form-input>
+            <app-form-input
+              formControlName="phone"
+              label="رقم الهاتف *"
+              type="tel"
+              placeholder="01xxxxxxxxx"
+              autocomplete="tel"
+              [customErrors]="validationMessages.phone"
+            >
+              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+                >call</span
+              >
+            </app-form-input>
+            <app-form-input
+              formControlName="username"
+              label="اسم المستخدم *"
+              placeholder="مثال: mohamed_driver"
+              autocomplete="off"
+              [customErrors]="validationMessages.username"
+            >
+              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+                >alternate_email</span
+              >
+            </app-form-input>
+            <app-form-input
+              formControlName="password"
+              [label]="isEdit ? 'كلمة مرور جديدة' : 'كلمة المرور *'"
+              type="password"
+              [placeholder]="isEdit ? 'اتركها فارغة للإبقاء على الحالية' : '••••••••'"
+              autocomplete="new-password"
+              [customErrors]="validationMessages.password"
+            >
+              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+                >lock</span
+              >
+            </app-form-input>
+            <app-form-input
+              formControlName="nationalId"
+              label="الرقم القومي"
+              placeholder="14 رقم"
+              [customErrors]="validationMessages.nationalId"
+            >
+              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+                >fingerprint</span
+              >
+            </app-form-input>
+          </div>
+        </section>
+
+        <!-- Vehicle -->
+        <section>
+          <h2 class="mb-3 flex items-center gap-2 text-base font-bold text-slate-800">
+            <span class="material-symbols-sharp text-xl text-orange-500">two_wheeler</span>
+            بيانات المركبة والضمان
+          </h2>
+          <div class="grid grid-cols-1 gap-x-4 gap-y-1 md:grid-cols-2">
+            <app-form-input
+              formControlName="drivingLicenseNumber"
+              label="رقم رخصة القيادة"
+              placeholder="أدخل رقم الرخصة"
+              [customErrors]="validationMessages.drivingLicenseNumber"
+            >
+              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+                >id_card</span
+              >
+            </app-form-input>
+            <app-form-input
+              formControlName="vehicleNumber"
+              label="رقم المركبة"
+              placeholder="أدخل رقم اللوحة"
+              [customErrors]="validationMessages.vehicleNumber"
+            >
+              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+                >pin</span
+              >
+            </app-form-input>
+            <div class="md:col-span-2">
+              <app-form-input
+                formControlName="guaranteeFormLocation"
+                label="مكان إيصال الضمان"
+                placeholder="مثال: مقر الشركة - الخزنة"
+                [customErrors]="validationMessages.guaranteeFormLocation"
+              >
+                <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+                  >location_on</span
+                >
+              </app-form-input>
+            </div>
+          </div>
+        </section>
+
+        <!-- Documents -->
+        <section>
+          <h2 class="mb-1 flex items-center gap-2 text-base font-bold text-slate-800">
+            <span class="material-symbols-sharp text-xl text-orange-500">folder_open</span>
+            المستندات
+          </h2>
+          <p class="mb-4 text-sm text-slate-400">صور واضحة، حتى 3 ميجابايت لكل صورة (اختياري)</p>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            @for (doc of documentFields(); track doc.key) {
+              <app-admin-restaurant-media-field
+                [label]="doc.label"
+                title="اسحب الصورة أو تصفح"
+                buttonText="اختيار صورة"
+                [icon]="doc.icon"
+                accept="image/*"
+                fit="cover"
+                [url]="doc.url"
+                [disabled]="isSaving()"
+                (fileSelected)="onDocumentSelected(doc.key, $event)"
+                (remove)="onDocumentRemoved(doc.key)"
+              />
+            }
+          </div>
+        </section>
+      </fieldset>
+
+      @if (errorMessage()) {
+        <div
+          class="mt-3 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50/90 px-3.5 py-3 text-red-700"
+          role="alert"
+        >
+          <span class="material-symbols-sharp shrink-0 text-[20px] text-red-500">error</span>
+          <span class="flex-1 text-sm font-medium leading-relaxed">{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <!-- Actions -->
+      <div class="mt-4 flex items-center justify-end gap-3">
+        <a
+          [routerLink]="
+            isEdit ? ['/delivery-company/delivery', id] : ['/delivery-company/delivery']
+          "
+          class="flex h-11 items-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700"
+        >
+          إلغاء
+        </a>
+        <button
+          type="submit"
+          [disabled]="isSaving()"
+          class="flex h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-orange-500 px-6 text-sm font-semibold text-white disabled:opacity-60"
+        >
+          @if (isSaving()) {
+            <span class="material-symbols-sharp animate-spin text-base">progress_activity</span>
+            جاري الحفظ...
+          } @else {
+            <span class="material-symbols-sharp text-base">check</span>
+            {{ isEdit ? 'حفظ التعديلات' : 'إضافة المندوب' }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

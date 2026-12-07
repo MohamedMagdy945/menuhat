@@ -1,0 +1,177 @@
+<div class="space-y-4 max-w-6xl pt-12 lg:pt-0">
+  @if (isLoading()) {
+    <div class="h-40 animate-pulse rounded-3xl border border-slate-100 bg-white"></div>
+    <div class="h-72 animate-pulse rounded-3xl border border-slate-100 bg-white"></div>
+  } @else if (notFound() || !driver()) {
+    <div
+      class="flex flex-col items-center gap-3 rounded-3xl border border-slate-100 bg-white py-14 text-center"
+    >
+      <span class="material-symbols-sharp text-4xl text-slate-300">person_off</span>
+      <p class="text-sm text-slate-500">لم يتم العثور على المندوب</p>
+      <a
+        routerLink="/delivery-company/delivery"
+        class="rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white"
+        >عرض كل المناديب</a
+      >
+    </div>
+  } @else {
+    @let d = driver()!;
+    <!-- Header -->
+    <section class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex min-w-0 items-center gap-4">
+          <span
+            class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-xl font-bold text-orange-600"
+            >{{ initials() || '؟' }}</span
+          >
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="truncate text-xl font-bold text-slate-900 sm:text-2xl">{{ d.nameAr }}</h1>
+              <span
+                class="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+                [class]="
+                  d.isActive ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'
+                "
+              >
+                <span
+                  class="h-1.5 w-1.5 rounded-full"
+                  [class]="d.isActive ? 'bg-emerald-500' : 'bg-slate-400'"
+                ></span>
+                {{ d.isActive ? 'نشط' : 'غير نشط' }}
+              </span>
+            </div>
+            <p class="mt-0.5 text-sm text-slate-400">مندوب توصيل · رقم {{ d.id }}</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            [routerLink]="['/delivery-company/delivery', d.id, 'edit']"
+            class="flex h-10 items-center gap-1.5 rounded-xl bg-orange-500 px-4 text-sm font-semibold text-white"
+          >
+            <span class="material-symbols-sharp text-base">edit</span>
+            تعديل
+          </a>
+          <button
+            type="button"
+            (click)="showDelete.set(true)"
+            class="flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-red-50 px-4 text-sm font-semibold text-red-600"
+          >
+            <span class="material-symbols-sharp text-base">delete</span>
+            حذف
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Info -->
+    <section class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6">
+      <h2 class="flex items-center gap-2 text-base font-bold text-slate-800">
+        <span class="material-symbols-sharp text-xl text-orange-500">person</span>
+        بيانات المندوب
+      </h2>
+      <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        @for (item of info(); track item.label) {
+          <div class="flex items-start gap-3 rounded-2xl bg-slate-50 p-3">
+            <span
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-orange-500"
+            >
+              <span class="material-symbols-sharp text-lg">{{ item.icon }}</span>
+            </span>
+            <div class="min-w-0">
+              <dt class="text-xs text-slate-400">{{ item.label }}</dt>
+              <dd class="mt-0.5 truncate text-sm font-semibold text-slate-800">
+                @if (!item.value) {
+                  <span class="font-normal text-slate-400">—</span>
+                } @else if (item.tel) {
+                  <a [href]="'tel:' + item.value" dir="ltr">{{ item.value }}</a>
+                } @else {
+                  <span [attr.dir]="item.ltr ? 'ltr' : null">{{ item.value }}</span>
+                }
+              </dd>
+            </div>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <!-- Documents -->
+    <section class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6">
+      <h2 class="flex items-center gap-2 text-base font-bold text-slate-800">
+        <span class="material-symbols-sharp text-xl text-orange-500">folder_open</span>
+        المستندات
+        <span class="text-sm font-medium text-slate-400"
+          >({{ documentsCount() }} / {{ documents().length }})</span
+        >
+      </h2>
+      <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        @for (doc of documents(); track doc.key) {
+          @if (doc.url) {
+            <button
+              type="button"
+              (click)="preview.set({ url: doc.url, label: doc.label })"
+              class="group flex cursor-zoom-in flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white text-start"
+            >
+              <img
+                [src]="doc.url"
+                [alt]="doc.label"
+                loading="lazy"
+                (error)="onImageError($event)"
+                class="aspect-4/3 w-full bg-slate-50 object-cover"
+              />
+              <span class="truncate px-3 py-2 text-xs font-semibold text-slate-700">{{
+                doc.label
+              }}</span>
+            </button>
+          } @else {
+            <div
+              class="flex flex-col overflow-hidden rounded-2xl border border-dashed border-slate-200"
+            >
+              <span
+                class="flex aspect-4/3 w-full flex-col items-center justify-center gap-1 bg-slate-50 text-slate-300"
+              >
+                <span class="material-symbols-sharp text-3xl">{{ doc.icon }}</span>
+                <span class="text-xs text-slate-400">غير مرفق</span>
+              </span>
+              <span class="truncate px-3 py-2 text-xs font-semibold text-slate-500">{{
+                doc.label
+              }}</span>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+</div>
+
+@if (preview(); as p) {
+  <div
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-slate-900/80 p-4"
+    (click)="preview.set(null)"
+  >
+    <button
+      type="button"
+      class="absolute left-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white"
+      aria-label="إغلاق"
+      (click)="preview.set(null)"
+    >
+      <span class="material-symbols-sharp">close</span>
+    </button>
+    <img
+      [src]="p.url"
+      [alt]="p.label"
+      class="max-h-[80vh] max-w-full rounded-2xl object-contain"
+      (click)="$event.stopPropagation()"
+    />
+    <p class="text-sm font-semibold text-white">{{ p.label }}</p>
+  </div>
+}
+
+@if (showDelete() && driver(); as d) {
+  <app-delete-driver-dialog
+    [name]="d.nameAr"
+    [busy]="isDeleting()"
+    (confirm)="confirmDelete()"
+    (cancel)="showDelete.set(false)"
+  />
+}

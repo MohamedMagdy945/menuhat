@@ -14,6 +14,7 @@ import { FormInputComponent } from '../../../../shared/components/form-input/for
 import { LoadingButtonComponent } from '../../../../shared/components/loading-button/loading-button.component';
 import { DeliveryCompanyRegisterRequest } from '../../models/delivery-company-register-request.model';
 import { DeliveryAuthService } from '../../services/delivery-auth.service';
+import { DeliveryPendingService } from '../../services/delivery-pending.service';
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
@@ -44,6 +45,7 @@ export class RegisterDeliveryCompanyComponent {
   private readonly _auth = inject(DeliveryAuthService);
   private readonly _router = inject(Router);
   private readonly _toast = inject(ToastService);
+  private readonly _pending = inject(DeliveryPendingService);
 
   /** Verified in the previous step — not editable here. */
   readonly email = inject(ActivatedRoute).snapshot.queryParamMap.get('email') ?? '';
@@ -147,9 +149,7 @@ export class RegisterDeliveryCompanyComponent {
       next: (res) => {
         this.isLoading.set(false);
         this._toast.success(res?.message || 'تم تسجيل الشركة بنجاح');
-        this._router.navigate(['/delivery-company-pending'], {
-          queryParams: { email: this.email, name: body.nameAr },
-        });
+        this._pending.open({ email: this.email, name: body.nameAr });
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading.set(false);
