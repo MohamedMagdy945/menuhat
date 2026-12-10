@@ -6,13 +6,18 @@
     <!-- Meal Details Link -->
     <a [routerLink]="['/menu-items', itemId()]" [state]="{ item: menuItem() }" class="block h-full w-full"
       [attr.aria-label]="'عرض تفاصيل ' + menuItem().productName">
-      <div class="bg-slate-100 h-26">
-        <div class="relative h-21 md:h-23 w-full ">
-          <img [src]="getItemImageUrl(menuItem().photoURL)"
-            [alt]="menuItem().productName" class="h-full w-full object-contain p-1" loading="lazy" decoding="async"
-            (error)="$any($event.target).src='/images/default-meal.png'" />
+      <div class="h-30 bg-slate-100">
+          <div class=" w-full ">
+            <img
+              [src]="getItemImageUrl(menuItem().photoURL)"
+              [alt]="menuItem().productName"
+              class="h-full w-full object-cover "
+              loading="lazy"
+              decoding="async"
+              (error)="$any($event.target).src = '/images/default-meal.webp'"
+            />
+          </div>
         </div>
-      </div>
 
       <!-- Meal Content -->
       <div class="px-3 py-1 pb-2 bg-white">

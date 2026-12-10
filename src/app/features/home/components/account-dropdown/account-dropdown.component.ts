@@ -1,8 +1,18 @@
-import { Component, inject, signal, computed, ElementRef, HostListener, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  computed,
+  ElementRef,
+  HostListener,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { UserDataService } from '../../../../core/services/userData.service';
 import { DropdownStateService } from '../../../../core/services/dropdown-state.service';
+import { CustomerDrawerService } from '../../../../core/services/customer-drawer.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,6 +25,7 @@ import { DropdownStateService } from '../../../../core/services/dropdown-state.s
 export class AccountDropdownComponent {
   private readonly _userDataService = inject(UserDataService);
   private readonly _dropdownState = inject(DropdownStateService);
+  private readonly _drawer = inject(CustomerDrawerService);
   private readonly _router = inject(Router);
   private readonly _cdr = inject(ChangeDetectorRef);
   private readonly _elementRef = inject(ElementRef);
@@ -48,7 +59,7 @@ export class AccountDropdownComponent {
   navigateToFavorites(event?: Event): void {
     if (event) event.stopPropagation();
     this._dropdownState.close(this.dropdownId);
-    this._router.navigate(['/favorites']);
+    this._drawer.open('favorites');
   }
 
   navigateToLogin(event?: Event): void {

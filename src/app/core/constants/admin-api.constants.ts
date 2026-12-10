@@ -132,4 +132,12 @@ export const ADMIN_API_ENDPOINTS = {
   addSystemImage: `${environment.apiUrl}/Admin/AddCategoriesKeywords`,
   /** POST multipart/form-data { file } — imports categories / keywords / images from an Excel sheet */
   importSystemImages: `${environment.apiUrl}/Admin/ImportCategoriesImages`,
+
+  // ---------- Permissions (super admin only) ----------
+  /** GET → AdminPermission[] ({ id, caption }) — the Menuhat admin sections that take permissions */
+  allPermissions: `${environment.apiUrl}/UsersPermissions/GetAllPermission`,
+  /** GET ?UserId → AdminUserPermissions ({ userId, perms }); perms also holds other systems' menus */
+  userPermissions: `${environment.apiUrl}/UsersPermissions`,
+  /** POST ← AdminUserPermissions — saves the user's Menuhat permissions */
+  setUserPermissions: `${environment.apiUrl}/UsersPermissions/SetUserPermissionsMenuhat`,
 } as const;

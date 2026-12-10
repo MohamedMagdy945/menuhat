@@ -1,9 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LocationSelectorComponent } from '../../../../shared/components/location-selector/location-selector.component';
-import { CartDropdownComponent } from '../../../../features/cart/components/cart-dropdown/cart-dropdown.component';
-import { FavoriteDropdownComponent } from '../../../../features/favorites/components/favorite-dropdown/favorite-dropdown.component';
-import { NotificationDropdownComponent } from '../../../../features/notifications/components/notification-dropdown/notification-dropdown.component';
+import { CustomerDrawerTriggerComponent } from '../../../../features/shared/components/customer-drawer-trigger/customer-drawer-trigger.component';
 import { AccountDropdownComponent } from '../../../../features/home/components/account-dropdown/account-dropdown.component';
 import { SearchBarComponent } from '../../../../features/search/components/search-bar/search-bar.component';
 
@@ -13,9 +11,7 @@ import { SearchBarComponent } from '../../../../features/search/components/searc
     RouterLink,
     RouterLinkActive,
     LocationSelectorComponent,
-    NotificationDropdownComponent,
-    FavoriteDropdownComponent,
-    CartDropdownComponent,
+    CustomerDrawerTriggerComponent,
     AccountDropdownComponent,
     SearchBarComponent,
   ],

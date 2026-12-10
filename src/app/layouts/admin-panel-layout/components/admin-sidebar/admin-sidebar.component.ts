@@ -29,10 +29,11 @@ export class AdminSidebarComponent {
       .toUpperCase(),
   );
 
-  readonly navItems: SidebarNavItem[] = [
+  private readonly _baseNavItems: SidebarNavItem[] = [
     { id: 'home', label: 'الرئيسية', icon: 'space_dashboard', route: '/admin', exact: true },
     { id: 'restaurants', label: 'المطاعم', icon: 'storefront', route: '/admin/restaurants' },
     { id: 'users', label: 'المستخدمين', icon: 'group', route: '/admin/users' },
+    { id: 'permissions', label: 'الصلاحيات', icon: 'shield_person', route: '/admin/permissions' },
     { id: 'complaints', label: 'الشكاوي', icon: 'support_agent', route: '/admin/complaints' },
     {
       id: 'system-images',
@@ -40,8 +41,15 @@ export class AdminSidebarComponent {
       icon: 'photo_library',
       route: '/admin/system-images',
     },
-    { id: 'reports', label: 'التقارير', icon: 'bar_chart', route: '/admin/reports' }
+    { id: 'reports', label: 'التقارير', icon: 'bar_chart', route: '/admin/reports' },
   ];
+
+  /** الصلاحيات is for the super admin only (login `isAdmin: true`). */
+  readonly navItems = computed(() =>
+    this._userData.isSuperAdmin()
+      ? this._baseNavItems
+      : this._baseNavItems.filter((item) => item.id !== 'permissions'),
+  );
 
   close(): void {
     this.closed.emit();

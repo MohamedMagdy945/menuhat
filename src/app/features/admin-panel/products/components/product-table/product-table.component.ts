@@ -25,6 +25,6 @@ export class AdminProductTableComponent {
 
   onPhotoError(event: Event): void {
     const img = event.target as HTMLImageElement;
-    if (!img.src.endsWith('/images/default-meal.png')) img.src = '/images/default-meal.png';
+    if (!img.src.endsWith('/images/default-meal.webp')) img.src = '/images/default-meal.webp';
   }
 }

@@ -5,7 +5,8 @@
 @import "@fontsource/cairo/500.css";
 @import "@fontsource/cairo/600.css";
 @import "@fontsource/cairo/700.css";
-@import 'material-symbols/sharp.css';
+/* Layered so Tailwind size utilities (text-[18px], text-xl…) can size the icons. */
+@import 'material-symbols/sharp.css' layer(base);
 @import './motion.css';
 
 
@@ -42,8 +43,12 @@ body {
 /* =========================
     Global Elements
 ========================= */
-.material-symbols-sharp {
-    font-size: inherit;
+/* Icons follow the text size unless a text-* utility sets one (base layer: utilities win). */
+@layer base {
+    .material-symbols-sharp {
+        font-size: inherit;
+        font-variation-settings: 'wght' 400;
+    }
 }
 
 
@@ -57,7 +62,7 @@ a {
 }
 
 .icon-fill {
-    font-variation-settings: 'FILL' 1;
+    font-variation-settings: 'FILL' 1, 'wght' 400;
 }
 
 /* =========================

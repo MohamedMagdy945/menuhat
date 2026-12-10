@@ -16,6 +16,8 @@ export class UserDataService {
   readonly currentUser = signal<LoginUserData | null>(null);
   readonly token = signal<string | null>(null);
   readonly isAuthenticated = computed(() => !!this.currentUser());
+  /** Super admin (login `isAdmin: true`) — the only one who sees the admin permissions page. */
+  readonly isSuperAdmin = computed(() => this.currentUser()?.isAdmin === true);
   /** Signed-in delivery company / driver (separate from the customer/owner/admin user). */
   readonly deliverySession = signal<DeliverySession | null>(null);
 
@@ -102,9 +104,8 @@ export class UserDataService {
    * Synchronously returns current user data.
    */
   getUserData(): LoginUserData | null {
-    if (!this.currentUser()) {
-      return this.loadUserData();
-    }
+    // Read-only: the session is loaded in the constructor. Reloading here wrote signals and
+    // threw NG0600 when called from a `computed` (navbar / home header user name for guests).
     return this.currentUser();
   }
 

@@ -1,309 +1,413 @@
 @if (isLoading()) {
-<p class="py-16 text-center text-sm text-gray-500" role="status">جاري تحميل بيانات المطعم...</p>
+  <p class="py-16 text-center text-sm text-gray-500" role="status">جاري تحميل بيانات المطعم...</p>
 } @else if (errorMessage()) {
-<p class="py-16 text-center text-sm text-red-500" role="alert">
-  {{ errorMessage() }}
-</p>
+  <p class="py-16 text-center text-sm text-red-500" role="alert">
+    {{ errorMessage() }}
+  </p>
 } @else if (restaurantData(); as data) {
-<div class="motion-fade-up mx-auto px-3 sm:px-4 pt-4 md:px-8 max-w-350">
-  <!-- =========================
+  <div class="motion-fade-up mx-auto px-3 sm:px-4 pt-4 md:px-8 max-w-350">
+    <!-- =========================
          Restaurant Hero Card
     ========================== -->
 
-  <div class="relative overflow-hidden rounded-2xl bg-white">
-
-    <!-- Top Restaurant Banner -->
-    <div class="relative h-44 w-full overflow-hidden md:h-65">
-
-
-      <!-- Left Image ( on the left with object-cover) -->
-      <div class=" inset-y-0 left-30 flex h-full  items-center justify-start overflow-hidden">
-        <img src="/images/default.png" alt="" class="h-full w-full object-cover object-center" />
+    <div class="relative overflow-hidden rounded-2xl bg-white">
+      <!-- Top Restaurant Banner -->
+      <div class="relative h-44 w-full overflow-hidden md:h-65">
+        <!-- Left Image ( on the left with object-cover) -->
+        <div class="inset-y-0 left-30 flex h-full items-center justify-start overflow-hidden">
+          <img src="/images/default.png" alt="" class="h-full w-full object-cover object-center" />
+        </div>
       </div>
 
+      <!-- Content Under Image Banner -->
+      <div class="relative px-3 pb-4 sm:px-6">
+        <!-- Restaurant Identity -->
+        <div
+          class="relative z-10 flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:text-start"
+        >
+          <!-- Right Side (in RTL): Logo + Restaurant Info -->
+          <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <!-- Restaurant Logo -->
+            <div
+              class="relative h-22 w-22 shrink-0 overflow-hidden rounded-full shadow-md sm:-mt-16 sm:h-28 sm:w-28 md:h-30 md:w-30"
+            >
+              @if (data.main.logoURL) {
+                <img
+                  [src]="filesUrl + data.main.logoURL"
+                  (error)="$any($event.target).src = '/images/default-restaurant.webp'"
+                  [alt]="data.main.clientName"
+                  class="h-full w-full rounded-full object-cover"
+                />
+              } @else {
+                <div
+                  class="flex h-full w-full items-center justify-center bg-linear-to-tr from-orange-500 to-amber-500 text-2xl font-extrabold text-white sm:text-3xl"
+                >
+                  {{ data.main.clientName.charAt(0) }}
+                </div>
+              }
+            </div>
+
+            <!-- Restaurant Details (Name, Category, Description) -->
+            <div class="flex min-w-0 flex-col items-center gap-1.5 pt-2 sm:items-start sm:pt-3">
+              <!-- Restaurant Name -->
+              <h1 class="text-xl font-black tracking-tight text-gray-900 sm:text-2xl md:text-3xl">
+                {{ data.main.clientName }}
+              </h1>
+
+              <!-- Category Directly Under Restaurant Name -->
+              @if (data.main.field_Ar) {
+                <div
+                  class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-orange-600"
+                >
+                  <span
+                    class="material-symbols-sharp select-none text-[18px] leading-none text-orange-500"
+                    >restaurant</span
+                  >
+                  <span>{{ data.main.field_Ar }}</span>
+                </div>
+              }
+
+              <!-- Description -->
+              <p class="line-clamp-1 max-w-2xl text-xs font-medium text-gray-600 sm:text-sm">
+                {{
+                  data.main.notes ||
+                    'تجربة أصيلة لـ ' + data.main.clientName + ' بنكهات مميزة وجودة عالية'
+                }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Left Side (in RTL): All Other Details (Badges) -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-end sm:pt-4">
+            <!-- Subscribe / unsubscribe -->
+            <button
+              type="button"
+              (click)="toggleSubscription()"
+              [disabled]="isSubscribing()"
+              [attr.aria-pressed]="isSubscribed()"
+              class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+              [class]="
+                isSubscribed()
+                  ? 'bg-orange-50 text-orange-600 border border-orange-200'
+                  : 'bg-orange-500 text-white border border-orange-500'
+              "
+            >
+              @if (isSubscribing()) {
+                <span
+                  class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+                ></span>
+              } @else {
+                <span
+                  class="material-symbols-sharp text-[16px]"
+                  [class.icon-fill]="isSubscribed()"
+                  >{{ isSubscribed() ? 'notifications_active' : 'notifications' }}</span
+                >
+              }
+              <span>{{ isSubscribed() ? 'مشترك' : 'اشترك' }}</span>
+            </button>
+
+            <!-- Open / Closed -->
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700"
+            >
+              <span>{{ data.main.isOpen ? 'مفتوح الآن' : 'مغلق الآن' }}</span>
+              <span
+                class="h-2 w-2 rounded-full"
+                [class]="data.main.isOpen ? 'bg-emerald-500' : 'bg-rose-500'"
+              ></span>
+            </span>
+
+            <!-- Visits -->
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700"
+            >
+              <span>{{ data.main.visitsCount | number }} زيارة</span>
+              <span class="material-symbols-sharp text-sm text-gray-600">visibility</span>
+            </span>
+
+            <!-- Rating -->
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700"
+            >
+              <span class="text-[11px] text-gray-500">(تقييم)</span>
+              <span class="font-bold text-gray-900">{{ data.main.rate ?? '4.8' }}</span>
+              <span class="text-sm text-amber-500">★</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Quick Information -->
+        <div class="pt-5 sm:pt-6">
+          <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
+            <!-- Visits -->
+            <div
+              class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3"
+            >
+              <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">groups</span>
+              <div class="min-w-0 flex-1 font-semibold">
+                <span class="mb-1 block text-sm text-gray-500">عدد الزيارات</span>
+                <span class="block truncate text-sm text-gray-800">
+                  {{ data.main.visitsCount | number }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Working Hours -->
+            <div
+              class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3"
+            >
+              <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">schedule</span>
+              <div class="min-w-0 flex-1 font-semibold">
+                <span class="mb-1 block text-sm text-gray-500">ساعات العمل</span>
+                <span class="block truncate text-sm text-gray-800">
+                  {{ data.main.fromTime }} - {{ data.main.toTime }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Straight Distance -->
+            <div
+              class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3"
+            >
+              <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">near_me</span>
+              <div class="min-w-0 flex-1 font-semibold">
+                <span class="mb-1 block text-sm text-gray-500">المسافة المباشرة</span>
+                <span class="block truncate text-sm text-gray-800">
+                  @if (data.main.straightDistance != null) {
+                    {{ data.main.straightDistance | number: '1.0-1' }} كم
+                  } @else {
+                    غير متاح
+                  }
+                </span>
+              </div>
+            </div>
+
+            <!-- Driving Distance -->
+            <div
+              class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3"
+            >
+              <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">route</span>
+              <div class="min-w-0 flex-1 font-semibold">
+                <span class="mb-1 block text-sm text-gray-500">مسافة القيادة</span>
+                <span class="block truncate text-sm text-gray-800">
+                  @if (data.main.drivingDistance != null) {
+                    {{ data.main.drivingDistance | number: '1.0-1' }} كم
+                  } @else {
+                    غير متاح
+                  }
+                </span>
+              </div>
+            </div>
+
+            <!-- Location -->
+            <div
+              class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3"
+            >
+              <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500"
+                >location_on</span
+              >
+              <div class="min-w-0 flex-1 font-semibold">
+                <span class="mb-1 block text-sm text-gray-500">الموقع</span>
+                <span class="block truncate text-sm text-gray-800">
+                  {{ data.main.city_Ar }}، {{ data.main.government_Ar }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Order Conditions -->
+            <div
+              class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3"
+            >
+              <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">bolt</span>
+              <div class="min-w-0 flex-1 font-semibold">
+                <span class="mb-1 block text-sm text-gray-500">شروط الطلب</span>
+                <span class="block truncate text-sm text-gray-800">
+                  {{ data.main.orderConditions_Ar || 'متاح' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Content Under Image Banner -->
-    <div class="relative px-3 pb-4 sm:px-6">
-
-      <!-- Restaurant Identity -->
-      <div class="relative z-10 flex flex-col items-center gap-4 text-center
-             sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:text-start">
-
-        <!-- Right Side (in RTL): Logo + Restaurant Info -->
-        <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
-          <!-- Restaurant Logo -->
-          <div class="relative h-22 w-22 shrink-0 overflow-hidden rounded-full
-                 shadow-md sm:-mt-16 sm:h-28 sm:w-28 md:h-30 md:w-30">
-            @if (data.main.logoURL) {
-            <img [src]="filesUrl + data.main.logoURL" (error)="$any($event.target).src = '/images/default-restaurant.png'" [alt]="data.main.clientName"
-              class="h-full w-full rounded-full object-cover" />
-            } @else {
-            <div class="flex h-full w-full items-center justify-center 
-                     bg-linear-to-tr from-orange-500 to-amber-500
-                     text-2xl font-extrabold text-white sm:text-3xl">
-              {{ data.main.clientName.charAt(0) }}
-            </div>
-            }
-          </div>
-
-          <!-- Restaurant Details (Name, Category, Description) -->
-          <div class="flex min-w-0 flex-col items-center gap-1.5 pt-2 sm:items-start sm:pt-3">
-            <!-- Restaurant Name -->
-            <h1 class="text-xl font-black tracking-tight text-gray-900 sm:text-2xl md:text-3xl">
-              {{ data.main.clientName }}
-            </h1>
-
-            <!-- Category Directly Under Restaurant Name -->
-            @if (data.main.field_Ar) {
-            <div class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-orange-600">
-              <span class="material-symbols-sharp select-none text-[18px] leading-none text-orange-500">restaurant</span>
-              <span>{{ data.main.field_Ar }}</span>
-            </div>
-            }
-
-            <!-- Description -->
-            <p class="line-clamp-1 max-w-2xl text-xs font-medium text-gray-600 sm:text-sm">
-              {{ data.main.notes || ('تجربة أصيلة لـ ' + data.main.clientName + ' بنكهات مميزة وجودة عالية') }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Left Side (in RTL): All Other Details (Badges) -->
-        <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-end sm:pt-4">
-          <!-- Open / Closed -->
-          <span class="inline-flex items-center gap-2 rounded-full border border-gray-200
-                 bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">
-            <span>{{ data.main.isOpen ? 'مفتوح الآن' : 'مغلق الآن' }}</span>
-            <span class="h-2 w-2 rounded-full" [class]="data.main.isOpen ? 'bg-emerald-500' : 'bg-rose-500'"></span>
-          </span>
-
-          <!-- Visits -->
-          <span class="inline-flex items-center gap-1.5 rounded-full border border-gray-200
-                 bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">
-            <span>{{ data.main.visitsCount | number }} زيارة</span>
-            <span class="material-symbols-sharp text-sm text-gray-600">visibility</span>
-          </span>
-
-          <!-- Rating -->
-          <span class="inline-flex items-center gap-1.5 rounded-full border border-gray-200
-                 bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">
-            <span class="text-[11px] text-gray-500">(تقييم)</span>
-            <span class="font-bold text-gray-900">{{ data.main.rate ?? '4.8' }}</span>
-            <span class="text-sm text-amber-500">★</span>
-          </span>
-        </div>
-
-      </div>
-
-      <!-- Quick Information -->
-      <div class="pt-5 sm:pt-6">
-        <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
-
-          <!-- Visits -->
-          <div class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3">
-            <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">groups</span>
-            <div class="min-w-0 flex-1 font-semibold">
-              <span class="mb-1 block text-sm text-gray-500">عدد الزيارات</span>
-              <span class="block truncate text-sm text-gray-800">
-                {{ data.main.visitsCount | number }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Working Hours -->
-          <div class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3">
-            <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">schedule</span>
-            <div class="min-w-0 flex-1 font-semibold">
-              <span class="mb-1 block text-sm text-gray-500">ساعات العمل</span>
-              <span class="block truncate text-sm text-gray-800">
-                {{ data.main.fromTime }} - {{ data.main.toTime }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Straight Distance -->
-          <div class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3">
-            <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">near_me</span>
-            <div class="min-w-0 flex-1 font-semibold">
-              <span class="mb-1 block text-sm text-gray-500">المسافة المباشرة</span>
-              <span class="block truncate text-sm text-gray-800">
-                @if (data.main.straightDistance != null) {
-                {{ data.main.straightDistance | number: '1.0-1' }} كم
-                } @else {
-                غير متاح
-                }
-              </span>
-            </div>
-          </div>
-
-          <!-- Driving Distance -->
-          <div class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3">
-            <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">route</span>
-            <div class="min-w-0 flex-1 font-semibold">
-              <span class="mb-1 block text-sm text-gray-500">مسافة القيادة</span>
-              <span class="block truncate text-sm text-gray-800">
-                @if (data.main.drivingDistance != null) {
-                {{ data.main.drivingDistance | number: '1.0-1' }} كم
-                } @else {
-                غير متاح
-                }
-              </span>
-            </div>
-          </div>
-
-          <!-- Location -->
-          <div class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3">
-            <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">location_on</span>
-            <div class="min-w-0 flex-1 font-semibold">
-              <span class="mb-1 block text-sm text-gray-500">الموقع</span>
-              <span class="block truncate text-sm text-gray-800">
-                {{ data.main.city_Ar }}، {{ data.main.government_Ar }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Order Conditions -->
-          <div class="flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3">
-            <span class="material-symbols-sharp shrink-0 text-2xl text-orange-500">bolt</span>
-            <div class="min-w-0 flex-1 font-semibold">
-              <span class="mb-1 block text-sm text-gray-500">شروط الطلب</span>
-              <span class="block truncate text-sm text-gray-800">
-                {{ data.main.orderConditions_Ar || 'متاح' }}
-              </span>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================
+    <!-- =========================
          Menu Section
     ========================== -->
-  <div class="mt-4 rounded-lg p-3 ">
-    <!-- =========================
+    <div class="mt-4 rounded-lg p-3">
+      <!-- =========================
            Tabs Navigation
       ========================== -->
-    <div class="flex items-center justify-between border-b border-gray-200">
-      <div class="flex overflow-x-auto text-sm font-bold text-gray-500 whitespace-nowrap">
-        <button class="px-3 py-2 transition-colors border-b-2"
-          [class]="activeTab() === 'menu' ? 'border-orange-500 text-orange-500' : 'border-transparent'"
-          (click)="openTab('menu')">
-          المنيو
-        </button>
-        <button class="px-3 py-3  transition-colors border-b-2"
-          [class]="activeTab() === 'most-ordered' ? 'border-orange-500 text-orange-500' : 'border-transparent'"
-          (click)="openTab('most-ordered')">
-          الأكثر طلباً
-        </button>
-        <button class="px-3 py-3  transition-colors border-b-2"
-          [class]="activeTab() === 'images' ? 'border-orange-500 text-orange-500' : 'border-transparent'"
-          (click)="openTab('images')">
-          الصور
-        </button>
-        <button class="px-3 py-3  transition-colors border-b-2"
-          [class]="activeTab() === 'reviews' ? 'border-orange-500 text-orange-500' : 'border-transparent'"
-          (click)="openTab('reviews')">
-          التقييمات
-        </button>
+      <div class="flex items-center justify-between border-b border-gray-200">
+        <div class="flex overflow-x-auto text-sm font-bold text-gray-500 whitespace-nowrap">
+          <button
+            class="px-3 py-2 transition-colors border-b-2"
+            [class]="
+              activeTab() === 'menu' ? 'border-orange-500 text-orange-500' : 'border-transparent'
+            "
+            (click)="openTab('menu')"
+          >
+            المنيو
+          </button>
+          <button
+            class="px-3 py-3 transition-colors border-b-2"
+            [class]="
+              activeTab() === 'most-ordered'
+                ? 'border-orange-500 text-orange-500'
+                : 'border-transparent'
+            "
+            (click)="openTab('most-ordered')"
+          >
+            الأكثر طلباً
+          </button>
+          <button
+            class="px-3 py-3 transition-colors border-b-2"
+            [class]="
+              activeTab() === 'images' ? 'border-orange-500 text-orange-500' : 'border-transparent'
+            "
+            (click)="openTab('images')"
+          >
+            الصور
+          </button>
+          <button
+            class="px-3 py-3 transition-colors border-b-2"
+            [class]="
+              activeTab() === 'reviews' ? 'border-orange-500 text-orange-500' : 'border-transparent'
+            "
+            (click)="openTab('reviews')"
+          >
+            التقييمات
+          </button>
+        </div>
+
+        <!-- Add Rating Button (Only visible in reviews tab) -->
+        @if (activeTab() === 'reviews') {
+          <button
+            type="button"
+            (click)="isAddRatingModalOpen.set(true)"
+            class="hidden md:flex items-center gap-1 rounded-md border border-dashed border-orange-400 bg-orange-50 px-3 py-1.5 text-sm font-bold text-orange-500 transition-colors"
+          >
+            <span class="text-lg leading-none">+</span>
+            إضافة تقييم
+          </button>
+        }
       </div>
 
-      <!-- Add Rating Button (Only visible in reviews tab) -->
-      @if (activeTab() === 'reviews') {
-      <button type="button" (click)="isAddRatingModalOpen.set(true)"
-        class="hidden md:flex items-center gap-1 rounded-md border border-dashed border-orange-400 bg-orange-50 px-3 py-1.5 text-sm font-bold text-orange-500 transition-colors">
-        <span class="text-lg leading-none">+</span>
-        إضافة تقييم
-      </button>
-      }
-    </div>
-
-    <!-- =========================
+      <!-- =========================
            Tab Content
       ========================== -->
-    <div class="mt-4">
-      @if (activeTab() === 'menu') {
-      <!-- =========================
+      <div class="mt-4">
+        @if (activeTab() === 'menu') {
+          <!-- =========================
                Categories
           ========================== -->
-      <app-restaurant-categories [categories]="data.details" [selectedCategory]="selectedCategory()"
-        (categorySelected)="selectCategory($event)">
-      </app-restaurant-categories>
+          <app-restaurant-categories
+            [categories]="data.details"
+            [selectedCategory]="selectedCategory()"
+            (categorySelected)="selectCategory($event)"
+          >
+          </app-restaurant-categories>
 
-      <!-- Selected Category Description / Details -->
-      @if (selectedCategoryData(); as selectedCat) {
-        @if (selectedCat.description) {
-        <div class="mb-4 rounded-xl border border-orange-100 bg-orange-50/60 px-4 py-3 text-xs sm:text-sm text-gray-700">
-          <p class="font-medium">{{ selectedCat.description }}</p>
-        </div>
-        }
-      }
+          <!-- Selected Category Description / Details -->
+          @if (selectedCategoryData(); as selectedCat) {
+            @if (selectedCat.description) {
+              <div
+                class="mb-4 rounded-xl border border-orange-100 bg-orange-50/60 px-4 py-3 text-xs sm:text-sm text-gray-700"
+              >
+                <p class="font-medium">{{ selectedCat.description }}</p>
+              </div>
+            }
+          }
 
-      <!-- =========================
+          <!-- =========================
                Sub Categories
           ========================== -->
-      @if (currentSubCategories().length > 0) {
-      <app-restaurant-categories [categories]="currentSubCategories()" [selectedCategory]="selectedSubCategory()"
-        (categorySelected)="selectSubCategory($event)">
-      </app-restaurant-categories>
-      }
+          @if (currentSubCategories().length > 0) {
+            <app-restaurant-categories
+              [categories]="currentSubCategories()"
+              [selectedCategory]="selectedSubCategory()"
+              (categorySelected)="selectSubCategory($event)"
+            >
+            </app-restaurant-categories>
+          }
 
-      <!-- =========================
+          <!-- =========================
                Products
           ========================== -->
-      @if (menuItems().length > 0) {
-      <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7">
-        @for (item of menuItems(); track item.product.id) {
-        <app-restaurant-menu-item-card class="motion-stagger" [style.--i]="$index" [item]="item.product"> </app-restaurant-menu-item-card>
+          @if (menuItems().length > 0) {
+            <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7">
+              @for (item of menuItems(); track item.product.id) {
+                <app-restaurant-menu-item-card
+                  class="motion-stagger"
+                  [style.--i]="$index"
+                  [item]="item.product"
+                >
+                </app-restaurant-menu-item-card>
+              }
+            </div>
+          } @else {
+            <p class="py-12 text-center text-sm text-gray-500">
+              لا توجد منتجات في هذا القسم حاليًا
+            </p>
+          }
+        } @else if (activeTab() === 'most-ordered') {
+          @if (isPopularLoading()) {
+            <div
+              class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7"
+              role="status"
+              aria-label="جاري التحميل"
+            >
+              @for (i of [1, 2, 3, 4, 5]; track i) {
+                <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xs">
+                  <div class="h-26 bg-slate-100 animate-pulse"></div>
+                  <div class="space-y-2 px-3 py-2">
+                    <span class="block h-3.5 w-3/4 rounded bg-slate-100 animate-pulse"></span>
+                    <span class="block h-3.5 w-1/3 rounded bg-slate-100 animate-pulse"></span>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else if (popularError()) {
+            <div class="py-12 text-center space-y-3">
+              <p class="text-sm text-red-500" role="alert">{{ popularError() }}</p>
+              <button
+                type="button"
+                (click)="loadPopularProducts()"
+                class="bg-orange-500 text-white font-bold text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+              >
+                إعادة المحاولة
+              </button>
+            </div>
+          } @else if (popularProducts()?.length) {
+            <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7">
+              @for (product of popularProducts(); track product.id) {
+                <app-restaurant-menu-item-card
+                  class="motion-stagger"
+                  [style.--i]="$index"
+                  [item]="product"
+                ></app-restaurant-menu-item-card>
+              }
+            </div>
+          } @else {
+            <p class="py-12 text-center text-sm text-gray-500">
+              لا توجد منتجات الأكثر طلباً حاليًا
+            </p>
+          }
+        } @else if (activeTab() === 'images') {
+          <app-restaurant-gallery [menuId]="data.main.id"></app-restaurant-gallery>
+        } @else if (activeTab() === 'reviews') {
+          <app-restaurant-ratings [serial]="data.main.serial"></app-restaurant-ratings>
         }
       </div>
-      } @else {
-      <p class="py-12 text-center text-sm text-gray-500">لا توجد منتجات في هذا القسم حاليًا</p>
-      }
-      } @else if (activeTab() === 'most-ordered') {
-      @if (isPopularLoading()) {
-      <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7" role="status" aria-label="جاري التحميل">
-        @for (i of [1, 2, 3, 4, 5]; track i) {
-        <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xs">
-          <div class="h-26 bg-slate-100 animate-pulse"></div>
-          <div class="space-y-2 px-3 py-2">
-            <span class="block h-3.5 w-3/4 rounded bg-slate-100 animate-pulse"></span>
-            <span class="block h-3.5 w-1/3 rounded bg-slate-100 animate-pulse"></span>
-          </div>
-        </div>
-        }
-      </div>
-      } @else if (popularError()) {
-      <div class="py-12 text-center space-y-3">
-        <p class="text-sm text-red-500" role="alert">{{ popularError() }}</p>
-        <button type="button" (click)="loadPopularProducts()"
-          class="bg-orange-500 text-white font-bold text-sm px-5 py-2.5 rounded-xl cursor-pointer">
-          إعادة المحاولة
-        </button>
-      </div>
-      } @else if (popularProducts()?.length) {
-      <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7">
-        @for (product of popularProducts(); track product.id) {
-        <app-restaurant-menu-item-card class="motion-stagger" [style.--i]="$index" [item]="product"></app-restaurant-menu-item-card>
-        }
-      </div>
-      } @else {
-      <p class="py-12 text-center text-sm text-gray-500">لا توجد منتجات الأكثر طلباً حاليًا</p>
-      }
-      } @else if (activeTab() === 'images') {
-      <app-restaurant-gallery [menuId]="data.main.id"></app-restaurant-gallery>
-      } @else if (activeTab() === 'reviews') {
-      <app-restaurant-ratings [serial]="data.main.serial"></app-restaurant-ratings>
-      }
     </div>
   </div>
-</div>
 }
 
 @if (isAddRatingModalOpen()) {
-<app-add-rating-modal [restaurantName]="restaurantData()?.main?.clientName || ''"
-  (close)="isAddRatingModalOpen.set(false)" (submitReview)="submitReview($event)">
-</app-add-rating-modal>
+  <app-add-rating-modal
+    [restaurantName]="restaurantData()?.main?.clientName || ''"
+    (close)="isAddRatingModalOpen.set(false)"
+    (submitReview)="submitReview($event)"
+  >
+  </app-add-rating-modal>
 }

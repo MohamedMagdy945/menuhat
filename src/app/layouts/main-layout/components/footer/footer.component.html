@@ -1,27 +1,43 @@
-<footer class="hidden md:block w-full  py-4  bg-white mt-20">
-  <div class=" mx-auto custom-container flex flex-col-reverse md:flex-row items-center justify-between gap-4">
+<footer class="hidden md:block w-full mt-20 bg-white">
+  <!-- Soft accent line -->
+  <div
+    class="h-px w-full bg-linear-to-l from-transparent via-orange-300 to-transparent"
+    aria-hidden="true"
+  ></div>
 
-    <!-- App Store Badges (Left) -->
-    <div class="flex items-center gap-3">
-      <a href="#" class="inline-block transition-opacity">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
-          alt="Get it on Google Play" class="h-10 w-auto" />
+  <div class="custom-container px-4 py-5 flex items-center justify-between gap-6">
+    <!-- Logo + tagline -->
+    <div class="flex items-center gap-4 shrink-0">
+      <img src="/icons/logo.png" alt="Menuhat Logo" class="h-9 w-auto object-contain" />
+      <span class="hidden xl:block h-8 w-px bg-gray-200" aria-hidden="true"></span>
+      <span class="hidden xl:inline text-sm font-semibold text-slate-500"
+        >كل مطاعمك المفضلة في مكان واحد</span
+      >
+    </div>
+
+    <!-- Copyright -->
+    <p class="text-xs font-medium text-slate-400 text-center leading-relaxed">
+      &copy; {{ year }} جميع الحقوق محفوظة لـ
+      <span class="font-bold text-slate-600">شركة ZITS</span>
+      للبرمجيات والأنظمة المتقدمة
+    </p>
+
+    <!-- App Store Badges -->
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="#" class="inline-block rounded-lg shadow-sm" aria-label="Get it on Google Play">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
+          alt="Get it on Google Play"
+          class="h-9 w-auto"
+        />
       </a>
-      <a href="#" class="inline-block transition-opacity">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg"
-          alt="Download on the App Store" class="h-10 w-auto" />
+      <a href="#" class="inline-block rounded-lg shadow-sm" aria-label="Download on the App Store">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg"
+          alt="Download on the App Store"
+          class="h-9 w-auto"
+        />
       </a>
     </div>
-
-    <!-- Copyright Text (Center) -->
-    <div class="text-sm text-gray-400 text-center font-normal">
-      شركة ZITS للبرمجيات والأنظمة المتقدمة. جميع الحقوق محفوظة. 2019&copy;
-    </div>
-
-    <!-- Logo (Right) -->
-    <div class="flex items-center">
-      <img src="/icons/menuhat-logo.svg" alt="Menuhat Logo" class="h-10 w-auto object-contain" />
-    </div>
-
   </div>
 </footer>

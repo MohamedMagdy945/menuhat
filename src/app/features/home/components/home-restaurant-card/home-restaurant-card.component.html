@@ -1,55 +1,67 @@
-<article class="relative w-full overflow-hidden rounded-2xl border border-gray-100  shadow-xs bg-white">
+<article
+  class="relative w-full overflow-hidden rounded-2xl border border-gray-100 shadow-xs bg-white transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-md focus-within:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0"
+>
   <!-- ONE LINK -->
   <a [routerLink]="['/restaurants', restaurant().serial]" class="block">
     <!-- ================= IMAGE ================= -->
-    <div class="relative w-full overflow-hidden  bg-slate-100">
-      <div class="h-34 md:h-32">
-        <div class="h-34 md:h-32 w-full overflow-hidden rounded-md">
+    <div class="relative w-full overflow-hidden bg-slate-100">
+      <div class="h-31 w-full">
+        <div class="h-full w-full overflow-hidden rounded-md">
           <img
-            [src]="restaurant().logoURL ? filesUrl + restaurant().logoURL : '/images/default-restaurant.png'"
-            (error)="$any($event.target).src = '/images/default-restaurant.png'"
+            [src]="
+              restaurant().logoURL
+                ? filesUrl + restaurant().logoURL
+                : '/images/default-restaurant.webp'
+            "
+            (error)="$any($event.target).src = '/images/default-restaurant.webp'"
             [alt]="restaurant().clientName"
-            class="h-full w-full object-contain"
+            class="h-full w-full object-cover"
           />
         </div>
       </div>
 
       @if (restaurant().isSponser) {
-      <span
-        class="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-2 text-[11px] font-semibold leading-none text-white shadow-xs">
-        <span class="material-symbols-sharp select-none text-[16px] leading-none  text-white">verified</span>
-        مميز
-      </span>
+        <span
+          class="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-2 text-[11px] font-semibold leading-none text-white shadow-xs"
+        >
+          <span class="material-symbols-sharp select-none text-[16px] leading-none text-white"
+            >verified</span
+          >
+          مميز
+        </span>
       }
     </div>
 
     <!-- ================= CONTENT ================= -->
-    <div class="flex flex-col  mx-3 py-2">
-
+    <div class="flex flex-col mx-3 py-2">
       <!-- Restaurant Name + Status -->
       <div class="flex min-w-0 items-center gap-1">
-        <h3 class="min-w-0 flex-1 truncate text-base font-semibold text-gray-900 ">
+        <h3 class="min-w-0 flex-1 truncate text-base font-semibold text-gray-900">
           {{ restaurant().clientName }}
         </h3>
 
-        <div class="flex shrink-0 items-center gap-1 text-xs font-semibold"
-          [class.text-emerald-500]="restaurant().isOpen" [class.text-red-400]="!restaurant().isOpen">
-          <span class="h-1.5 w-1.5 shrink-0 rounded-full" [class.bg-emerald-500]="restaurant().isOpen"
-            [class.bg-red-400]="!restaurant().isOpen"></span>
+        <div
+          class="flex shrink-0 items-center gap-1 text-xs font-semibold"
+          [class.text-emerald-500]="restaurant().isOpen"
+          [class.text-red-400]="!restaurant().isOpen"
+        >
+          <span
+            class="h-1.5 w-1.5 shrink-0 rounded-full"
+            [class.bg-emerald-500]="restaurant().isOpen"
+            [class.bg-red-400]="!restaurant().isOpen"
+          ></span>
           <span class="leading-3">
             {{ restaurant().isOpen ? 'مفتوح الآن' : 'مغلق الآن' }}
           </span>
-
-
         </div>
       </div>
       <!-- Category -->
       <div>
-        <div class="inline-flex gap-1 max-w-full items-center truncate text-sm font-semibold text-gray-600">
-          <span class="material-symbols-sharp select-none  leading-none">
-            bookmarks
-          </span>
-          <span class="min-w-0 truncate   leading-5 ">
+        <div
+          class="inline-flex gap-1 max-w-full items-center truncate text-sm font-semibold text-gray-600"
+        >
+          <span class="material-symbols-sharp select-none leading-none"> bookmarks </span>
+          <span class="min-w-0 truncate leading-5">
             {{ restaurant().field_Ar }}
           </span>
         </div>
@@ -57,16 +69,14 @@
 
       <!-- Address -->
       <div class="flex min-w-0 items-center gap-1 truncate text-sm font-semibold text-gray-600">
-        <span class="material-symbols-sharp shrink-0  leading-none">
-          location_on
-        </span>
+        <span class="material-symbols-sharp shrink-0 leading-none"> location_on </span>
 
         @if (restaurant().address) {
-        <span class="min-w-0 truncate text-sm font-semibold leading-5  ">
-          {{ restaurant().address }}
-        </span>
+          <span class="min-w-0 truncate text-sm font-semibold leading-5">
+            {{ restaurant().address }}
+          </span>
         } @else {
-        <span class="min-w-0 truncate  text-sm font-semibold leading-5"> لا يوجد </span>
+          <span class="min-w-0 truncate text-sm font-semibold leading-5"> لا يوجد </span>
         }
       </div>
 
@@ -77,7 +87,9 @@
       <div class="flex h-5 items-center mt-1">
         <!-- Rating -->
         <div class="flex items-center gap-1">
-          <span class="material-symbols-sharp icon-fill select-none text-[15px] leading-none text-amber-400">
+          <span
+            class="material-symbols-sharp icon-fill select-none text-[15px] leading-none text-amber-400"
+          >
             star
           </span>
 
@@ -94,12 +106,6 @@
     </div>
   </a>
 
-  <!-- Favorite - OUTSIDE LINK -->
-  <button type="button" aria-label="Favorite" (click)="toggleFavorite()"
-    class="absolute top-2.5 left-2.5 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/20 text-xl text-white shadow-sm transition">
-    <span class="material-symbols-sharp transition-colors duration-200" [class.text-red-500]="isFavorite()"
-      [class.icon-fill]="isFavorite()">
-      {{ isFavorite() ? 'favorite' : 'favorite_border' }}
-    </span>
-  </button>
+  <!-- Subscribe toggle (replaces the favorite heart) - OUTSIDE LINK -->
+  <app-subscribe-toggle class="absolute top-2.5 left-2.5 z-10" [restaurant]="restaurant()" />
 </article>

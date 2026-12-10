@@ -267,7 +267,7 @@ export class MenuItemDetailsComponent implements OnInit {
 
   getItemImageUrl(photoURL: string | null | undefined): string {
     if (!photoURL) {
-      return '/images/default-meal.png';
+      return '/images/default-meal.webp';
     }
     if (photoURL.startsWith('http')) {
       return photoURL;

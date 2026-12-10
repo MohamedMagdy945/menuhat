@@ -8,7 +8,7 @@ import { ToastType } from '../../../core/models/toast-type.model';
   selector: 'app-toast-container',
   standalone: true,
   templateUrl: './toast-container.component.html',
-  styleUrl: './toast-container.component.css'
+  styleUrl: './toast-container.component.css',
 })
 export class ToastContainerComponent {
   protected readonly toastService = inject(ToastService);
@@ -24,6 +24,21 @@ export class ToastContainerComponent {
       case 'info':
       default:
         return 'info';
+    }
+  }
+
+  /** Default heading when the toast has no title. */
+  protected getTitle(type: ToastType): string {
+    switch (type) {
+      case 'success':
+        return 'تم بنجاح';
+      case 'error':
+        return 'حدث خطأ';
+      case 'warning':
+        return 'تنبيه';
+      case 'info':
+      default:
+        return 'معلومة';
     }
   }
 }

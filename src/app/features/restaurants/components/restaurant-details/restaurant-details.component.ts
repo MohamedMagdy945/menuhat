@@ -23,6 +23,10 @@ import { AddRatingModalComponent } from '../add-rating-modal/add-rating-modal.co
 import { RestaurantGalleryComponent } from '../restaurant-gallery/restaurant-gallery.component';
 import { StatItem } from '../../models/stat-item.model';
 import { DisplayMenuItem } from '../../models/display-menu-item.model';
+import { SubscriptionsService } from '../../../subscriptions/subscriptions.service';
+import { ToastService } from '../../../../core/services/toast.service';
+import { UserDataService } from '../../../../core/services/userData.service';
+import { Router } from '@angular/router';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-restaurant-details',
@@ -83,6 +87,42 @@ export class RestaurantDetailsComponent {
 
   private readonly restaurantProfileService = inject(ResuaurantProfileService);
   private readonly route = inject(ActivatedRoute);
+  private readonly _subscriptions = inject(SubscriptionsService);
+  private readonly _toast = inject(ToastService);
+  private readonly _userData = inject(UserDataService);
+  private readonly _router = inject(Router);
+
+  // ---------- Subscription (اشترك / إلغاء الاشتراك) ----------
+  readonly isSubscribed = computed(() => {
+    const id = this.restaurantData()?.main?.id;
+    return id != null && this._subscriptions.subscribedIds().has(id);
+  });
+  readonly isSubscribing = signal(false);
+
+  toggleSubscription(): void {
+    const id = this.restaurantData()?.main?.id;
+    if (id == null || this.isSubscribing()) return;
+    if (!this._userData.getToken()) {
+      this._router.navigate(['/login']);
+      return;
+    }
+    const wasSubscribed = this.isSubscribed();
+    this.isSubscribing.set(true);
+    const request = wasSubscribed
+      ? this._subscriptions.unsubscribe(id)
+      : this._subscriptions.subscribe(id);
+    request.subscribe({
+      next: () => {
+        this.isSubscribing.set(false);
+        this._toast.success(wasSubscribed ? 'تم إلغاء الاشتراك' : 'تم الاشتراك في المطعم');
+      },
+      error: (err) => {
+        console.error('Subscription toggle failed:', err);
+        this.isSubscribing.set(false);
+        this._toast.error(wasSubscribed ? 'تعذر إلغاء الاشتراك' : 'تعذر الاشتراك في المطعم');
+      },
+    });
+  }
 
   readonly stats = computed<StatItem[]>(() => {
     const main = this.restaurantData()?.main;
@@ -144,6 +184,8 @@ export class RestaurantDetailsComponent {
   });
 
   ngOnInit(): void {
+    // Know whether this restaurant is already subscribed (list loaded once per session).
+    this._subscriptions.ensureLoaded();
     this.route.paramMap.subscribe((params) => {
       const serial = params.get('serial');
       if (!serial) {

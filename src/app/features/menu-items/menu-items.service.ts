@@ -58,7 +58,7 @@ export class MenuItemService {
               title: (product.productName ?? '').trim(),
               subtitle: (product.clientName ?? '').trim(),
               imagePath: product.photoURL ?? null,
-              fallbackImage: '/images/default-meal.png',
+              fallbackImage: '/images/default-meal.webp',
               price: product.price ?? product.details?.[0]?.price ?? null,
               link: ['/menu-items', product.id],
             })),

@@ -50,7 +50,7 @@
     aria-label="روابط لوحة التحكم"
   >
     <ul class="flex flex-col gap-1 p-0 m-0 list-none" role="list">
-      @for (item of navItems; track item.id) {
+      @for (item of navItems(); track item.id) {
         <li class="motion-sidebar-item" [style.--i]="$index">
           <a
             [routerLink]="item.route"

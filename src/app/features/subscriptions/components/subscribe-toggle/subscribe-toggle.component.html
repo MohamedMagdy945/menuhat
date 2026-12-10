@@ -1,0 +1,26 @@
+<button
+  type="button"
+  (click)="toggle($event)"
+  [disabled]="isBusy()"
+  [attr.aria-pressed]="isSubscribed()"
+  [attr.aria-label]="
+    (isSubscribed() ? 'إلغاء الاشتراك في ' : 'الاشتراك في ') + restaurant().clientName
+  "
+  class="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold shadow-sm cursor-pointer transition-colors duration-200 disabled:opacity-70"
+  [class]="
+    isSubscribed() ? 'bg-orange-500 text-white' : 'bg-white/90 text-orange-600 backdrop-blur-sm'
+  "
+>
+  @if (isBusy()) {
+    <span
+      class="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent"
+    ></span>
+  } @else {
+    <span
+      class="material-symbols-sharp text-[15px] leading-none"
+      [class.icon-fill]="isSubscribed()"
+      >{{ isSubscribed() ? 'notifications_active' : 'notifications' }}</span
+    >
+  }
+  {{ isSubscribed() ? 'مشترك' : 'اشترك' }}
+</button>

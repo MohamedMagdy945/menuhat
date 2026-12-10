@@ -38,7 +38,8 @@ export class RegisterComponent implements OnInit {
   private readonly _toast = inject(ToastService);
   private readonly _userData = inject(UserDataService);
 
-  readonly defaultAvatar = '/images/default-avatar.svg';
+  /** No photo chosen (the template shows a person icon). */
+  readonly defaultAvatar = '';
   photoPreviewUrl = this.defaultAvatar;
   emailFromQuery = '';
 

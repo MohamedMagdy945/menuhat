@@ -1,10 +1,13 @@
 @if (isOpen()) {
-<div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out" class="fixed inset-0 z-50 bg-black/40 flex items-center  justify-center p-4">
+<div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs">
+  <!-- Modal area = the customer drawer's area (left side), the card is centered inside it -->
+  <div class="fixed inset-y-0 left-0 w-full sm:w-[95vw] lg:w-[50vw] flex items-center justify-center p-4">
   <!-- Dialog Card -->
-  <div animate.enter="motion-modal-in" animate.leave="motion-modal-out" class="bg-white rounded-2xl shadow-sm w-full max-w-lg max-h-[90vh]  shadow-lg flex flex-col overflow-hidden">
+  <div animate.enter="motion-modal-in" animate.leave="motion-modal-out" role="dialog" aria-modal="true"
+    class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden text-right">
 
     <!-- Header -->
-    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-white shrink-0">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-slate-50 shrink-0">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
           <span class="material-symbols-sharp text-[18px]">shopping_bag</span>
@@ -27,7 +30,7 @@
     </div>
 
     <!-- Body -->
-    <div class="p-5 space-y-4 overflow-y-auto">
+    <div class="flex-1 min-h-0 p-5 space-y-4 overflow-y-auto">
 
       <!-- Success Notification -->
       @if (successMessage()) {
@@ -190,6 +193,7 @@
       </button>
     </div>
 
+  </div>
   </div>
 </div>
 }

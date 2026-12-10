@@ -17,10 +17,10 @@
         [class.text-slate-400]="!home.isActive"
         [class.p-2]="!home.isActive"
         [class.gap-0]="!home.isActive"
-        class="flex items-center  py-3 rounded-full transition-all duration-300 ease-in-out cursor-pointer select-none"
+        class="flex items-center py-3 rounded-full transition-all duration-300 ease-in-out cursor-pointer select-none"
       >
         <span
-          class="material-symbols-sharp shrink-0 text-[22px] leading-none select-none "
+          class="material-symbols-sharp shrink-0 text-[22px] leading-none select-none"
           [class.icon-fill]="home.isActive"
           aria-hidden="true"
           >home</span
@@ -38,72 +38,74 @@
       </a>
     </li>
 
-    <!-- 2. السلة (Cart) -->
+    <!-- 2. الطلبات (My orders) -->
     <li>
       <a
-        routerLink="/cart"
+        routerLink="/my-orders"
         routerLinkActive
-        #cart="routerLinkActive"
-        [class.bg-[#FFF3E8]]="cart.isActive"
-        [class.text-orange-500]="cart.isActive"
-        [class.px-3.5]="cart.isActive"
-        [class.py-1.5]="cart.isActive"
-        [class.gap-1.5]="cart.isActive"
-        [class.text-slate-400]="!cart.isActive"
-        [class.p-2]="!cart.isActive"
-        [class.gap-0]="!cart.isActive"
+        #orders="routerLinkActive"
+        [class.bg-[#FFF3E8]]="orders.isActive"
+        [class.text-orange-500]="orders.isActive"
+        [class.px-3.5]="orders.isActive"
+        [class.py-1.5]="orders.isActive"
+        [class.gap-1.5]="orders.isActive"
+        [class.text-slate-400]="!orders.isActive"
+        [class.p-2]="!orders.isActive"
+        [class.gap-0]="!orders.isActive"
         class="flex items-center py-3 rounded-full transition-all duration-300 ease-in-out cursor-pointer select-none"
+        aria-label="الطلبات"
       >
         <span
           class="material-symbols-sharp shrink-0 text-[22px] leading-none select-none"
-          [class.icon-fill]="cart.isActive"
+          [class.icon-fill]="orders.isActive"
           aria-hidden="true"
-          >shopping_cart</span
+          >receipt_long</span
         >
 
         <span
           class="overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out font-bold text-xs"
-          [class.max-w-0]="!cart.isActive"
-          [class.max-w-24]="cart.isActive"
-          [class.opacity-0]="!cart.isActive"
-          [class.opacity-100]="cart.isActive"
+          [class.max-w-0]="!orders.isActive"
+          [class.max-w-24]="orders.isActive"
+          [class.opacity-0]="!orders.isActive"
+          [class.opacity-100]="orders.isActive"
         >
-          السلة
+          الطلبات
         </span>
       </a>
     </li>
 
-    <!-- 3. المفضلة (Favorites - Star) -->
+    <!-- 3. الاشتراكات (Subscriptions) -->
     <li>
       <a
-        routerLink="/favorites"
+        routerLink="/subscriptions"
         routerLinkActive
-        #favorites="routerLinkActive"
-        [class.bg-[#FFF3E8]]="favorites.isActive"
-        [class.text-orange-500]="favorites.isActive"
-        [class.px-3.5]="favorites.isActive"
-        [class.py-1.5]="favorites.isActive"
-        [class.gap-1.5]="favorites.isActive"
-        [class.text-slate-400]="!favorites.isActive"
-        [class.p-2]="!favorites.isActive"
-        [class.gap-0]="!favorites.isActive"
+        #subs="routerLinkActive"
+        [class.bg-[#FFF3E8]]="subs.isActive"
+        [class.text-orange-500]="subs.isActive"
+        [class.px-3.5]="subs.isActive"
+        [class.py-1.5]="subs.isActive"
+        [class.gap-1.5]="subs.isActive"
+        [class.text-slate-400]="!subs.isActive"
+        [class.p-2]="!subs.isActive"
+        [class.gap-0]="!subs.isActive"
         class="flex items-center py-3 rounded-full transition-all duration-300 ease-in-out cursor-pointer select-none"
+        aria-label="الاشتراكات"
       >
         <span
           class="material-symbols-sharp shrink-0 text-[22px] leading-none select-none"
-          [class.icon-fill]="favorites.isActive"
+          [class.icon-fill]="subs.isActive"
           aria-hidden="true"
-          >favorite</span
+          >loyalty</span
         >
 
         <span
           class="overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out font-bold text-xs"
-          [class.max-w-0]="!favorites.isActive"
-          [class.max-w-24]="favorites.isActive"
-          [class.opacity-0]="!favorites.isActive"
-          [class.opacity-100]="favorites.isActive"
+          [class.max-w-0]="!subs.isActive"
+          [class.max-w-24]="subs.isActive"
+          [class.opacity-0]="!subs.isActive"
+          [class.opacity-100]="subs.isActive"
         >
-          المفضلة
+          الاشتراكات
         </span>
       </a>
     </li>
@@ -180,13 +182,17 @@
       <!-- Dropdown Popup above the Mobile Navbar -->
       @if (isAccountOpen()) {
         <!-- Backdrop to close on tap outside -->
-        <div animate.enter="motion-fade-in" animate.leave="motion-fade-out"
+        <div
+          animate.enter="motion-fade-in"
+          animate.leave="motion-fade-out"
           class="fixed inset-0 z-40 bg-black/15 backdrop-blur-[1px]"
           (click)="closeAccountDropdown()"
         ></div>
 
         <!-- Dropdown Menu Wrapper -->
-        <div animate.enter="motion-dropup-in" animate.leave="motion-dropup-out"
+        <div
+          animate.enter="motion-dropup-in"
+          animate.leave="motion-dropup-out"
           class="absolute left-0 bottom-[calc(100%+14px)] w-60 z-50 text-right select-none"
           dir="rtl"
           (click)="$event.stopPropagation()"

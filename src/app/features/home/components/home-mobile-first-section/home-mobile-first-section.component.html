@@ -2,10 +2,11 @@
 <section class="w-full block md:hidden select-none">
   <!-- Top Orange Gradient Card -->
   <div
-    class="relative w-full bg-linear-to-b from-[#FFA73A] to-[#F88220] rounded-b-[38px] shadow-md px-2 pt-2 text-white"
+    class="relative w-full bg-linear-to-l from-[#FFA330] to-[#F57A1A] rounded-b-[25px] shadow-[0_8px_22px_-8px_rgba(245,122,26,0.4)] px-2 pt-2 text-white"
   >
     <!-- Top Bar: Greeting & Actions -->
-    <header class="flex items-center justify-between pb-1">
+    <!-- relative z-10: the banner image below overlaps this row and swallowed the taps -->
+    <header class="relative z-10 flex items-center justify-between pb-1">
       <!-- Right: User Avatar & Greeting -->
       <a routerLink="/profile" class="flex items-center gap-2.5 cursor-pointer select-none">
         <div
@@ -26,43 +27,42 @@
         </div>
       </a>
 
-      <!-- Left: Action Dropdowns (Cart, Favorites, Notifications) -->
+      <!-- Left: Cart, Favorites, Notifications (open the side drawer) -->
       <div class="flex items-center gap-2">
-        <!-- Cart Dropdown -->
-        <app-cart-dropdown variant="mobile-header"></app-cart-dropdown>
-
-        <!-- Favorites Dropdown -->
-        <app-favorite-dropdown variant="mobile-header"></app-favorite-dropdown>
-
-        <!-- Notifications Dropdown -->
-        <app-notification-dropdown variant="mobile-header"></app-notification-dropdown>
+        <app-customer-drawer-trigger panel="cart" variant="mobile-header" />
+        <app-customer-drawer-trigger panel="favorites" variant="mobile-header" />
+        <app-customer-drawer-trigger panel="notifications" variant="mobile-header" />
       </div>
     </header>
 
     <!-- Banner Content: 3D Shopping Cart & Menuhat Logo -->
-    <div class="relative flex items-center justify-between h-55">
-      <!-- Right (in RTL): Menuhat Logo (Smaller Column: ~35% - 40%) -->
-      <div class="w-[45%] flex flex-col items-center justify-center text-center">
+    <!-- Flex row: each half centers its image. Size each image with its own w-* / h-*
+         (max-w-full keeps it from overflowing on narrow phones). -->
+        
+    <div class="flex items-center justify-between ">
+      <!-- Centered Menuhat Logo -->
+      <div class="flex min-w-0 flex-1 justify-center">
         <img
-          src="/icons/menuhat-logo.svg"
+          src="/icons/logo.png"
           alt="Menuhat"
-          class="w-full max-w-32 h-70 object-contain drop-shadow-sm select-none"
+          class="w-52 h-auto max-w-full object-contain drop-shadow-sm select-none"
         />
       </div>
 
-      <!-- Left (in RTL): 3D Cart with Food & Menus (Bigger Hero Column: ~60% - 65%) -->
-      <div class="w-[55%] flex items-center py-2">
+      <!-- 3D Cart -->
+      <div class="flex min-w-0 flex-1 items-center justify-center">
         <img
-          src="/images/banner-3.png"
-          alt="Shopping Cart"
-          class="w-75 h-70 object-contain drop-shadow-lg select-none pointer-events-none"
+          src="/images/banner-3.webp"
+          alt=""
+          class="h-55 w-55 max-w-full object-cover drop-shadow-lg select-none pointer-events-none"
         />
       </div>
     </div>
+
   </div>
 
   <!-- Search & Filter Bar (Overlapping bottom curve) -->
-  <div class="relative -mt-4 z-20 px-4 mb-4">
+  <div class="relative -mt-4 z-20 px-5 mb-4">
     <app-search-bar variant="mobile" />
   </div>
 </section>

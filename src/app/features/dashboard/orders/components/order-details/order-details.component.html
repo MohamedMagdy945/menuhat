@@ -138,7 +138,7 @@
           @for (item of o.items; track item.id) {
             <li class="flex items-center gap-3 py-3 motion-stagger" [style.--i]="$index">
               <img
-                [src]="item.image || '/images/default-meal.png'"
+                [src]="item.image || '/images/default-meal.webp'"
                 [alt]="item.name"
                 (error)="onImageError($event)"
                 class="w-14 h-14 rounded-xl object-contain shrink-0 bg-slate-50"

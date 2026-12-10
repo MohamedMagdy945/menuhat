@@ -1,9 +1,13 @@
 @if (order(); as order) {
-  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
+  <div
+    animate.enter="motion-fade-in"
+    animate.leave="motion-backdrop-out"
     class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
     (click)="close()"
   >
-    <div animate.enter="motion-dialog-in" animate.leave="motion-dialog-out"
+    <div
+      animate.enter="motion-dialog-in"
+      animate.leave="motion-dialog-out"
       class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-xl max-h-[90vh] flex flex-col overflow-hidden text-right"
       (click)="$event.stopPropagation()"
       role="dialog"
@@ -54,7 +58,7 @@
             <img
               [src]="logoUrl()"
               [alt]="order.clientName || 'مطعم'"
-              (error)="onImageError($event, '/images/default-restaurant.png')"
+              (error)="onImageError($event, '/images/default-restaurant.webp')"
               class="w-full h-full object-cover rounded-xl"
             />
           </div>
@@ -121,7 +125,7 @@
                       [src]="line.imageUrl"
                       [alt]="line.name"
                       loading="lazy"
-                      (error)="onImageError($event, '/images/default-meal.png')"
+                      (error)="onImageError($event, '/images/default-meal.webp')"
                       class="w-full h-full object-cover"
                     />
                   </div>

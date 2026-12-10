@@ -22,6 +22,7 @@ Binding rules for anyone (human or AI agent) changing the **Menuhat** Angular fr
 - Colors, borders and opacity stay identical when the pointer is over or presses an element.
 - **Only exception (requested by the owner):** clickable admin list rows that navigate to a details page may use a light row tint `hover:bg-orange-50/40` (pair it with `focus-visible:bg-orange-50/40`, `cursor-pointer`, `tabindex="0"` and `(keydown.enter)`). Nothing else may change on hover.
 - **Second owner exception:** the admin restaurant card (`admin-panel/restaurants/components/restaurant-card`) lifts slightly on hover/focus — `transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:-translate-y-1` plus `motion-reduce:` resets. Do not copy it to other components unless the owner asks.
+- **Third owner exception:** the home cards (`features/home/components/home-menu-item-card`, `home-restaurant-card`) lift slightly on hover — `transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-md focus-within:-translate-y-1` plus `motion-reduce:` resets. The carousel's `py-2` keeps the 4px lift from being clipped.
 
 ### 1.2 Motion (state-driven only)
 - No `scale-*` / `translate-*` reactions to **interaction** (hover / press), no floating, looping or bouncing effects, no parallax, no animation libraries.
@@ -98,7 +99,7 @@ Binding rules for anyone (human or AI agent) changing the **Menuhat** Angular fr
   - Absolute `http(s)://` URLs are used as-is.
   - Paths starting with `/UploadedFiles` or `/DefaultImages` are served from the file-server origin → `FILES_ORIGIN` (`core/constants/files.constants.ts`).
   - Any other relative path → `` `${environment.filesUrl}/${path}` `` (normalize the leading slash).
-  - Fallback images: `/images/default-meal.png`, `/images/default-restaurant.png`, `/images/default-avatar.svg`, `/images/default.png` (in `public/`).
+  - Fallback images: `/images/default-meal.webp`, `/images/default-restaurant.webp`, `/images/default.png` (in `public/`).
   - Name component fields that hold `environment.filesUrl` `filesUrl` — never `apiUrl`.
 - **Auth headers:** `authInterceptor` adds `Authorization: Bearer <usertoken>` and `Accept-Language: ar` to every request. Do not set these manually.
 - **Global loader:** opt-in per request via `context: new HttpContext().set(USE_GLOBAL_LOADING, true)` (`core/loading/loading-context.ts`). Prefer local skeletons/spinners for partial loads.

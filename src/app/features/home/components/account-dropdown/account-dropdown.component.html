@@ -3,7 +3,7 @@
   <button
     type="button"
     (click)="toggleDropdown($event)"
-    class="flex items-center bg-white gap-2 pl-4 pr-1.5 py-1.5 rounded-full shadow-lg cursor-pointer select-none"
+    class="flex items-center bg-white  pl-1.5 pr-1.5 py-1.5 rounded-full shadow-lg cursor-pointer select-none"
   >
     <!-- Avatar Icon -->
     <div
@@ -23,16 +23,23 @@
   <!-- Dropdown Panel -->
   @if (isOpen()) {
     <!-- Triangle pointer -->
-    <div animate.enter="motion-caret-in" animate.leave="motion-fade-out" class="dropdown-arrow"></div>
+    <div
+      animate.enter="motion-caret-in"
+      animate.leave="motion-fade-out"
+      class="dropdown-arrow"
+    ></div>
 
-    <div animate.enter="motion-dropdown-in" animate.leave="motion-dropdown-out"
+    <div
+      animate.enter="motion-dropdown-in"
+      animate.leave="motion-dropdown-out"
       class="dropdown-panel absolute left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50"
     >
-
       <!-- Header (shown when logged in) -->
       @if (isAuthenticated()) {
         <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-100 bg-gray-50">
-          <div class="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm text-sm font-bold">
+          <div
+            class="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm text-sm font-bold"
+          >
             {{ userName.charAt(0) }}
           </div>
           <div class="flex flex-col min-w-0">
@@ -44,7 +51,6 @@
 
       <!-- Menu Items -->
       <ul class="py-1.5 space-y-0.5">
-
         @if (isAuthenticated()) {
           <!-- My Profile -->
           <li>
@@ -53,7 +59,9 @@
               (click)="navigateToProfile($event)"
               class="dropdown-item w-full flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 text-right cursor-pointer"
             >
-              <span class="w-8 h-8 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
+              <span
+                class="w-8 h-8 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
+              >
                 <span class="material-symbols-sharp text-[18px]">person</span>
               </span>
               <span class="font-semibold">ملفي الشخصي</span>
@@ -67,7 +75,9 @@
               (click)="navigateToOrders($event)"
               class="dropdown-item w-full flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 text-right cursor-pointer"
             >
-              <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+              <span
+                class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"
+              >
                 <span class="material-symbols-sharp text-[18px]">receipt_long</span>
               </span>
               <span class="font-medium">طلباتي</span>
@@ -81,7 +91,9 @@
               (click)="navigateToFavorites($event)"
               class="dropdown-item w-full flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 text-right cursor-pointer"
             >
-              <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+              <span
+                class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"
+              >
                 <span class="material-symbols-sharp text-[18px]">favorite</span>
               </span>
               <span class="font-medium">المفضلة</span>
@@ -98,13 +110,14 @@
               (click)="logout($event)"
               class="dropdown-item w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-500 text-right cursor-pointer"
             >
-              <span class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center shrink-0">
+              <span
+                class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center shrink-0"
+              >
                 <span class="material-symbols-sharp text-[18px]">logout</span>
               </span>
               <span class="font-semibold">تسجيل الخروج</span>
             </button>
           </li>
-
         } @else {
           <!-- Profile (view profile state) -->
           <li>
@@ -113,7 +126,9 @@
               (click)="navigateToProfile($event)"
               class="dropdown-item w-full flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 text-right cursor-pointer"
             >
-              <span class="w-8 h-8 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
+              <span
+                class="w-8 h-8 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
+              >
                 <span class="material-symbols-sharp text-[18px]">person</span>
               </span>
               <span class="font-semibold">الملف الشخصي</span>
@@ -127,14 +142,15 @@
               (click)="navigateToLogin($event)"
               class="dropdown-item w-full flex items-center gap-2.5 px-4 py-2 text-sm text-orange-600 text-right cursor-pointer"
             >
-              <span class="w-8 h-8 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
+              <span
+                class="w-8 h-8 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
+              >
                 <span class="material-symbols-sharp text-[18px]">login</span>
               </span>
               <span class="font-semibold">تسجيل الدخول</span>
             </button>
           </li>
         }
-
       </ul>
     </div>
   }

@@ -7,4 +7,6 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
   styleUrl: './footer.component.css',
   templateUrl: './footer.component.html',
 })
-export class Footer { }
+export class Footer {
+  readonly year = new Date().getFullYear();
+}

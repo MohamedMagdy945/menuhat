@@ -21,7 +21,7 @@ export class OrderItemCardComponent {
   readonly viewDetails = output<number>();
 
   readonly logoUrl = computed(() =>
-    resolveOrderImageUrl(this.order()?.logoURL, '/images/default-restaurant.png'),
+    resolveOrderImageUrl(this.order()?.logoURL, '/images/default-restaurant.webp'),
   );
 
   readonly statusConfig = computed<StatusConfig>(() =>

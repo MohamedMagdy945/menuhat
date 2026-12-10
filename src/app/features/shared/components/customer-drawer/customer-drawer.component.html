@@ -1,0 +1,32 @@
+<app-side-drawer
+  [isOpen]="isOpen()"
+  position="left"
+  widthClass="w-[95vw] lg:w-[50vw]"
+  [closeOnEscape]="!isCheckoutOpen()"
+  (closed)="close()"
+>
+  <div class="flex flex-col h-full min-h-0 text-right" dir="rtl">
+    <!-- Drawer Body -->
+    @switch (shownPanel()) {
+      @case ('cart') {
+        <app-cart-panel class="flex flex-col flex-1 min-h-0" (checkout)="startCheckout($event)" />
+      }
+      @case ('favorites') {
+        <app-favorites-panel class="flex flex-col flex-1 min-h-0" />
+      }
+      @case ('notifications') {
+        <app-notifications-panel class="flex flex-col flex-1 min-h-0" />
+      }
+    }
+  </div>
+</app-side-drawer>
+
+<!-- Order Checkout Dialog -->
+<app-order-checkout
+  [isOpen]="isCheckoutOpen()"
+  [grandTotal]="checkoutTotal()"
+  [itemCount]="checkoutItemCount()"
+  [menuId]="checkoutGroup()?.menuId ?? null"
+  [restaurantName]="checkoutGroup()?.clientName ?? null"
+  (close)="closeCheckout()"
+/>

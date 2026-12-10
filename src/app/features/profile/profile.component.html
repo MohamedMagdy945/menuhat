@@ -1,7 +1,7 @@
-<div class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+<div class="max-w-5xl mx-auto md:px-4 md:pt-4 pb-8 md:py-6 space-y-4 md:space-y-6">
   @if (!userDataService.getToken()) {
     <!-- Not logged in -->
-    <div class=" text-center bg-white rounded-2xl max-w-md mx-auto ">
+    <div class="text-center bg-white rounded-2xl max-w-md mx-auto">
       <div
         class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-orange-500 mb-3"
       >
@@ -20,51 +20,47 @@
       </a>
     </div>
   } @else {
-    <!-- ===== Header ===== -->
-    <section>
+    <!-- ===== Header: banner + profile strip in one card ===== -->
+    <section class="md:rounded-2xl overflow-hidden">
       <!-- Banner -->
       <div
-        class="relative rounded-2xl h-44  md:h-56 overflow-hidden bg-linear-to-r from-[#FFCB55] via-[#FFA52F] to-[#F47716]"
+        class="relative h-44 md:h-55 overflow-hidden bg-linear-to-l from-[#FFA330] to-[#F57A1A]"
       >
-
-
-        <!-- Illustration (left in RTL) -->
-        <div
-          class="absolute left-2 sm:left-8 md:left-25 bottom-0 h-full hidden sm:flex items-end pointer-events-none"
-        >
+        <!-- Illustration (left in RTL). banner-3.webp is a wide canvas with the cart in the middle:
+             a square box + object-cover crops the empty sides. Size with h-* / w-* (keep equal). -->
+        <div class="absolute left-2 md:left-14 bottom-0 h-full flex items-end pointer-events-none">
           <img
-            src="/images/banner-3.png"
+            src="/images/banner-3.webp"
             alt=""
             aria-hidden="true"
-            class="h-36 md:h-57 object-cover drop-shadow-xl select-none"
+            class="h-48 w-48 md:h-58 md:w-58 object-cover drop-shadow-xl select-none"
           />
         </div>
 
-        <!-- Greeting (right in RTL) -->
+        <!-- Greeting (right in RTL); top-aligned on phones so the avatar never covers it -->
         <div
-          class="relative z-10 h-full flex flex-col justify-center items-start text-right px-6 sm:px-10 md:px-14 text-white max-w-md md:max-w-lg"
+          class="relative z-10 h-full flex flex-col justify-start pt-4 sm:justify-center sm:pt-0 sm:pb-6 items-start text-right px-4 sm:px-8 md:px-12 text-white max-w-[62%] sm:max-w-md md:max-w-lg"
         >
           <span
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white mb-2 bg-white/20 border border-white/25"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold mb-2 bg-white/20 border border-white/25"
           >
-            <span class="material-symbols-sharp text-[16px]">restaurant_menu</span>
-            <span>منيوهات - حساب العميل</span>
+            <span class="material-symbols-sharp text-[15px]">restaurant_menu</span>
+            <span>حساب العميل</span>
           </span>
-          <h1 class="text-xl sm:text-2xl md:text-3xl font-semibold leading-tight">
+          <h1 class="text-lg sm:text-2xl md:text-3xl font-semibold ">
             أهلاً بك في حسابك
           </h1>
-          <p class="text-xs sm:text-sm text-white/90 mt-1 leading-relaxed">
-            إدارة وتحديث بياناتك الشخصية وعناوين التوصيل بكل سهولة
+          <p class="text-xs sm:text-sm  mt-1 leading-relaxed">
+            إدارة بياناتك وعناوين التوصيل بكل سهولة
           </p>
         </div>
       </div>
 
-      <!-- Profile strip -->
-      <div class="px-4 sm:px-8 flex flex-col sm:flex-row items-center sm:items-end gap-3 sm:gap-5">
-        <!-- Avatar overlapping the banner -->
-        <div class="relative -mt-12 sm:-mt-14 shrink-0 z-20">
+      <!-- Profile strip: avatar overlapping the banner edge + name / email -->
+      <div class="flex items-end gap-3 px-4 sm:px-8 pb-4">
+        <div class="relative -mt-10 sm:-mt-12 shrink-0 z-20">
           <div
-            class="w-22 h-22  rounded-full bg-orange-50 ring-4 ring-white shadow-lg overflow-hidden flex items-center justify-center text-4xl font-semibold text-orange-500"
+            class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-orange-50 ring-4 ring-white shadow-md overflow-hidden flex items-center justify-center text-3xl font-semibold text-orange-500"
           >
             @if (avatarUrl()) {
               <img
@@ -78,29 +74,40 @@
             }
           </div>
           <label
-            class="absolute bottom-1 left-1 w-8 h-8 rounded-full bg-orange-500 text-white ring-2 ring-white shadow flex items-center justify-center cursor-pointer"
+            class="absolute bottom-0 left-0 w-7 h-7 rounded-full bg-orange-500 text-white ring-2 ring-white shadow flex items-center justify-center cursor-pointer"
             title="تغيير الصورة"
           >
-            <span class="material-symbols-sharp text-[17px]">photo_camera</span>
+            <span class="material-symbols-sharp text-[16px]">photo_camera</span>
             <input type="file" accept="image/*" (change)="onAvatarChange($event)" class="hidden" />
           </label>
         </div>
 
-    
+        <div class="flex-1 min-w-0 pt-2">
+          <p class="text-base sm:text-lg font-semibold text-slate-900 truncate">
+            {{ userFullName() || 'حسابي' }}
+          </p>
+          @if (userEmail()) {
+            <p class="text-xs sm:text-sm text-slate-400 truncate text-right" dir="ltr">
+              {{ userEmail() }}
+            </p>
+          }
+        </div>
+
         @if (hasPhoto()) {
           <button
             type="button"
             (click)="deleteAvatar()"
-            class="sm:pb-3 inline-flex items-center gap-1 text-xs font-semibold text-red-500 cursor-pointer shrink-0"
+            class="shrink-0 w-9 h-9 rounded-full bg-red-50 text-red-500 flex items-center justify-center cursor-pointer"
+            title="حذف الصورة"
+            aria-label="حذف الصورة"
           >
-            <span class="material-symbols-sharp text-[16px]">delete</span>
-            <span>حذف الصورة</span>
+            <span class="material-symbols-sharp text-[18px]">delete</span>
           </button>
         }
       </div>
     </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 items-start">
       <!-- ===== Main column ===== -->
       <div class="lg:col-span-2 space-y-3">
         <!-- Personal info -->
@@ -116,7 +123,7 @@
 
           <ul class="space-y-1">
             <!-- Name -->
-            <li class="flex items-center gap-3 py-3.5">
+            <li class="flex items-center gap-3 py-2">
               <span
                 class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0"
               >
@@ -362,7 +369,7 @@
       </div>
 
       <!-- ===== Side column ===== -->
-      <aside class="space-y-4">
+      <aside class="space-y-3 md:space-y-4">
         <!-- Help -->
         <section class="bg-white rounded-2xl p-4 space-y-1">
           <div class="flex items-center gap-2.5 mb-2">
@@ -467,11 +474,15 @@
 
     <!-- Change password -->
     @if (isChangePasswordOpen()) {
-      <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
+      <div
+        animate.enter="motion-fade-in"
+        animate.leave="motion-backdrop-out"
         class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
         (click)="closeChangePassword()"
       >
-        <div animate.enter="motion-dialog-in" animate.leave="motion-dialog-out"
+        <div
+          animate.enter="motion-dialog-in"
+          animate.leave="motion-dialog-out"
           class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4"
           (click)="$event.stopPropagation()"
           role="dialog"
@@ -545,11 +556,15 @@
 
     <!-- Add / edit address -->
     @if (isAddressModalOpen()) {
-      <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
+      <div
+        animate.enter="motion-fade-in"
+        animate.leave="motion-backdrop-out"
         class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
         (click)="closeAddressModal()"
       >
-        <div animate.enter="motion-dialog-in" animate.leave="motion-dialog-out"
+        <div
+          animate.enter="motion-dialog-in"
+          animate.leave="motion-dialog-out"
           class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4"
           (click)="$event.stopPropagation()"
           role="dialog"
@@ -580,11 +595,15 @@
 
     <!-- FAQ -->
     @if (isFaqOpen()) {
-      <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
+      <div
+        animate.enter="motion-fade-in"
+        animate.leave="motion-backdrop-out"
         class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
         (click)="isFaqOpen.set(false)"
       >
-        <div animate.enter="motion-dialog-in" animate.leave="motion-dialog-out"
+        <div
+          animate.enter="motion-dialog-in"
+          animate.leave="motion-dialog-out"
           class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto"
           (click)="$event.stopPropagation()"
           role="dialog"
@@ -631,11 +650,15 @@
 
     <!-- Complaint -->
     @if (isComplaintOpen()) {
-      <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
+      <div
+        animate.enter="motion-fade-in"
+        animate.leave="motion-backdrop-out"
         class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
         (click)="isComplaintOpen.set(false)"
       >
-        <div animate.enter="motion-dialog-in" animate.leave="motion-dialog-out"
+        <div
+          animate.enter="motion-dialog-in"
+          animate.leave="motion-dialog-out"
           class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4"
           (click)="$event.stopPropagation()"
           role="dialog"

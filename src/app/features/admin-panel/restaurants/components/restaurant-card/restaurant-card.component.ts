@@ -53,8 +53,8 @@ export class AdminRestaurantCardComponent {
 
   onLogoError(event: Event): void {
     const img = event.target as HTMLImageElement;
-    if (!img.src.endsWith('/images/default-restaurant.png')) {
-      img.src = '/images/default-restaurant.png';
+    if (!img.src.endsWith('/images/default-restaurant.webp')) {
+      img.src = '/images/default-restaurant.webp';
     }
   }
 }

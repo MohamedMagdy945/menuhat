@@ -1,5 +1,5 @@
 <div
-  class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-9999 flex flex-col items-center gap-2.5 w-full max-w-sm sm:max-w-md px-4"
+  class="pointer-events-none fixed top-4 left-4 right-4 sm:right-auto z-9999 flex flex-col gap-2.5 sm:w-96"
   aria-live="polite"
   aria-atomic="true"
 >
@@ -7,25 +7,29 @@
     <div
       animate.enter="motion-toast-in"
       animate.leave="motion-toast-out"
-      class="pointer-events-auto relative w-full overflow-hidden rounded-2xl border bg-white p-3.5 shadow-2xl"
-      [class.border-emerald-200]="toast.type === 'success'"
-      [class.border-rose-200]="toast.type === 'error'"
-      [class.border-amber-200]="toast.type === 'warning'"
-      [class.border-blue-200]="toast.type === 'info'"
+      class="pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-s-4 border-slate-200/70 bg-white/95 backdrop-blur-sm py-3 ps-4 pe-3 shadow-[0_10px_30px_-12px_rgba(15,23,42,0.25)]"
+      [class.border-s-emerald-500]="toast.type === 'success'"
+      [class.border-s-rose-500]="toast.type === 'error'"
+      [class.border-s-amber-500]="toast.type === 'warning'"
+      [class.border-s-sky-500]="toast.type === 'info'"
       role="alert"
     >
-      <div class="flex items-start gap-3">
+      <div class="flex items-center gap-3">
         <!-- Icon -->
         <div
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1"
           [class.bg-emerald-50]="toast.type === 'success'"
           [class.text-emerald-600]="toast.type === 'success'"
+          [class.ring-emerald-100]="toast.type === 'success'"
           [class.bg-rose-50]="toast.type === 'error'"
           [class.text-rose-600]="toast.type === 'error'"
+          [class.ring-rose-100]="toast.type === 'error'"
           [class.bg-amber-50]="toast.type === 'warning'"
           [class.text-amber-600]="toast.type === 'warning'"
-          [class.bg-blue-50]="toast.type === 'info'"
-          [class.text-blue-600]="toast.type === 'info'"
+          [class.ring-amber-100]="toast.type === 'warning'"
+          [class.bg-sky-50]="toast.type === 'info'"
+          [class.text-sky-600]="toast.type === 'info'"
+          [class.ring-sky-100]="toast.type === 'info'"
         >
           <span class="material-symbols-sharp select-none text-[20px] leading-none icon-fill">
             {{ getIcon(toast.type) }}
@@ -33,13 +37,11 @@
         </div>
 
         <!-- Content -->
-        <div class="min-w-0 flex-1 pt-0.5">
-          @if (toast.title) {
-            <h4 class="text-sm font-bold text-gray-900 leading-tight mb-0.5">
-              {{ toast.title }}
-            </h4>
-          }
-          <p class="text-sm font-semibold text-gray-700 leading-relaxed">
+        <div class="min-w-0 flex-1 text-right">
+          <h4 class="text-sm font-bold text-slate-800 leading-tight">
+            {{ toast.title || getTitle(toast.type) }}
+          </h4>
+          <p class="mt-0.5 text-[13px] font-medium text-slate-500 leading-relaxed">
             {{ toast.message }}
           </p>
         </div>
@@ -48,7 +50,7 @@
         <button
           type="button"
           (click)="toastService.remove(toast.id)"
-          class="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition"
+          class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center self-start rounded-full text-slate-400"
           aria-label="إغلاق التنبيه"
         >
           <span class="material-symbols-sharp select-none text-[16px] leading-none">close</span>
@@ -57,14 +59,14 @@
 
       <!-- Progress Bar Countdown -->
       @if (toast.duration > 0) {
-        <div class="absolute bottom-0 inset-x-0 h-1 bg-gray-100 overflow-hidden">
+        <div class="absolute bottom-0 inset-x-0 h-0.5 bg-slate-100 overflow-hidden">
           <div
-            class="h-full w-full origin-left animate-shrink"
+            class="h-full w-full animate-shrink opacity-70"
             [style.animationDuration]="toast.duration + 'ms'"
             [class.bg-emerald-500]="toast.type === 'success'"
             [class.bg-rose-500]="toast.type === 'error'"
             [class.bg-amber-500]="toast.type === 'warning'"
-            [class.bg-blue-500]="toast.type === 'info'"
+            [class.bg-sky-500]="toast.type === 'info'"
           ></div>
         </div>
       }

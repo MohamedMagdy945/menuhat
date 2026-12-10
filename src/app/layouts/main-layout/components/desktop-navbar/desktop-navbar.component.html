@@ -6,7 +6,7 @@
       <!-- Logo (right side in RTL) -->
       <a routerLink="/" class="inline-flex items-center decoration-0 focus:outline-none shrink-0">
         <!-- SVG Logo from Assets -->
-        <img src="/icons/menuhat-logo.svg" alt="Menuhat Logo" class="h-12 w-auto object-contain" />
+        <img src="/icons/logo.png" alt="Menuhat Logo" class="h-12 w-auto object-contain" />
       </a>
 
       <!-- Location -->
@@ -15,15 +15,11 @@
       <!-- Search Bar -->
       <app-search-bar variant="desktop" class="w-full max-w-md" />
       <!-- Right Actions Container -->
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Notification Dropdown -->
-        <app-notification-dropdown></app-notification-dropdown>
-
-        <!-- Favorite Dropdown -->
-        <app-favorite-dropdown></app-favorite-dropdown>
-
-        <!-- Cart Dropdown -->
-        <app-cart-dropdown></app-cart-dropdown>
+      <div class="flex items-center gap-3 shrink-0">
+        <!-- Notifications / Favorites / Cart (open the side drawer) -->
+        <app-customer-drawer-trigger panel="notifications" />
+        <app-customer-drawer-trigger panel="favorites" />
+        <app-customer-drawer-trigger panel="cart" />
 
         <!-- Language Button -->
         <!-- <button
@@ -49,7 +45,7 @@
             routerLink="/"
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: true }"
-            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
+            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
           >
             <svg
               class="w-4 h-4 shrink-0"
@@ -74,7 +70,7 @@
           <a
             routerLink="/most-ordered"
             routerLinkActive="active"
-            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
+            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
           >
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -94,7 +90,7 @@
           <a
             routerLink="/most-visited"
             routerLinkActive="active"
-            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
+            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
           >
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -120,7 +116,7 @@
           <a
             routerLink="/top-rated"
             routerLinkActive="active"
-            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
+            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
           >
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -134,51 +130,55 @@
             <span>الأعلى تقييمًا</span>
           </a>
         </li>
+
+        <!-- العروض -->
+        <li>
+          <a
+            routerLink="/offers"
+            routerLinkActive="active"
+            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 5 5 19M7.5 9a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm9 9a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"
+              />
+            </svg>
+
+            <span>العروض</span>
+          </a>
+        </li>
+
+        <!-- اشتراكاتي -->
+        <li>
+          <a
+            routerLink="/subscriptions"
+            routerLinkActive="active"
+            class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+              />
+            </svg>
+
+            <span>اشتراكاتي</span>
+          </a>
+        </li>
       </ul>
 
       <!-- Secondary Nav Items (left side) -->
       <div class="flex items-center gap-1.5">
-        <!-- طلباتي -->
-        <a
-          routerLink="/my-orders"
-          routerLinkActive="active"
-          class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
-        >
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-            />
-          </svg>
-
-          <span>طلباتي</span>
-        </a>
-
-        <!-- المفضلة -->
-        <a
-          routerLink="/favorites"
-          routerLinkActive="active"
-          class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
-        >
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-            />
-          </svg>
-
-          <span>المفضلة</span>
-        </a>
-
         <!-- الدعم الفني -->
         <!-- <a
           routerLink="/support"
           routerLinkActive="active"
-          class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
+          class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
         >
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -196,7 +196,7 @@
         <!-- <a
           routerLink="/complaint-tracking"
           routerLinkActive="active"
-          class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
+          class="nav-link flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 rounded-lg whitespace-nowrap"
         >
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

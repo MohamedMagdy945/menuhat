@@ -15,4 +15,6 @@ export interface LoginUserData {
   businessOwner: any | null;
   isFreeTrail: boolean;
   isSubscriber: boolean;
+  /** Admins only: true = super admin (manages the other admins' permissions). */
+  isAdmin?: boolean;
 }

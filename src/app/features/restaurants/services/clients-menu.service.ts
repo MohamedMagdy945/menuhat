@@ -43,7 +43,7 @@ export class ClientsMenuService {
               title: (restaurant.clientName ?? '').trim(),
               subtitle: (restaurant.city_Ar || restaurant.government_Ar || '').trim(),
               imagePath: restaurant.logoURL,
-              fallbackImage: '/images/default-restaurant.png',
+              fallbackImage: '/images/default-restaurant.webp',
               price: null,
               link: ['/restaurants', restaurant.serial],
             })),

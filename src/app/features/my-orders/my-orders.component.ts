@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IOrder } from '../cart/models/i-order.model';
-import { CartService } from '../cart/cart.service';
+import { MyOrdersService } from './my-orders.service';
 import { CommonDateService } from '../../core/common-data/common-date';
 import { OrderItemCardComponent } from './components/order-item-card/order-item-card.component';
 import { OrderDetailsComponent } from './components/order-details/order-details.component';
@@ -17,7 +17,12 @@ import { OrderCardSkeletonComponent } from '../../shared/skeleton/order-card-ske
 
 @Component({
   selector: 'app-my-orders',
-  imports: [CommonModule, OrderItemCardComponent, OrderDetailsComponent, OrderCardSkeletonComponent],
+  imports: [
+    CommonModule,
+    OrderItemCardComponent,
+    OrderDetailsComponent,
+    OrderCardSkeletonComponent,
+  ],
   templateUrl: './my-orders.component.html',
   styleUrl: './my-orders.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,13 +31,12 @@ export class MyOrdersComponent implements OnInit {
   /** Placeholder cards shown while orders load. */
   readonly skeletons = [1, 2, 3, 4, 5];
 
-  private readonly cartService = inject(CartService);
+  private readonly _ordersService = inject(MyOrdersService);
   private readonly commonDataService = inject(CommonDateService);
 
   readonly ordersList = signal<IOrder[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly activeStatus = signal<number>(0);
-  readonly searchQuery = signal<string>('');
 
   /** Order shown in the details sheet (null = closed). */
   private readonly selectedOrderId = signal<number | null>(null);
@@ -40,13 +44,15 @@ export class MyOrdersComponent implements OnInit {
     () => this.ordersList().find((o) => o.menuOrdersId === this.selectedOrderId()) ?? null,
   );
 
+  /** Menu order statuses (same ids as the orders' orderStatusId). */
   readonly filterTabs = signal<FilterTab[]>([
     { label: 'الكل', value: 0 },
-    { label: 'قيد الانتظار', value: 3 },
-    { label: 'تم الشحن', value: 5 },
-    { label: 'تم التوصيل', value: 4 },
-    { label: 'مكتمل', value: 1 },
-    { label: 'ملغي', value: 2 },
+    { label: 'في انتظار القبول', value: 1 },
+    { label: 'جاري التجهيز', value: 2 },
+    { label: 'جاري التوصيل', value: 3 },
+    { label: 'مكتمل', value: 4 },
+    { label: 'مرفوض', value: 5 },
+    { label: 'ملغي', value: 6 },
   ]);
 
   getTabCount(status: number): number {
@@ -57,20 +63,10 @@ export class MyOrdersComponent implements OnInit {
 
   readonly filteredOrders = computed(() => {
     const status = this.activeStatus();
-    const query = this.searchQuery().trim().toLowerCase();
     let orders = this.ordersList();
 
     if (status !== 0) {
       orders = orders.filter((order) => order.orderStatusId === status);
-    }
-
-    if (query) {
-      orders = orders.filter(
-        (order) =>
-          order.serialOrder?.toLowerCase().includes(query) ||
-          order.clientName?.toLowerCase().includes(query) ||
-          String(order.menuOrdersId).includes(query),
-      );
     }
 
     return orders;
@@ -79,8 +75,8 @@ export class MyOrdersComponent implements OnInit {
   ngOnInit(): void {
     this.isLoading.set(true);
 
-    // Fetch dynamic order statuses from CommonData API
-    this.commonDataService.getOrderStatuses().subscribe({
+    // Status names from CommonData (FillMenuOrderStatusDropdown — the ids orders use)
+    this.commonDataService.getMenuOrderStatuses().subscribe({
       next: (statuses) => {
         if (statuses && statuses.length > 0) {
           this.filterTabs.set([
@@ -95,22 +91,9 @@ export class MyOrdersComponent implements OnInit {
     });
 
     // Fetch orders list
-    this.cartService.GetUserCart().subscribe({
-      next: (res) => {
-        this.ordersList.set(res?.items || []);
-        this.isLoading.set(false);
-      },
-      error: () => {
-        this.isLoading.set(false);
-      },
-    });
-  }
-
-  refresh(): void {
-    this.isLoading.set(true);
-    this.cartService.GetUserCart().subscribe({
-      next: (res) => {
-        this.ordersList.set(res?.items || []);
+    this._ordersService.getMyOrders().subscribe({
+      next: (orders) => {
+        this.ordersList.set(orders);
         this.isLoading.set(false);
       },
       error: () => {

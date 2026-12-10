@@ -7,6 +7,7 @@ import { restaurantByMenuGuard } from './features/admin-panel/restaurants/restau
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { DashboardLayoutComponent } from './layouts/dashboard-layout/dashboard-layout.component';
+import { superAdminGuard } from './core/guards/super-admin.guard';
 import { AdminPanelLayoutComponent } from './layouts/admin-panel-layout/admin-panel-layout.component';
 import { DeliveryCompanyLayoutComponent } from './layouts/delivery-company-layout/delivery-company-layout.component';
 import { authGuard } from './core/guards/auth.guard';
@@ -281,17 +282,6 @@ export const routes: Routes = [
       // =================================================
 
       {
-        path: 'cart',
-        loadComponent: () => import('./features/cart/cart.component').then((m) => m.CartComponent),
-      },
-
-      {
-        path: 'favorites',
-        loadComponent: () =>
-          import('./features/favorites/favorites.component').then((m) => m.FavoritesComponent),
-      },
-
-      {
         path: 'profile',
         loadComponent: () =>
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
@@ -402,15 +392,13 @@ export const routes: Routes = [
           import('./features/my-orders/my-orders.component').then((m) => m.MyOrdersComponent),
       },
 
-      // =================================================
-      // Notifications
-      // =================================================
-
+      // Restaurant subscriptions (اشتراكاتي)
       {
-        path: 'notifications',
+        path: 'subscriptions',
+        data: { title: 'اشتراكاتي' },
         loadComponent: () =>
-          import('./features/notifications/notifications.component').then(
-            (m) => m.NotificationsComponent,
+          import('./features/subscriptions/subscriptions.component').then(
+            (m) => m.CustomerSubscriptionsComponent,
           ),
       },
     ],
@@ -716,6 +704,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin-panel/users/components/user-details/user-details.component').then(
             (m) => m.AdminUserDetailsComponent,
+          ),
+      },
+      {
+        path: 'permissions',
+        data: { title: 'الصلاحيات' },
+        // Super admin only (login `isAdmin: true`).
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./features/admin-panel/permissions/admin-permissions.component').then(
+            (m) => m.AdminPermissionsComponent,
           ),
       },
       {

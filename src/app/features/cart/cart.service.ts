@@ -10,7 +10,7 @@ import { CartMenuItem } from './models/cart-menu-item.model';
 import { CartMenuResponse } from './models/cart-menu-response.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CartService {
   private readonly _http = inject(HttpClient);
@@ -37,7 +37,7 @@ export class CartService {
           next: (res) => this.cartData.set(res),
           error: (err) => console.error('Error fetching cart:', err),
         }),
-        finalize(() => this.isLoading.set(false))
+        finalize(() => this.isLoading.set(false)),
       );
   }
 
@@ -50,14 +50,12 @@ export class CartService {
     }));
     return this._http.post<AddCartResponse>(
       `${environment.apiUrl}/CartMenus/AddItemsToCart`,
-      sanitizedItems
+      sanitizedItems,
     );
   }
 
   AddItemsAndRefreshCart(items: AddCartItem[]): Observable<CartMenuResponse> {
-    return this.AddItemsToCart(items).pipe(
-      switchMap(() => this.GetCartsByUserId())
-    );
+    return this.AddItemsToCart(items).pipe(switchMap(() => this.GetCartsByUserId()));
   }
 
   /**
@@ -78,7 +76,7 @@ export class CartService {
           const fresh = res?.result || [];
           const payload = this._mergeItemIntoPayload(fresh, newItem);
           return this.AddItemsAndRefreshCart(payload);
-        })
+        }),
       );
     }
 
@@ -99,7 +97,8 @@ export class CartService {
   private _mergeItemIntoPayload(existing: CartMenuItem[], newItem: AddCartItem): AddCartItem[] {
     const isMatching = (it: CartMenuItem) =>
       it.productId === newItem.productId &&
-      ((!it.productPriceId && !newItem.productPriceId) || it.productPriceId === newItem.productPriceId);
+      ((!it.productPriceId && !newItem.productPriceId) ||
+        it.productPriceId === newItem.productPriceId);
 
     const alreadyInCart = existing.some(isMatching);
 
@@ -111,20 +110,17 @@ export class CartService {
         serial: it.serial ?? '',
         price: it.price ?? 0,
       })),
-      ...(!alreadyInCart ? [{
-        productId: newItem.productId,
-        productPriceId: newItem.productPriceId ?? null,
-        quantity: newItem.quantity || 1,
-        serial: newItem.serial ?? '',
-        price: newItem.price ?? 0,
-      }] : []),
+      ...(!alreadyInCart
+        ? [
+            {
+              productId: newItem.productId,
+              productPriceId: newItem.productPriceId ?? null,
+              quantity: newItem.quantity || 1,
+              serial: newItem.serial ?? '',
+              price: newItem.price ?? 0,
+            },
+          ]
+        : []),
     ];
   }
-
-  GetUserCart(): Observable<any> {
-    return this._http.get(
-      `${environment.apiUrl}/EMHome/GetMyOrders?SortField=id`
-    );
-  }
-
 }

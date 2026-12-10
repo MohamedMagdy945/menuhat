@@ -13,6 +13,7 @@ import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserDataService } from '../../../../core/services/userData.service';
 import { DropdownStateService } from '../../../../core/services/dropdown-state.service';
+import { CustomerDrawerService } from '../../../../core/services/customer-drawer.service';
 
 @Component({
   selector: 'app-mobile-navbar',
@@ -23,6 +24,7 @@ import { DropdownStateService } from '../../../../core/services/dropdown-state.s
 export class MobileNavbar {
   private readonly _userDataService = inject(UserDataService);
   private readonly _dropdownState = inject(DropdownStateService);
+  private readonly _drawer = inject(CustomerDrawerService);
   private readonly _router = inject(Router);
   private readonly _cdr = inject(ChangeDetectorRef);
   private readonly _elementRef = inject(ElementRef);
@@ -88,7 +90,7 @@ export class MobileNavbar {
   navigateToFavorites(event?: Event): void {
     if (event) event.stopPropagation();
     this._dropdownState.close(this.dropdownId);
-    this._router.navigate(['/favorites']);
+    this._drawer.open('favorites');
   }
 
   navigateToLogin(event?: Event): void {

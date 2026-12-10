@@ -1,4 +1,6 @@
-<article class="relative flex flex-col h-full w-full pb-2 overflow-hidden rounded-2xl border border-gray-100 shadow-xs bg-white">
+<article
+  class="relative flex flex-col h-full w-full pb-2 overflow-hidden rounded-2xl border border-gray-100 shadow-xs bg-white"
+>
   <!-- ONE LINK -->
   <a [routerLink]="['/restaurants', restaurant().serial]" class="flex flex-col flex-1 h-full">
     <!-- ================= IMAGE ================= -->
@@ -15,11 +17,14 @@
       </div>
 
       @if (restaurant().isSponser) {
-      <span
-        class="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-2 text-[11px] font-semibold leading-none text-white shadow-xs">
-        <span class="material-symbols-sharp select-none text-[16px] leading-none text-white">verified</span>
-        مميز
-      </span>
+        <span
+          class="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-2 text-[11px] font-semibold leading-none text-white shadow-xs"
+        >
+          <span class="material-symbols-sharp select-none text-[16px] leading-none text-white"
+            >verified</span
+          >
+          مميز
+        </span>
       }
     </div>
 
@@ -41,7 +46,7 @@
         <div class="mt-1 space-y-1 text-sm">
           <!-- Restaurant Field -->
           <div class="flex min-w-0 items-center gap-1 text-gray-600">
-            <span class="material-symbols-sharp select-none leading-none  text-[16px]">
+            <span class="material-symbols-sharp select-none leading-none text-[16px]">
               bookmarks
             </span>
             <span class="min-w-0 truncate text-sm font-semibold leading-5">
@@ -92,12 +97,6 @@
     </div>
   </a>
 
-  <!-- Favorite - OUTSIDE LINK -->
-  <button type="button" aria-label="Favorite" (click)="toggleFavorite()"
-    class="absolute top-2.5 left-2.5 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/20 text-xl text-white shadow-sm transition">
-    <span class="material-symbols-sharp transition-colors duration-200" [class.text-red-500]="isFavorite()"
-      [class.icon-fill]="isFavorite()">
-      {{ isFavorite() ? 'favorite' : 'favorite_border' }}
-    </span>
-  </button>
+  <!-- Subscribe toggle (replaces the favorite heart) - OUTSIDE LINK -->
+  <app-subscribe-toggle class="absolute top-2.5 left-2.5 z-10" [restaurant]="restaurant()" />
 </article>

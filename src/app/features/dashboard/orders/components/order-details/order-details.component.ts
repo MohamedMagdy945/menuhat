@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { DecimalPipe } from '@angular/common';
 import { OwnerOrderDetails } from '../../models/owner-order-details.model';
 
-const DEFAULT_MEAL_IMAGE = '/images/default-meal.png';
+const DEFAULT_MEAL_IMAGE = '/images/default-meal.webp';
 
 /**
  * Full details of one owner order: summary + products (main column),

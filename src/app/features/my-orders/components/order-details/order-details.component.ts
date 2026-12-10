@@ -34,7 +34,7 @@ export class OrderDetailsComponent {
   readonly isCancelled = computed(() => this.order()?.orderStatusId === 2);
 
   readonly logoUrl = computed(() =>
-    resolveOrderImageUrl(this.order()?.logoURL, '/images/default-restaurant.png'),
+    resolveOrderImageUrl(this.order()?.logoURL, '/images/default-restaurant.webp'),
   );
 
   readonly orderType = computed<OrderTypeInfo | null>(() =>
@@ -53,7 +53,7 @@ export class OrderDetailsComponent {
         quantity,
         price,
         total: Number(detail.total ?? price * quantity),
-        imageUrl: resolveOrderImageUrl(product?.photoURL, '/images/default-meal.png'),
+        imageUrl: resolveOrderImageUrl(product?.photoURL, '/images/default-meal.webp'),
       };
     }),
   );

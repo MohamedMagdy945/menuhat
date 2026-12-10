@@ -1,13 +1,16 @@
-<div class="main-layout min-h-screen flex flex-col ">
-    @if (isMobile()) {
+<div class="main-layout min-h-screen flex flex-col">
+  @if (isMobile()) {
     <app-mobile-navbar />
-    } @else {
+  } @else {
     <app-desktop-navbar />
-    }
+  }
 
-    <main class="flex-1 pb-18 md:pb-0 custom-container">
-        <router-outlet />
-    </main>
+  <main class="flex-1 pb-18 md:pb-0 custom-container">
+    <router-outlet />
+  </main>
 
-    <app-footer></app-footer>
+  <app-footer></app-footer>
+
+  <!-- Cart / favorites / notifications side drawer (slides in from the left) -->
+  <app-customer-drawer />
 </div>

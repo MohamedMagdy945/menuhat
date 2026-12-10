@@ -399,24 +399,25 @@
   }
 }
 
+/* Toasts sit at the top-left corner: they slide in from the left edge. */
 @keyframes m-toast-in {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.96);
+    transform: translateX(-24px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0) scale(1);
   }
 }
 @keyframes m-toast-out {
   from {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0);
   }
   to {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateX(-16px);
   }
 }
 @keyframes m-expand {

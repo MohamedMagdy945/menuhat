@@ -27,7 +27,7 @@ export class RestaurantMenuItemCardComponent {
   /** Same rules as the home card: absolute URLs as-is, /UploadedFiles & /DefaultImages from FILES_ORIGIN. */
   readonly imageUrl = computed(() => {
     const photoURL = this.item().photoURL;
-    if (!photoURL) return '/images/default-meal.png';
+    if (!photoURL) return '/images/default-meal.webp';
     if (photoURL.startsWith('http')) return photoURL;
 
     const cleanPath = photoURL.startsWith('/') ? photoURL : `/${photoURL}`;
