@@ -1,0 +1,500 @@
+/* =========================================================================
+   Motion system — the only place keyframes for shared UI motion live.
+
+   Rules (see AGENTS.md §1.2):
+   - Motion is driven by state (enter / leave / data arrived / action done),
+     never by hover or press.
+   - Enter: ease-out, 200–320ms. Leave: ease-in, 140–180ms (leaving is faster).
+   - Use with Angular's native `animate.enter` / `animate.leave`, e.g.
+       <div animate.enter="motion-dialog-in" animate.leave="motion-dialog-out">
+     or as a plain class for elements that only animate in.
+   - Enter animations use fill-mode `backwards`, never `both`/`forwards`: a
+     transform left applied after the animation would turn the element into
+     the containing block of `position: fixed` children (modals, lightboxes).
+   - Everything collapses to ~instant under prefers-reduced-motion.
+   ========================================================================= */
+
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-slow: 320ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-stagger-step: 30ms;
+}
+
+/* ---------- Generic fades ---------- */
+
+.motion-fade-in {
+  animation: m-fade-in var(--motion-base) ease-out backwards;
+}
+.motion-fade-out {
+  animation: m-fade-out var(--motion-fast) var(--motion-ease-in) both;
+  pointer-events: none;
+}
+/* Content arriving (cards, sections, revealed data). */
+.motion-fade-up {
+  animation: m-fade-up var(--motion-slow) var(--motion-ease-out) backwards;
+}
+/* Inline messages / panels appearing below their trigger (alerts, expanders). */
+.motion-fade-down {
+  animation: m-fade-down var(--motion-base) var(--motion-ease-out) backwards;
+}
+.motion-fade-down-out {
+  animation: m-fade-down-out var(--motion-fast) var(--motion-ease-in) both;
+  pointer-events: none;
+}
+
+/* ---------- Dropdowns (header menus) ---------- */
+
+.motion-dropdown-in {
+  animation: m-dropdown-in var(--motion-base) var(--motion-ease-out-expo) backwards;
+  will-change: transform, opacity;
+}
+.motion-dropdown-out {
+  animation: m-dropdown-out var(--motion-fast) var(--motion-ease-in) both;
+  pointer-events: none;
+}
+/* The small rotated caret above a dropdown keeps its static transform. */
+.motion-caret-in {
+  animation: m-caret-in var(--motion-base) var(--motion-ease-out-expo) backwards;
+}
+/* Opens upwards (mobile bottom navbar menu). */
+.motion-dropup-in {
+  animation: m-dropup-in var(--motion-base) var(--motion-ease-out-expo) backwards;
+}
+.motion-dropup-out {
+  animation: m-dropup-out var(--motion-fast) var(--motion-ease-in) both;
+  pointer-events: none;
+}
+
+/* ---------- Dialogs: centered on desktop, bottom sheet on mobile ---------- */
+
+.motion-dialog-in {
+  animation: m-dialog-in 260ms var(--motion-ease-out) backwards;
+}
+.motion-dialog-out {
+  animation: m-dialog-out 170ms var(--motion-ease-in) both;
+  pointer-events: none;
+}
+/* Backdrop leave is the longest animation of a dialog: Angular's animate.leave
+   times the removal from the element it sits on. */
+.motion-backdrop-out {
+  animation: m-fade-out 180ms var(--motion-ease-in) both;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .motion-dialog-in {
+    animation-name: m-sheet-in;
+  }
+  .motion-dialog-out {
+    animation-name: m-sheet-out;
+  }
+}
+
+/* Centered modal on every screen size (not a bottom sheet on mobile). */
+.motion-modal-in {
+  animation: m-dialog-in 260ms var(--motion-ease-out) backwards;
+}
+.motion-modal-out {
+  animation: m-dialog-out 170ms var(--motion-ease-in) both;
+  pointer-events: none;
+}
+
+/* ---------- Side drawers ---------- */
+
+.motion-drawer-in-right {
+  animation: m-drawer-in-right 300ms var(--motion-ease-out-expo) backwards;
+}
+.motion-drawer-out-right {
+  animation: m-drawer-out-right 200ms var(--motion-ease-in) both;
+  pointer-events: none;
+}
+.motion-drawer-in-left {
+  animation: m-drawer-in-left 300ms var(--motion-ease-out-expo) backwards;
+}
+.motion-drawer-out-left {
+  animation: m-drawer-out-left 200ms var(--motion-ease-in) both;
+  pointer-events: none;
+}
+.motion-drawer-backdrop-out {
+  animation: m-fade-out 210ms var(--motion-ease-in) both;
+  pointer-events: none;
+}
+
+/*
+  Layout sidebars (dashboard / admin / delivery). Always rendered (docked on desktop), so on
+  mobile they slide with a transition instead of animate.enter/leave: put `motion-sidebar` on the
+  <aside>, toggle `is-open`, and give each nav <li> `motion-sidebar-item` + [style.--i]="$index".
+*/
+@media (width < 64rem) {
+  .motion-sidebar {
+    transition:
+      transform 320ms var(--motion-ease-out-expo),
+      visibility 0s linear 0s;
+  }
+  .motion-sidebar:not(.is-open) {
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 220ms var(--motion-ease-in),
+      visibility 0s linear 220ms;
+  }
+  .motion-sidebar.is-open .motion-sidebar-item {
+    animation: m-sidebar-item 300ms var(--motion-ease-out-expo) backwards;
+    animation-delay: calc(80ms + min(var(--i, 0), 8) * 35ms);
+  }
+}
+
+/* ---------- Toasts ---------- */
+
+.motion-toast-in {
+  animation: m-toast-in 260ms var(--motion-ease-out-expo) backwards;
+}
+.motion-toast-out {
+  animation: m-toast-out 180ms var(--motion-ease-in) both;
+  pointer-events: none;
+}
+
+/* ---------- Lists: staggered entrance ----------
+   <div class="motion-stagger" [style.--i]="$index">…</div>
+   The delay is capped (6 items, max 180ms) so lists never feel slow. */
+
+.motion-stagger {
+  animation: m-fade-up 260ms var(--motion-ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * var(--motion-stagger-step));
+}
+
+/* ---------- Expand / collapse (height) ----------
+   <div animate.enter="motion-expand" animate.leave="motion-collapse">
+     <div class="min-h-0 overflow-hidden">…content (put padding here)…</div>
+   </div> */
+
+.motion-expand,
+.motion-collapse {
+  display: grid;
+}
+.motion-expand {
+  animation: m-expand 280ms var(--motion-ease-out) backwards;
+}
+.motion-collapse {
+  animation: m-collapse 200ms var(--motion-ease-in) both;
+}
+
+/* ---------- Sliding tab indicator (SlidingIndicatorDirective) ---------- */
+
+.motion-indicator-ready {
+  transition:
+    transform 300ms var(--motion-ease-out),
+    width 300ms var(--motion-ease-out),
+    height 300ms var(--motion-ease-out),
+    opacity var(--motion-fast) ease-out;
+}
+
+/* ---------- Pages: loading → content ----------
+   Put on a page container: every direct child fades up when it is created
+   (the skeleton, then the real sections once data arrives), with a light cascade. */
+
+.motion-reveal > * {
+  animation: m-fade-up 260ms var(--motion-ease-out) backwards;
+}
+.motion-reveal > :nth-child(2) {
+  animation-delay: 30ms;
+}
+.motion-reveal > :nth-child(3) {
+  animation-delay: 60ms;
+}
+.motion-reveal > :nth-child(n + 4) {
+  animation-delay: 90ms;
+}
+
+/* ---------- Feedback (state changes, never hover) ---------- */
+
+/* Counter badge got a new value (e.g. cart count). Re-trigger by re-creating the element. */
+.motion-bump {
+  animation: m-bump 420ms var(--motion-ease-out) backwards;
+}
+/* A card / row was just updated in place. */
+.motion-highlight {
+  animation: m-highlight 1400ms ease-out both;
+}
+
+/* =========================
+   Keyframes
+========================= */
+
+@keyframes m-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes m-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes m-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes m-fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes m-fade-down-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes m-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes m-dropdown-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+@keyframes m-caret-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) rotate(45deg) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) rotate(45deg) translateY(0);
+  }
+}
+@keyframes m-dropup-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes m-dropup-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes m-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes m-dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes m-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes m-sheet-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes m-drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes m-drawer-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes m-drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes m-drawer-out-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes m-sidebar-item {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes m-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes m-toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@keyframes m-expand {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+@keyframes m-collapse {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+@keyframes m-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes m-highlight {
+  0% {
+    box-shadow: 0 0 0 0 rgb(249 115 22 / 0);
+  }
+  15% {
+    box-shadow: 0 0 0 3px rgb(249 115 22 / 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 3px rgb(249 115 22 / 0);
+  }
+}
+
+/* =========================
+   Route transitions (View Transitions API, enabled in app.config.ts)
+   A short crossfade of the visible screen only (the default "root" snapshot,
+   which is viewport-sized and cheap). Do NOT give a large page element its
+   own view-transition-name: the browser then captures the whole element
+   (thousands of px on long pages like home) before the new page can render,
+   which delays every navigation. Unchanged sidebars / navbars look still
+   because their old and new pixels are identical.
+========================= */
+
+::view-transition-old(root) {
+  animation: m-fade-out 140ms var(--motion-ease-in) both;
+}
+::view-transition-new(root) {
+  animation: m-fade-in 180ms ease-out both;
+}
+
+/* =========================
+   Reduced motion
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='motion-'],
+  .motion-reveal > * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+  .motion-sidebar {
+    transition-duration: 1ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

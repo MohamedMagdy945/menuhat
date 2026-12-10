@@ -94,11 +94,10 @@
 
   <!-- قائمة الطلبات -->
   @if (isLoading()) {
-    <div class="text-center py-20 bg-white rounded-2xl border border-slate-100">
-      <span
-        class="h-7 w-7 animate-spin rounded-full border-2 border-orange-500 border-t-transparent inline-block mb-3"
-      ></span>
-      <p class="text-sm font-semibold text-slate-700">جاري تحميل طلباتك...</p>
+    <div class="space-y-4" role="status" aria-label="جاري تحميل طلباتك">
+      @for (i of skeletons; track i) {
+        <app-order-card-skeleton />
+      }
     </div>
   } @else if (filteredOrders().length === 0) {
     <div class="text-center py-20 bg-white rounded-2xl border border-slate-100">
@@ -116,7 +115,7 @@
     <!-- Orders Cards List -->
     <div class="space-y-4">
       @for (order of filteredOrders(); track order.menuOrdersId) {
-        <app-order-item-card
+        <app-order-item-card class="motion-stagger" [style.--i]="$index"
           [order]="order"
           (cancelOrder)="onCancelOrder($event)"
           (viewDetails)="onViewDetails($event)"

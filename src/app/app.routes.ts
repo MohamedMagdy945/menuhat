@@ -1,4 +1,7 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { deliveryHomeUrl, deliveryKindGuard } from './core/guards/delivery-kind.guard';
+import { UserDataService } from './core/services/userData.service';
 import { restaurantByMenuGuard } from './features/admin-panel/restaurants/restaurant-by-menu.guard';
 
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
@@ -449,6 +452,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'menu/edit',
+        loadComponent: () =>
+          import('./features/dashboard/restaurant/edit-restaurant/edit-restaurant.component').then(
+            (m) => m.EditRestaurantComponent,
+          ),
+      },
+      {
         path: 'menu/categories',
         loadComponent: () =>
           import('./features/dashboard/menus/components/menu-categories-page/menu-categories-page.component').then(
@@ -538,6 +548,13 @@ export const routes: Routes = [
         path: 'support',
         loadComponent: () =>
           import('./features/dashboard/support/support.component').then((m) => m.SupportComponent),
+      },
+      {
+        path: 'subscriptions',
+        loadComponent: () =>
+          import('./features/dashboard/subscriptions/subscriptions.component').then(
+            (m) => m.SubscriptionsComponent,
+          ),
       },
       {
         path: 'technical-support',
@@ -748,10 +765,25 @@ export const routes: Routes = [
     component: DeliveryCompanyLayoutComponent,
     canActivate: [deliveryGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'orders' },
+      // A driver only has طلباتي (my-orders); a company has orders, drivers and profile.
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: () => deliveryHomeUrl(inject(UserDataService).deliverySession()?.kind),
+      },
+      {
+        path: 'my-orders',
+        data: { title: 'طلباتي' },
+        canActivate: [deliveryKindGuard('driver')],
+        loadComponent: () =>
+          import('./features/delivery-company/my-orders/driver-my-orders.component').then(
+            (m) => m.DriverMyOrdersComponent,
+          ),
+      },
       {
         path: 'orders',
         data: { title: 'الطلبات' },
+        canActivate: [deliveryKindGuard('company')],
         loadComponent: () =>
           import('./features/delivery-company/orders/delivery-company-orders.component').then(
             (m) => m.DeliveryCompanyOrdersComponent,
@@ -760,6 +792,7 @@ export const routes: Routes = [
       {
         path: 'delivery',
         data: { title: 'المناديب' },
+        canActivate: [deliveryKindGuard('company')],
         loadComponent: () =>
           import('./features/delivery-company/delivery/delivery-drivers.component').then(
             (m) => m.DeliveryDriversComponent,
@@ -768,6 +801,7 @@ export const routes: Routes = [
       {
         path: 'delivery/new',
         data: { title: 'إضافة مندوب' },
+        canActivate: [deliveryKindGuard('company')],
         loadComponent: () =>
           import('./features/delivery-company/delivery/components/delivery-form/delivery-form.component').then(
             (m) => m.DeliveryFormComponent,
@@ -776,6 +810,7 @@ export const routes: Routes = [
       {
         path: 'delivery/:id',
         data: { title: 'تفاصيل المندوب' },
+        canActivate: [deliveryKindGuard('company')],
         loadComponent: () =>
           import('./features/delivery-company/delivery/components/delivery-details/delivery-details.component').then(
             (m) => m.DeliveryDetailsComponent,
@@ -784,6 +819,7 @@ export const routes: Routes = [
       {
         path: 'delivery/:id/edit',
         data: { title: 'تعديل المندوب' },
+        canActivate: [deliveryKindGuard('company')],
         loadComponent: () =>
           import('./features/delivery-company/delivery/components/delivery-form/delivery-form.component').then(
             (m) => m.DeliveryFormComponent,
@@ -792,6 +828,7 @@ export const routes: Routes = [
       {
         path: 'profile',
         data: { title: 'الملف الشخصي' },
+        canActivate: [deliveryKindGuard('company')],
         loadComponent: () =>
           import('./features/delivery-company/profile/delivery-company-profile.component').then(
             (m) => m.DeliveryCompanyProfileComponent,

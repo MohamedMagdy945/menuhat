@@ -90,7 +90,7 @@
     <!-- Favorites Grid -->
     <div class="grid gap-2 md:gap-5 grid-cols-2 md:grid-cols-4  lg:grid-cols-5 xl:grid-cols-8">
       @for (item of filteredFavorites(); track item.id) {
-        <app-favorite-item-card [item]="item" />
+        <app-favorite-item-card class="motion-stagger" [style.--i]="$index" [item]="item" />
       } @empty {
         <div class="col-span-full py-16 text-center bg-white rounded-2xl border border-slate-100 shadow-sm">
           <p class="text-sm font-semibold text-slate-600">لا توجد وجبات تطابق بحثك</p>

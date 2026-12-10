@@ -23,10 +23,10 @@
   <!-- Dropdown Panel -->
   @if (isOpen()) {
     <!-- Triangle pointer -->
-    <div class="dropdown-arrow"></div>
+    <div animate.enter="motion-caret-in" animate.leave="motion-fade-out" class="dropdown-arrow"></div>
 
-    <div
-      class="dropdown-panel absolute left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50 animate-dropdown"
+    <div animate.enter="motion-dropdown-in" animate.leave="motion-dropdown-out"
+      class="dropdown-panel absolute left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50"
     >
 
       <!-- Header (shown when logged in) -->

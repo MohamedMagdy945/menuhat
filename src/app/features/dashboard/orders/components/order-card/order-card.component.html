@@ -1,60 +1,147 @@
-<div
-  class="bg-white rounded-2xl p-3 sm:px-6 border border-gray-100  flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer select-none"
-  [routerLink]="['/dashboard/orders', order().id]">
+@let o = order();
 
-  <!-- Right Side in RTL: Customer Info, Status, Price -->
-  <div class="flex items-center justify-between md:justify-start gap-4 sm:gap-6 lg:gap-8 flex-wrap">
-    <!-- 1. Customer Info -->
-    <div class="text-right w-36 sm:w-44 md:w-52 shrink-0">
-      <h3
-        class="font-semibold text-slate-800 leading-snug truncate"
-        [title]="order().customerName">
-        {{ order().customerName }}
-      </h3>
-      @if (order().orderNumber) {
-      <p class="text-sm text-slate-400 font-medium mt-0.5 truncate" dir="ltr">
-        {{ order().orderNumber }}
-      </p>
-      }
-    </div>
-
-    <!-- 2. Status Badge Pill -->
+<!--
+  One grid, every piece rendered once.
+  Phone/tablet: 2 columns in source order (number|status, product, customer|price, type|time, actions).
+  lg+: a single row of 7 equal columns; each piece is pinned to its column with lg:col-start-*
+  (number | product | customer | type | status | price | actions above time).
+-->
+<article
+  class="grid grid-cols-2 lg:grid-cols-7 items-center gap-x-3 gap-y-2 lg:gap-x-4 lg:gap-y-0 lg:min-h-12 bg-white rounded-2xl border-s-[3px] shadow-xs cursor-pointer select-none p-4 border border-slate-50"
+  [routerLink]="['/dashboard/orders', o.id]"
+  [class]="accentClass()"
+>
+  <!-- Number -->
+  <span
+    class="lg:col-start-1 lg:row-start-1 inline-flex items-center gap-1.5 max-w-full w-fit rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-sm font-semibold text-slate-800 whitespace-nowrap"
+  >
     <span
-      class="px-3.5 py-1 rounded-full text-sm font-semibold shrink-0 {{ order().statusColor }}">
-      {{ order().statusLabel }}
+      class="w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center shrink-0"
+    >
+      <span class="material-symbols-sharp">receipt</span>
     </span>
+    <span class="truncate">{{ o.orderNumber }}</span>
+  </span>
 
-    <!-- 3. Price -->
-    <div class="font-bold text-orange-500 text-base sm:text-lg shrink-0">
-      {{ order().formattedPrice || order().price }} ج.م
+  <!-- Status -->
+  <span
+    class="justify-self-end lg:justify-self-center lg:col-start-5 lg:row-start-1 inline-flex justify-center min-w-24 rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap"
+    [class]="o.statusColor"
+  >
+    {{ o.statusLabel }}
+  </span>
+
+  <!-- Product -->
+  @if (o.productName) {
+    <div
+      class="col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 flex items-center gap-3 min-w-0"
+    >
+      <div
+        class="w-12 h-12 rounded-xl bg-slate-50 overflow-hidden flex items-center justify-center shrink-0"
+      >
+        @if (o.productImage) {
+          <img
+            [src]="o.productImage"
+            [alt]="o.productName"
+            class="w-full h-full object-contain"
+            loading="lazy"
+          />
+        } @else {
+          <span class="material-symbols-sharp text-[20px] text-slate-300">fastfood</span>
+        }
+      </div>
+      <div class="min-w-0">
+        <h3
+          class="text-sm font-semibold text-slate-800 leading-snug truncate"
+          [title]="o.productName"
+        >
+          {{ o.productName }}
+        </h3>
+        @if (o.productNameEn) {
+          <p class="text-xs text-slate-400 truncate" dir="ltr">{{ o.productNameEn }}</p>
+        }
+      </div>
     </div>
+  }
+
+  <!-- Customer -->
+  <p
+    class="lg:col-start-3 lg:row-start-1 flex items-center gap-1.5 min-w-0 font-semibold text-slate-700"
+  >
+    <span class="material-symbols-sharp text-slate-400 shrink-0">person</span>
+    <span class="truncate" [title]="o.customerName">{{ o.customerName }}</span>
+  </p>
+
+  <!-- Price -->
+  <p
+    class="font-semibold justify-self-end lg:justify-self-center lg:col-start-6 lg:row-start-1 whitespace-nowrap"
+  >
+    <span class="text-orange-500">{{ o.price | number: '1.0-2' }}</span>
+    <span class="text-sm text-orange-400"> ج.م</span>
+  </p>
+
+  <!-- Type (wrapper always rendered so the slot is kept) -->
+  <div class="lg:justify-self-center lg:col-start-4 lg:row-start-1">
+    @if (o.typeLabel) {
+      <span
+        class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap"
+        [class]="o.typeClass"
+      >
+        <span class="material-symbols-sharp text-[16px]">{{ o.typeIcon }}</span>
+        {{ o.typeLabel }}
+      </span>
+    }
   </div>
 
-  <!-- Left Side in RTL: Action Buttons (قبول / رفض) & Date in Bottom Left -->
-  <div class="flex flex-col items-end gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-50">
-    <!-- Action Buttons (قبول / رفض) -->
-    <div class="flex items-center gap-2.5">
-      <!-- Accept Button (قبول) -->
+  <!--
+    Time + actions. Phone: `contents`, so both stay normal grid items (time beside type, actions full width below).
+    lg: one stack in the last column, actions above the time (flex-col-reverse).
+  -->
+  <div
+    class="contents lg:flex lg:flex-col-reverse lg:items-end lg:gap-2 lg:col-start-7 lg:row-start-1"
+  >
+    <p
+      class="justify-self-end flex items-center gap-1.5 text-sm font-medium text-slate-500 whitespace-nowrap"
+    >
+      <span class="material-symbols-sharp text-[16px] text-slate-400">schedule</span>
+      {{ o.time }}
+    </p>
+
+    <!-- Accept / reject (pending only) -->
+    @if (o.isPending) {
+      <div class="col-span-2 mt-1 lg:mt-0 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          (click)="handleAccept($event)"
+          class="inline-flex items-center justify-center gap-1 h-10 lg:h-8 px-2.5 rounded-xl bg-emerald-500 text-white text-sm lg:text-xs font-bold shadow-xs cursor-pointer"
+          aria-label="قبول الطلب"
+        >
+          <span class="material-symbols-sharp text-[18px] lg:text-[16px]">check_circle</span>
+          قبول
+        </button>
+        <button
+          type="button"
+          (click)="handleReject($event)"
+          class="inline-flex items-center justify-center gap-1 h-10 lg:h-8 px-2.5 rounded-xl bg-rose-50 text-rose-600 text-sm lg:text-xs font-bold cursor-pointer"
+          aria-label="رفض الطلب"
+        >
+          <span class="material-symbols-sharp text-[18px] lg:text-[16px]">cancel</span>
+          رفض
+        </button>
+      </div>
+    }
+
+    <!-- Shipped (accepted / being prepared only) -->
+    @if (canShip()) {
       <button
         type="button"
-        (click)="handleAccept($event)"
-        class="py-2 px-5 sm:px-6 rounded-2xl border border-emerald-200 bg-emerald-50/70 text-emerald-600 font-bold text-sm text-center cursor-pointer">
-        قبول
+        (click)="handleShip($event)"
+        class="col-span-2 mt-1 lg:mt-0 inline-flex items-center justify-center gap-1 h-10 lg:h-8 px-3 rounded-xl bg-cyan-600 text-white text-sm lg:text-xs font-bold shadow-xs cursor-pointer"
+        aria-label="تم شحن الطلب"
+      >
+        <span class="material-symbols-sharp text-[18px] lg:text-[16px]">local_shipping</span>
+        تم الشحن
       </button>
-
-      <!-- Reject Button (رفض) -->
-      <button
-        type="button"
-        (click)="handleReject($event)"
-        class="py-2 px-5 sm:px-6 rounded-2xl border border-rose-200 bg-rose-50/70 text-rose-500 font-bold text-sm text-center cursor-pointer">
-        رفض
-      </button>
-    </div>
-
-    <!-- Date & Time (Bottom Left) -->
-    <div class="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
-      <span class="material-symbols-sharp text-sm text-slate-400 select-none">schedule</span>
-      <span>{{ order().time }}</span>
-    </div>
+    }
   </div>
-</div>
+</article>

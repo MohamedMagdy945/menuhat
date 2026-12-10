@@ -1,10 +1,11 @@
-/** One order of GET /DeliveryCompany/orders (company token). */
+/** One order of GET /DeliveryCompany/orders (company) or GET /DeliveryCompany/driver/my-orders (driver). */
 export interface DeliveryCompanyOrder {
   id: number;
   serial: string;
   orderDate: string;
   orderTotal: number;
-  deliveryService: number;
+  /** Delivery fee (null until set). */
+  deliveryService: number | null;
   isDelivery: boolean | null;
   /** Assigned driver id (backend spelling). */
   deliveymenofDeliveryCompany: number | null;

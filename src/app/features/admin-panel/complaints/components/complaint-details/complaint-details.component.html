@@ -1,4 +1,4 @@
-<div class="space-y-5 max-w-5xl pt-12 lg:pt-0">
+<div class="motion-reveal space-y-5 max-w-5xl pt-12 lg:pt-0">
   <!-- Page header -->
   <div class="flex items-center gap-3.5 min-w-0 pb-1">
     <div
@@ -167,14 +167,14 @@
 
   <!-- Full-size image -->
   @if (preview(); as url) {
-    <div
+    <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
       class="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
       (click)="preview.set(null)"
       role="dialog"
       aria-modal="true"
       aria-label="معاينة الصورة"
     >
-      <img [src]="url" alt="صورة مرفقة" class="max-w-full max-h-full rounded-xl object-contain" />
+      <img animate.enter="motion-modal-in" animate.leave="motion-modal-out" [src]="url" alt="صورة مرفقة" class="max-w-full max-h-full rounded-xl object-contain" />
       <button
         type="button"
         (click)="preview.set(null)"

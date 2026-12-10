@@ -6,7 +6,7 @@ import { FormInputComponent } from '../../../../../shared/components/form-input/
 import { LoadingButtonComponent } from '../../../../../shared/components/loading-button/loading-button.component';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
 import { AdminRestaurantMediaFieldComponent } from '../restaurant-media-field/restaurant-media-field.component';
-import { ConfirmModalComponent } from '../../modals/confirm-modal/confirm-modal.component';
+import { ConfirmModalComponent } from '../../../../../shared/components/confirm-modal/confirm-modal.component';
 import { AdminCategoriesService } from '../../admin-categories.service';
 import { AdminCategory } from '../../models/admin-category.model';
 import { RestaurantPageStore } from '../../restaurant-page.store';

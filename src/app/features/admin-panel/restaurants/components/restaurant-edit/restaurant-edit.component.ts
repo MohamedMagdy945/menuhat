@@ -15,7 +15,7 @@ import { ToastService } from '../../../../../core/services/toast.service';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
 import { formatWorkingHours } from '../../../utils/admin-time';
 import { AdminRestaurantsService } from '../../admin-restaurants.service';
-import { ConfirmModalComponent } from '../../modals/confirm-modal/confirm-modal.component';
+import { ConfirmModalComponent } from '../../../../../shared/components/confirm-modal/confirm-modal.component';
 import { AdminMenuBySerial } from '../../models/admin-menu-by-serial.model';
 import { AdminMenuDetails } from '../../models/admin-menu-details.model';
 import { AdminMenuRecord } from '../../models/admin-menu-record.model';
@@ -30,6 +30,7 @@ import {
   restaurantRequestBody,
 } from '../../restaurant-form.utils';
 import { RestaurantPageStore } from '../../restaurant-page.store';
+import { SlidingIndicatorDirective } from '../../../../../shared/directives/sliding-indicator.directive';
 import { RestaurantFormFieldsComponent } from '../restaurant-form-fields/restaurant-form-fields.component';
 
 /**
@@ -44,6 +45,7 @@ import { RestaurantFormFieldsComponent } from '../restaurant-form-fields/restaur
 @Component({
   selector: 'app-restaurant-edit',
   imports: [
+    SlidingIndicatorDirective,
     DecimalPipe,
     RouterLink,
     RouterOutlet,

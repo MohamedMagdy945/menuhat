@@ -1,5 +1,4 @@
 <div class="space-y-6 max-w-6xl">
-
   <!-- ======================================================== -->
   <!-- VIEW 1: SINGLE ORDER DETAILS (When activeOrderId is set) -->
   <!-- ======================================================== -->
@@ -7,7 +6,9 @@
     <!-- Details Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
       <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs">
+        <div
+          class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+        >
           <span class="material-symbols-sharp text-2xl text-orange-500">restaurant</span>
         </div>
         <div>
@@ -15,18 +16,21 @@
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
               تفاصيل الطلب
             </h1>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-600 border border-sky-100 shrink-0">
+            <span
+              class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-600 border border-sky-100 shrink-0"
+            >
               {{ currentOrder()?.orderCode || '#' + activeOrderId() }}
             </span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-            متابعة وإدارة تفاصيل الطلب والعميل
-          </p>
+          <p class="text-sm text-slate-400 mt-0.5">متابعة وإدارة تفاصيل الطلب والعميل</p>
         </div>
       </div>
 
-      <button type="button" (click)="backToList()"
-        class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs w-fit">
+      <button
+        type="button"
+        (click)="backToList()"
+        class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs w-fit"
+      >
         <span class="material-symbols-sharp text-base text-slate-500">arrow_forward</span>
         <span>العودة لقائمة الطلبات</span>
       </button>
@@ -35,7 +39,9 @@
     <!-- Loading Order Details -->
     @if (isLoadingOrder()) {
       <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-14 text-center space-y-3">
-        <div class="w-10 h-10 border-[3px] border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <div
+          class="w-10 h-10 border-[3px] border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"
+        ></div>
         <p class="text-sm font-semibold text-slate-500">جاري تحميل تفاصيل الطلب...</p>
       </div>
     }
@@ -47,7 +53,9 @@
         [actionInProgress]="actionInProgress()"
         (onReceive)="receiveCurrentOrder()"
         (onCancel)="cancelCurrentOrder()"
-        (onPrint)="printOrder()" />
+        (onShip)="askShip(ord.id)"
+        (onPrint)="printOrder()"
+      />
     }
   }
 
@@ -58,133 +66,95 @@
     <!-- Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs">
+        <div
+          class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+        >
           <span class="material-symbols-sharp text-2xl text-orange-500">receipt_long</span>
         </div>
         <div>
           <div class="flex items-center gap-2.5">
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">الطلبات</h1>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100 shrink-0">
-              {{ allOrders().length }} طلب
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">الطلبات</h1>
+            <span
+              class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100 shrink-0"
+            >
+              {{ totalCount() }} طلب
             </span>
           </div>
           <p class="text-xs sm:text-sm text-slate-400 mt-0.5">متابعة وإدارة جميع طلبات المطعم</p>
         </div>
       </div>
-
-      <a routerLink="/dashboard"
-        class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs w-fit">
-        <span class="material-symbols-sharp text-base text-slate-500">arrow_forward</span>
-        <span>لوحة التحكم</span>
-      </a>
     </div>
 
     <!-- Search Bar (Matching Mobile App Screenshot) -->
     <div class="relative w-full">
       <input
         type="text"
-        [value]="searchQuery()"
+        [value]="searchInput()"
         (input)="onSearch($any($event.target).value)"
         placeholder="ابحث رقم الأوردر أو رقم الهاتف"
-        class="w-full bg-white border border-gray-100 rounded-full py-3 pr-11 pl-4 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 " />
-      <span class="material-symbols-sharp absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl pointer-events-none">
+        class="w-full bg-white border border-gray-100 rounded-full py-3 pr-11 pl-4 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500"
+      />
+      <span
+        class="material-symbols-sharp absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl pointer-events-none"
+      >
         search
       </span>
-      @if (searchQuery()) {
+      @if (searchInput()) {
         <button
           type="button"
           (click)="onSearch('')"
-          class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm cursor-pointer">
+          class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm cursor-pointer"
+        >
           ✕
         </button>
       }
     </div>
 
-    <!-- Filter Pills (الكل / قيد الانتظار / جاري التجهيز / اليوم / المكتملة / المرفوضة) -->
+    <!-- Filter Pills: الكل / اليوم / statuses from /CommonData/FillMenuOrderStatusDropdown (filtered by the server) -->
     <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-      <!-- الكل -->
       <button
         type="button"
-        (click)="setTab('all')"
-        class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap "
-        [class.bg-orange-500]="selectedTab() === 'all'"
-        [class.text-white]="selectedTab() === 'all'"
-        [class.bg-white]="selectedTab() !== 'all'"
-        [class.text-slate-600]="selectedTab() !== 'all'"
-        [class.border]="selectedTab() !== 'all'"
-        [class.border-gray-100]="selectedTab() !== 'all'">
+        (click)="setFilter('all')"
+        class="px-5 py-2 rounded-full text-sm font-bold cursor-pointer whitespace-nowrap transition-colors duration-200"
+        [class.bg-orange-500]="selectedFilter() === 'all'"
+        [class.text-white]="selectedFilter() === 'all'"
+        [class.border-orange-500]="selectedFilter() === 'all'"
+        [class.bg-white]="!(selectedFilter() === 'all')"
+        [class.text-slate-600]="!(selectedFilter() === 'all')"
+        [class.border-gray-100]="!(selectedFilter() === 'all')"
+      >
         الكل
       </button>
 
-      <!-- قيد الانتظار -->
       <button
         type="button"
-        (click)="setTab('pending')"
-        class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap "
-        [class.bg-orange-500]="selectedTab() === 'pending'"
-        [class.text-white]="selectedTab() === 'pending'"
-        [class.bg-white]="selectedTab() !== 'pending'"
-        [class.text-slate-600]="selectedTab() !== 'pending'"
-        [class.border]="selectedTab() !== 'pending'"
-        [class.border-gray-100]="selectedTab() !== 'pending'">
-        قيد الانتظار
-      </button>
-
-      <!-- جاري التجهيز -->
-      <button
-        type="button"
-        (click)="setTab('preparing')"
-        class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap "
-        [class.bg-orange-500]="selectedTab() === 'preparing'"
-        [class.text-white]="selectedTab() === 'preparing'"
-        [class.bg-white]="selectedTab() !== 'preparing'"
-        [class.text-slate-600]="selectedTab() !== 'preparing'"
-        [class.border]="selectedTab() !== 'preparing'"
-        [class.border-gray-100]="selectedTab() !== 'preparing'">
-        جاري التجهيز
-      </button>
-
-      <!-- اليوم -->
-      <button
-        type="button"
-        (click)="setTab('today')"
-        class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap "
-        [class.bg-orange-500]="selectedTab() === 'today'"
-        [class.text-white]="selectedTab() === 'today'"
-        [class.bg-white]="selectedTab() !== 'today'"
-        [class.text-slate-600]="selectedTab() !== 'today'"
-        [class.border]="selectedTab() !== 'today'"
-        [class.border-gray-100]="selectedTab() !== 'today'">
+        (click)="setFilter('today')"
+        class="px-5 py-2 rounded-full text-sm font-bold cursor-pointer whitespace-nowrap transition-colors duration-200"
+        [class.bg-orange-500]="selectedFilter() === 'today'"
+        [class.text-white]="selectedFilter() === 'today'"
+        [class.border-orange-500]="selectedFilter() === 'today'"
+        [class.bg-white]="!(selectedFilter() === 'today')"
+        [class.text-slate-600]="!(selectedFilter() === 'today')"
+        [class.border-gray-100]="!(selectedFilter() === 'today')"
+      >
         اليوم
       </button>
 
-      <!-- المكتملة -->
-      <button
-        type="button"
-        (click)="setTab('completed')"
-        class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap "
-        [class.bg-orange-500]="selectedTab() === 'completed'"
-        [class.text-white]="selectedTab() === 'completed'"
-        [class.bg-white]="selectedTab() !== 'completed'"
-        [class.text-slate-600]="selectedTab() !== 'completed'"
-        [class.border]="selectedTab() !== 'completed'"
-        [class.border-gray-100]="selectedTab() !== 'completed'">
-        المكتملة
-      </button>
-
-      <!-- المرفوضة -->
-      <button
-        type="button"
-        (click)="setTab('rejected')"
-        class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap "
-        [class.bg-orange-500]="selectedTab() === 'rejected'"
-        [class.text-white]="selectedTab() === 'rejected'"
-        [class.bg-white]="selectedTab() !== 'rejected'"
-        [class.text-slate-600]="selectedTab() !== 'rejected'"
-        [class.border]="selectedTab() !== 'rejected'"
-        [class.border-gray-100]="selectedTab() !== 'rejected'">
-        المرفوضة
-      </button>
+      @for (status of statuses(); track status.id) {
+        <button
+          type="button"
+          (click)="setFilter(status.id)"
+          class="px-5 py-2 rounded-full text-sm font-bold cursor-pointer whitespace-nowrap transition-colors duration-200"
+          [class.bg-orange-500]="selectedFilter() === status.id"
+          [class.text-white]="selectedFilter() === status.id"
+          [class.border-orange-500]="selectedFilter() === status.id"
+          [class.bg-white]="!(selectedFilter() === status.id)"
+          [class.text-slate-600]="!(selectedFilter() === status.id)"
+          [class.border-gray-100]="!(selectedFilter() === status.id)"
+        >
+          {{ status.name }}
+        </button>
+      }
     </div>
 
     <!-- Section Heading (الطلبات الحالية / عرض الكل) -->
@@ -192,17 +162,19 @@
       <h2 class="text-base sm:text-lg font-bold text-slate-900">الطلبات الحالية</h2>
       <button
         type="button"
-        (click)="setTab('all')"
-        class="text-xs sm:text-sm font-bold text-orange-500 cursor-pointer">
+        (click)="setFilter('all')"
+        class="text-xs sm:text-sm font-bold text-orange-500 cursor-pointer"
+      >
         عرض الكل
       </button>
     </div>
 
     <!-- Loading State -->
     @if (isLoading()) {
-      <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-14 text-center space-y-3">
-        <div class="w-10 h-10 border-[3px] border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-        <p class="text-sm font-semibold text-slate-500">جاري تحميل الطلبات...</p>
+      <div class="flex flex-col gap-3" role="status" aria-label="جاري تحميل الطلبات">
+        @for (i of skeletons; track i) {
+          <app-owner-order-card-skeleton />
+        }
       </div>
     }
 
@@ -212,14 +184,20 @@
         <div class="flex flex-col gap-3">
           @for (order of pagedOrders(); track order.id) {
             <app-order-card
+              class="motion-stagger"
+              [style.--i]="$index"
               [order]="order"
               (onAccept)="acceptOrder($event)"
-              (onReject)="rejectOrder($event)" />
+              (onReject)="rejectOrder($event)"
+              (onShip)="askShip($event)"
+            />
           }
         </div>
       } @else {
         <!-- Empty State -->
-        <div class="p-14 text-center bg-white rounded-2xl border border-gray-100 shadow-sm space-y-3">
+        <div
+          class="p-14 text-center bg-white rounded-2xl border border-gray-50 shadow-xs space-y-3"
+        >
           <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto">
             <span class="material-symbols-sharp text-4xl text-slate-300">receipt_long</span>
           </div>
@@ -231,17 +209,23 @@
       <!-- Pagination Controls -->
       @if (totalPages() > 1) {
         <div class="flex items-center justify-center gap-2 pt-2 flex-wrap">
-
           <!-- Prev -->
-          <button type="button" (click)="goToPage(currentPage() - 1)" [disabled]="currentPage() === 1"
-            class="w-9 h-9 rounded-xl border border-gray-200 bg-white text-slate-600 font-bold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs">
+          <button
+            type="button"
+            (click)="goToPage(currentPage() - 1)"
+            [disabled]="currentPage() === 1"
+            class="w-9 h-9 rounded-xl border border-gray-200 bg-white text-slate-600 font-bold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+          >
             <span class="material-symbols-sharp text-lg">chevron_right</span>
           </button>
 
           <!-- First page if not shown -->
           @if (pages()[0] > 1) {
-            <button type="button" (click)="goToPage(1)"
-              class="w-9 h-9 rounded-xl border border-gray-200 bg-white text-slate-700 text-sm font-semibold cursor-pointer shadow-xs">
+            <button
+              type="button"
+              (click)="goToPage(1)"
+              class="w-9 h-9 rounded-xl border border-gray-200 bg-white text-slate-700 text-sm font-semibold cursor-pointer shadow-xs"
+            >
               1
             </button>
             @if (pages()[0] > 2) {
@@ -251,7 +235,9 @@
 
           <!-- Page Numbers -->
           @for (page of pages(); track page) {
-            <button type="button" (click)="goToPage(page)"
+            <button
+              type="button"
+              (click)="goToPage(page)"
               class="w-9 h-9 rounded-xl text-sm font-bold cursor-pointer shadow-xs"
               [class.bg-orange-500]="currentPage() === page"
               [class.text-white]="currentPage() === page"
@@ -260,7 +246,8 @@
               [class.bg-white]="currentPage() !== page"
               [class.text-slate-700]="currentPage() !== page"
               [class.border-gray-200]="currentPage() !== page"
-              [class.border]="currentPage() !== page">
+              [class.border]="currentPage() !== page"
+            >
               {{ page }}
             </button>
           }
@@ -270,23 +257,29 @@
             @if (pages()[pages().length - 1] < totalPages() - 1) {
               <span class="text-slate-400 text-sm px-1">...</span>
             }
-            <button type="button" (click)="goToPage(totalPages())"
-              class="w-9 h-9 rounded-xl border border-gray-200 bg-white text-slate-700 text-sm font-semibold cursor-pointer shadow-xs">
+            <button
+              type="button"
+              (click)="goToPage(totalPages())"
+              class="w-9 h-9 rounded-xl border border-gray-200 bg-white text-slate-700 text-sm font-semibold cursor-pointer shadow-xs"
+            >
               {{ totalPages() }}
             </button>
           }
 
           <!-- Next -->
-          <button type="button" (click)="goToPage(currentPage() + 1)" [disabled]="currentPage() === totalPages()"
-            class="w-9 h-9 rounded-xl border border-gray-200 bg-white text-slate-600 font-bold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs">
+          <button
+            type="button"
+            (click)="goToPage(currentPage() + 1)"
+            [disabled]="currentPage() === totalPages()"
+            class="w-9 h-9 rounded-xl border border-gray-200 bg-white text-slate-600 font-bold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+          >
             <span class="material-symbols-sharp text-lg">chevron_left</span>
           </button>
-
         </div>
 
         <!-- Page Info -->
         <p class="text-center text-xs text-slate-400">
-          صفحة {{ currentPage() }} من {{ totalPages() }} • إجمالي {{ allOrders().length }} طلب
+          صفحة {{ currentPage() }} من {{ totalPages() }} • إجمالي {{ totalCount() }} طلب
         </p>
       }
     }
@@ -297,8 +290,16 @@
     <app-accept-order-modal
       [orderNumber]="ord.orderNumber"
       [customerName]="ord.customerName"
+      [isDelivery]="acceptIsDelivery()"
+      [deliveryMethodId]="delivery.settings()?.deliveryMethodId ?? 1"
+      [deliveryMethods]="delivery.deliveryMethods()"
+      [deliveryCompanies]="delivery.settings()?.deliveryCompanies ?? []"
+      [loadingSettings]="delivery.isLoading()"
+      [settingsError]="delivery.error()"
+      [submitting]="actionInProgress()"
       (confirm)="confirmAccept($event)"
-      (close)="closeAcceptModal()" />
+      (close)="closeAcceptModal()"
+    />
   }
 
   <!-- Reject Order Modal -->
@@ -307,7 +308,22 @@
       [orderNumber]="ord.orderNumber"
       [customerName]="ord.customerName"
       (confirm)="confirmReject($event)"
-      (close)="closeRejectModal()" />
+      (close)="closeRejectModal()"
+    />
   }
 
+  <!-- Shipped confirmation (POST /MenusOrders/Deliver/{id}) -->
+  <app-confirm-modal
+    [open]="shipOrderId() !== null"
+    title="تأكيد شحن الطلب"
+    message="سيتم تحويل الطلب إلى «في الطريق» وإبلاغ العميل بأنه خرج للتوصيل."
+    [subject]="shipOrderLabel()"
+    subjectIcon="receipt"
+    confirmText="نعم، تم الشحن"
+    icon="local_shipping"
+    variant="primary"
+    [loading]="actionInProgress()"
+    (confirmed)="confirmShip()"
+    (cancelled)="closeShip()"
+  />
 </div>

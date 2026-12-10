@@ -19,9 +19,9 @@
   <!-- Free Horizontal Scroll with Tailwind Widths (w-64 on mobile, w-72 on sm, w-80 on md) -->
   <app-carousel class="mt-1 block w-full" gap="16">
     @for (restaurant of restaurants(); track restaurant.id) {
-      <app-home-restaurant-card
+      <app-home-restaurant-card [style.--i]="$index"
         [restaurant]="restaurant"
-        class="w-58 md:w-60"
+        class="motion-stagger w-58 md:w-60"
       />
     }
   </app-carousel>

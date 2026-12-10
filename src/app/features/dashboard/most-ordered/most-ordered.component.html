@@ -215,7 +215,7 @@
     @if (!isLoading()) {
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         @for (product of filteredItems(); track product.id + '-' + (product.title || '') + '-' + product.rowNo) {
-          <app-most-ordered-card
+          <app-most-ordered-card class="motion-stagger" [style.--i]="$index"
             [product]="product"
             [maxCount]="topProduct()?.productCount || 146"
           />

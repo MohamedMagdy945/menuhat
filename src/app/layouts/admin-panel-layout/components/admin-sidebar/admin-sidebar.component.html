@@ -1,6 +1,8 @@
 <!-- Backdrop for Mobile -->
 @if (isMobileOpen()) {
   <div
+    animate.enter="motion-fade-in"
+    animate.leave="motion-drawer-backdrop-out"
     class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
     (click)="close()"
     aria-hidden="true"
@@ -8,8 +10,8 @@
 }
 
 <aside
-  class="fixed inset-y-0 right-0 z-40 flex flex-col w-68 bg-white border-l border-gray-200 select-none max-lg:shadow-xl"
-  [class.max-lg:hidden]="!isMobileOpen()"
+  class="motion-sidebar fixed inset-y-0 right-0 z-40 flex flex-col w-68 bg-white border-l border-gray-200 select-none max-lg:shadow-xl"
+  [class.is-open]="isMobileOpen()"
   aria-label="قائمة لوحة التحكم"
 >
   <!-- Brand Header -->
@@ -49,7 +51,7 @@
   >
     <ul class="flex flex-col gap-1 p-0 m-0 list-none" role="list">
       @for (item of navItems; track item.id) {
-        <li>
+        <li class="motion-sidebar-item" [style.--i]="$index">
           <a
             [routerLink]="item.route"
             routerLinkActive="is-active"

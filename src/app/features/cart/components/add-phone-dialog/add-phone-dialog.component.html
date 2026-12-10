@@ -1,9 +1,9 @@
 @if (isOpen()) {
-  <div
+  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
     class="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
     (click)="close()"
   >
-    <div
+    <div animate.enter="motion-dialog-in" animate.leave="motion-dialog-out"
       class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-xl flex flex-col overflow-hidden text-right"
       (click)="$event.stopPropagation()"
       role="dialog"

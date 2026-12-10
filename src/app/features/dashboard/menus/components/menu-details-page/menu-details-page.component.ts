@@ -41,13 +41,10 @@ export class MenuDetailsPageComponent implements OnInit {
   // Modals state
   readonly showQrModal = signal<boolean>(false);
   readonly showDeletePdfModal = signal<boolean>(false);
-  readonly showEditInfoModal = signal<boolean>(false);
   readonly showAddCategoryModal = signal<boolean>(false);
   readonly showAddSubCategoryModal = signal<boolean>(false);
 
   // Form inputs
-  readonly editName = signal<string>('');
-  readonly editLocation = signal<string>('');
   readonly newCategoryName = signal<string>('');
   readonly newSubCategoryName = signal<string>('');
   readonly selectedMainCatId = signal<number>(1);
@@ -93,8 +90,6 @@ export class MenuDetailsPageComponent implements OnInit {
     if (data?.restaurant) {
       this.isMenuClosed.set(data.restaurant.isOpen === false);
       this.isMenuHidden.set(data.restaurant.isVisible === false);
-      this.editName.set(data.restaurant.name || '');
-      this.editLocation.set(data.restaurant.location || '');
     }
   }
 
@@ -148,21 +143,9 @@ export class MenuDetailsPageComponent implements OnInit {
     this.showQrModal.set(false);
   }
 
+  /** Opens the restaurant edit page (GET / PUT /ClientsMenus/{id}). */
   openEditInfo(): void {
-    this.editName.set(this.restaurant().name);
-    this.editLocation.set(this.restaurant().location);
-    this.showEditInfoModal.set(true);
-  }
-
-  saveEditInfo(): void {
-    const data = this.dashboardService.dashboardData();
-    if (data?.restaurant) {
-      data.restaurant.name = this.editName().trim() || data.restaurant.name;
-      data.restaurant.location =
-        this.editLocation().trim() || data.restaurant.location;
-      this.dashboardService.dashboardData.set({ ...data });
-    }
-    this.showEditInfoModal.set(false);
+    this.router.navigate(['/dashboard/menu/edit']);
   }
 
   openDeletePdfModal(): void {

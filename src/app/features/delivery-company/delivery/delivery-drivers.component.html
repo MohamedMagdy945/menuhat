@@ -99,7 +99,7 @@
   } @else {
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       @for (d of drivers(); track d.id) {
-        <app-delivery-driver-card [driver]="d" (delete)="toDelete.set($event)" />
+        <app-delivery-driver-card class="motion-stagger" [style.--i]="$index" [driver]="d" (delete)="toDelete.set($event)" />
       }
     </div>
   }

@@ -39,12 +39,12 @@
     <!-- Albums -->
     <div class="flex gap-3 overflow-x-auto pb-1" role="tablist" aria-label="الألبومات">
       @for (album of albums(); track album.id) {
-        <button
+        <button [style.--i]="$index"
           type="button"
           role="tab"
           [attr.aria-selected]="selectedAlbumId() === album.id"
           (click)="selectAlbum(album.id)"
-          class="w-40 shrink-0 overflow-hidden rounded-2xl border-2 bg-white text-right shadow-xs cursor-pointer"
+          class="motion-stagger w-40 shrink-0 overflow-hidden rounded-2xl border-2 bg-white text-right shadow-xs cursor-pointer"
           [class]="selectedAlbumId() === album.id ? 'border-orange-500' : 'border-gray-100'"
         >
           <div class="h-24 bg-slate-100">
@@ -82,10 +82,10 @@
     @if (images().length > 0) {
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         @for (url of imageUrls(); track $index) {
-          <button
+          <button [style.--i]="$index"
             type="button"
             (click)="openViewer($index)"
-            class="aspect-square overflow-hidden rounded-2xl border border-gray-100 bg-slate-100 shadow-xs cursor-pointer"
+            class="motion-stagger aspect-square overflow-hidden rounded-2xl border border-gray-100 bg-slate-100 shadow-xs cursor-pointer"
             [attr.aria-label]="'عرض الصورة ' + ($index + 1)"
           >
             <img
@@ -144,7 +144,7 @@
 
 <!-- Full-screen viewer -->
 @if (viewerUrl(); as url) {
-  <div
+  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
     role="dialog"
     aria-modal="true"

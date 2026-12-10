@@ -1,151 +1,321 @@
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+@let o = order();
 
-  <!-- RIGHT COLUMN: Order Summary + Products (8 cols) -->
-  <section class="lg:col-span-8 space-y-5">
-
-    <!-- Order Summary Card -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6 space-y-5">
-      <!-- Top: Order Code + Status + Actions -->
-      <div class="flex items-center justify-between flex-wrap gap-3">
-        <div class="flex items-center gap-3">
-          <h2 class="text-2xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            {{ order().id }}
-          </h2>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start motion-reveal">
+  <!-- ======================= Main column ======================= -->
+  <section class="lg:col-span-2 space-y-5">
+    <!-- Summary -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
           <span
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-600 border border-orange-200">
-            <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-            {{ order().statusLabel }}
+            class="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-sm font-semibold text-slate-800"
+          >
+            <span
+              class="w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center shrink-0"
+            >
+              <span class="material-symbols-sharp text-[14px]">receipt</span>
+            </span>
+            {{ o.orderCode }}
           </span>
+          <span
+            class="inline-flex rounded-full px-4 py-1.5 text-sm font-semibold"
+            [class]="o.statusColor"
+          >
+            {{ o.statusLabel }}
+          </span>
+          @if (o.orderType) {
+            <span
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold"
+              [class]="o.typeClass"
+            >
+              @if (o.typeIcon) {
+                <span class="material-symbols-sharp text-[16px]">{{ o.typeIcon }}</span>
+              }
+              {{ o.orderType }}
+            </span>
+          }
         </div>
 
-        <!-- Action Buttons -->
-        <div class="flex items-center gap-2 flex-wrap">
-          @if (order().statusId === 1 || order().statusId === 2 || order().statusLabel.includes('انتظار') || order().statusLabel.includes('تجهيز')) {
-            <button type="button" (click)="onReceive.emit()" [disabled]="actionInProgress()"
-              class="bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs disabled:opacity-50">
-              <span class="material-symbols-sharp text-base">check_circle</span>
-              <span>قبول الطلب</span>
+        <div class="flex flex-wrap items-center gap-2">
+          @if (isPending()) {
+            <button
+              type="button"
+              (click)="onReceive.emit()"
+              [disabled]="actionInProgress()"
+              class="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-emerald-500 text-white text-sm font-bold shadow-xs cursor-pointer disabled:opacity-50"
+            >
+              <span class="material-symbols-sharp text-[18px]">check_circle</span>
+              قبول
             </button>
-            <button type="button" (click)="onCancel.emit()" [disabled]="actionInProgress()"
-              class="bg-white border border-rose-200 text-rose-500 font-semibold text-xs px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs disabled:opacity-50">
-              <span class="material-symbols-sharp text-base">cancel</span>
-              <span>رفض الطلب</span>
+            <button
+              type="button"
+              (click)="onCancel.emit()"
+              [disabled]="actionInProgress()"
+              class="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-rose-50 text-rose-600 text-sm font-bold cursor-pointer disabled:opacity-50"
+            >
+              <span class="material-symbols-sharp text-[18px]">cancel</span>
+              رفض
             </button>
           }
-          <button type="button" (click)="onPrint.emit()"
-            class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs">
-            <span class="material-symbols-sharp text-base text-slate-500">print</span>
-            <span>طباعة</span>
+          @if (canShip()) {
+            <button
+              type="button"
+              (click)="onShip.emit()"
+              [disabled]="actionInProgress()"
+              class="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-cyan-600 text-white text-sm font-bold shadow-xs cursor-pointer disabled:opacity-50"
+            >
+              <span class="material-symbols-sharp text-[18px]">local_shipping</span>
+              تم الشحن
+            </button>
+          }
+          <button
+            type="button"
+            (click)="onPrint.emit()"
+            class="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-white border border-gray-200 text-slate-700 text-sm font-semibold cursor-pointer"
+          >
+            <span class="material-symbols-sharp text-[18px] text-slate-500">print</span>
+            طباعة
           </button>
         </div>
       </div>
 
-      <!-- 3 Info Boxes -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-center space-y-1">
-          <span class="text-xs font-medium text-slate-400 block">كود الطلب</span>
-          <p class="text-sm font-bold text-slate-900">{{ order().orderCode }}</p>
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-slate-50 p-3 space-y-1">
+          <dt class="flex items-center gap-1 text-xs text-slate-400">
+            <span class="material-symbols-sharp text-[16px]">schedule</span>
+            وقت الطلب
+          </dt>
+          <dd class="text-sm font-semibold text-slate-800">{{ o.dateTime || '—' }}</dd>
         </div>
-        <div class="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-center space-y-1">
-          <span class="text-xs font-medium text-slate-400 block">التاريخ والوقت</span>
-          <p class="text-sm font-bold text-slate-900">{{ order().dateTime }}</p>
+        <div class="rounded-xl bg-slate-50 p-3 space-y-1">
+          <dt class="flex items-center gap-1 text-xs text-slate-400">
+            <span class="material-symbols-sharp text-[16px]">update</span>
+            آخر تحديث
+          </dt>
+          <dd class="text-sm font-semibold text-slate-800">{{ o.statusTime || '—' }}</dd>
         </div>
-        <div class="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-center space-y-1">
-          <span class="text-xs font-medium text-slate-400 block">نوع الطلب والجلوس</span>
-          <p class="text-sm font-bold text-slate-900">{{ order().orderType }}</p>
+        <div class="rounded-xl bg-slate-50 p-3 space-y-1">
+          <dt class="flex items-center gap-1 text-xs text-slate-400">
+            <span class="material-symbols-sharp text-[16px]">shopping_basket</span>
+            عدد القطع
+          </dt>
+          <dd class="text-sm font-semibold text-slate-800">{{ o.itemsCount }}</dd>
         </div>
-      </div>
+        <div class="rounded-xl bg-orange-50 p-3 space-y-1">
+          <dt class="flex items-center gap-1 text-xs text-orange-400">
+            <span class="material-symbols-sharp text-[16px]">payments</span>
+            الإجمالي
+          </dt>
+          <dd class="text-sm font-bold text-orange-500">
+            {{ o.totalPrice | number: '1.0-2' }} {{ o.currency }}
+          </dd>
+        </div>
+      </dl>
     </div>
 
-    <!-- Products List Card -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between pb-1">
-        <h3 class="text-base sm:text-lg font-bold text-slate-900">المنتجات المطلوبة</h3>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
-          {{ order().itemsCount }} أصناف
+    <!-- Reject reason -->
+    @if (o.refuseReason) {
+      <div class="flex items-start gap-3 rounded-2xl border border-rose-100 bg-rose-50 p-4">
+        <span class="material-symbols-sharp text-rose-500">info</span>
+        <div class="space-y-0.5">
+          <p class="text-sm font-bold text-rose-600">سبب الرفض</p>
+          <p class="text-sm text-rose-500">{{ o.refuseReason }}</p>
+        </div>
+      </div>
+    }
+
+    <!-- Products -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">المنتجات</h3>
+        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">
+          {{ o.items.length }} صنف
         </span>
       </div>
-      @if (order().items.length > 0) {
-        <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse">
-            <thead>
-              <tr class="border-b border-gray-100 text-sm font-bold text-slate-400">
-                <th class="pb-3 font-semibold text-right">الصنف والتفاصيل</th>
-                <th class="pb-3 font-semibold text-center w-20">الكمية</th>
-                <th class="pb-3 font-semibold text-center w-24">سعر الوحدة</th>
-                <th class="pb-3 font-semibold text-left w-24">الإجمالي</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-50">
-              @for (item of order().items; track item.id) {
-              <tr class="align-middle">
-                <td class="py-4 pr-0 pl-3">
-                  <div class="flex items-center gap-3">
-                    <img [src]="item.image" (error)="$any($event.target).src = '/images/default.png'" [alt]="item.name"
-                      class="w-14 h-14 rounded-xl object-cover shrink-0 bg-slate-100 border border-gray-100 shadow-xs" />
-                    <div class="min-w-0 space-y-0.5">
-                      <h4 class="font-bold text-sm text-slate-900">{{ item.name }}</h4>
-                      @if (item.description) {
-                      <p class="text-sm text-slate-400 leading-relaxed line-clamp-2 max-w-xs">{{ item.description }}</p>
-                      }
-                    </div>
-                  </div>
-                </td>
-                <td class="py-4 px-2 text-center">
-                  <span
-                    class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-sm font-bold border border-slate-200/60"
-                    dir="ltr">
-                    {{ item.quantity }}×
-                  </span>
-                </td>
-                <td class="py-4 px-2 text-center text-sm font-semibold text-slate-700 whitespace-nowrap">
-                  {{ item.unitPrice | number:'1.0-2' }} {{ order().currency }}
-                </td>
-                <td class="py-4 pl-0 pr-2 text-left text-sm font-bold text-orange-500 whitespace-nowrap">
-                  {{ item.totalPrice | number:'1.0-2' }} {{ order().currency }}
-                </td>
-              </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+
+      @if (o.items.length) {
+        <ul class="divide-y divide-slate-100">
+          @for (item of o.items; track item.id) {
+            <li class="flex items-center gap-3 py-3 motion-stagger" [style.--i]="$index">
+              <img
+                [src]="item.image || '/images/default-meal.png'"
+                [alt]="item.name"
+                (error)="onImageError($event)"
+                class="w-14 h-14 rounded-xl object-contain shrink-0 bg-slate-50"
+                loading="lazy"
+              />
+              <div class="flex-1 min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-sm font-semibold text-slate-800 truncate">{{ item.name }}</h4>
+                  @if (item.size) {
+                    <span
+                      class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600"
+                    >
+                      {{ item.size }}
+                    </span>
+                  }
+                </div>
+                @if (item.nameEn) {
+                  <p class="text-xs text-slate-400 truncate" dir="ltr">{{ item.nameEn }}</p>
+                }
+                @if (item.description) {
+                  <p class="text-xs text-slate-400 line-clamp-1">{{ item.description }}</p>
+                }
+                <p class="text-xs font-medium text-slate-500">
+                  <span dir="ltr">{{ item.quantity }} ×</span>
+                  {{ item.unitPrice | number: '1.0-2' }} {{ o.currency }}
+                </p>
+                @if (item.additions.length) {
+                  <ul class="mt-1 flex flex-wrap gap-1.5">
+                    @for (add of item.additions; track add.id) {
+                      <li
+                        class="inline-flex items-center gap-1 rounded-full border border-orange-100 bg-orange-50/60 px-2 py-0.5 text-xs font-semibold text-slate-600"
+                      >
+                        <span class="material-symbols-sharp text-[14px] text-orange-500">add</span>
+                        {{ add.name }}
+                        @if (add.quantity > 1) {
+                          <span dir="ltr">×{{ add.quantity }}</span>
+                        }
+                        @if (add.price) {
+                          <span class="text-orange-500"
+                            >{{ add.price | number: '1.0-2' }} {{ o.currency }}</span
+                          >
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+              <p class="shrink-0 whitespace-nowrap font-semibold text-orange-500">
+                {{ item.totalPrice | number: '1.0-2' }}
+                <span class="text-sm text-orange-400">{{ o.currency }}</span>
+              </p>
+            </li>
+          }
+        </ul>
       } @else {
-        <div class="p-8 text-center bg-slate-50/80 rounded-2xl border border-dashed border-slate-200 space-y-2">
+        <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
           <span class="material-symbols-sharp text-3xl text-slate-300">receipt_long</span>
-          <p class="text-sm font-bold text-slate-700">تفاصيل الطلب مسجلة</p>
-          <p class="text-xs text-slate-400">الإجمالي: {{ order().totalPrice | number:'1.0-2' }} {{ order().currency }}</p>
+          <p class="text-sm font-semibold text-slate-500">لا توجد منتجات في هذا الطلب</p>
         </div>
       }
     </div>
   </section>
 
-  <!-- LEFT COLUMN: Customer + Total (4 cols) -->
-  <aside class="lg:col-span-4 space-y-5">
+  <!-- ======================= Side column ======================= -->
+  <aside class="space-y-5">
+    <!-- Customer -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-4">
+      <div class="flex items-center gap-3">
+        <span
+          class="w-10 h-10 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
+        >
+          <span class="material-symbols-sharp">person</span>
+        </span>
+        <div class="min-w-0">
+          <p class="text-xs text-slate-400">العميل</p>
+          <h3 class="font-semibold text-slate-800 truncate">{{ o.customerName }}</h3>
+        </div>
+      </div>
 
-    <!-- Customer Info Card -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-3.5">
-      <h3 class="text-base font-bold text-slate-900">{{ order().customerName }}</h3>
-      <div class="bg-slate-50 border border-slate-100 rounded-xl p-3.5 space-y-1">
-        <span class="text-[11px] font-medium text-slate-400 block">العنوان المسجل</span>
-        <p class="text-xs font-semibold text-slate-700 leading-relaxed">{{ order().customerAddress }}</p>
-      </div>
-      <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-center">
-        <a [href]="'tel:' + order().customerPhone" class="text-sm font-bold text-slate-800 tracking-wider block"
-          dir="ltr">
-          {{ order().customerPhone }}
-        </a>
-      </div>
+      <ul class="space-y-3 text-sm">
+        @if (o.customerPhone) {
+          <li class="flex items-center gap-2">
+            <span class="material-symbols-sharp text-[18px] text-slate-400">call</span>
+            <a [href]="'tel:' + o.customerPhone" class="font-semibold text-slate-700" dir="ltr">
+              {{ o.customerPhone }}
+            </a>
+          </li>
+        }
+        @if (o.customerPhone2 && o.customerPhone2 !== o.customerPhone) {
+          <li class="flex items-center gap-2">
+            <span class="material-symbols-sharp text-[18px] text-slate-400">phone_iphone</span>
+            <a [href]="'tel:' + o.customerPhone2" class="font-semibold text-slate-700" dir="ltr">
+              {{ o.customerPhone2 }}
+            </a>
+          </li>
+        }
+        @if (fullAddress()) {
+          <li class="flex items-start gap-2">
+            <span class="material-symbols-sharp text-[18px] text-slate-400">location_on</span>
+            <span class="text-slate-600 leading-relaxed">{{ fullAddress() }}</span>
+          </li>
+        }
+      </ul>
     </div>
 
-    <!-- Final Total Card -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 flex items-center justify-between gap-4">
-      <div>
-        <h4 class="text-base font-bold text-slate-900">الإجمالي النهائي</h4>
-        <p class="text-xs text-slate-400 mt-0.5">شامل الضريبة والخدمة</p>
+    <!-- Car / table / hall -->
+    @if (hasPlaceInfo()) {
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-3">
+        <h3 class="font-bold text-slate-900">بيانات الاستلام</h3>
+        <dl class="space-y-2 text-sm">
+          @if (o.tableNumber) {
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-400">رقم الطاولة</dt>
+              <dd class="font-semibold text-slate-800">{{ o.tableNumber }}</dd>
+            </div>
+          }
+          @if (o.hallNumber) {
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-400">رقم الصالة</dt>
+              <dd class="font-semibold text-slate-800">{{ o.hallNumber }}</dd>
+            </div>
+          }
+          @if (o.carType) {
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-400">نوع السيارة</dt>
+              <dd class="font-semibold text-slate-800">{{ o.carType }}</dd>
+            </div>
+          }
+          @if (o.carColor) {
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-400">لون السيارة</dt>
+              <dd class="font-semibold text-slate-800">{{ o.carColor }}</dd>
+            </div>
+          }
+          @if (o.carNo) {
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-400">رقم السيارة</dt>
+              <dd class="font-semibold text-slate-800">{{ o.carNo }}</dd>
+            </div>
+          }
+        </dl>
       </div>
-      <div class="flex items-baseline gap-1 text-orange-500 font-extrabold">
-        <span class="text-3xl font-black">{{ order().totalPrice | number:'1.0-2' }}</span>
-        <span class="text-sm font-bold">{{ order().currency }}</span>
+    }
+
+    <!-- Notes -->
+    @if (o.notes) {
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-2">
+        <h3 class="flex items-center gap-1.5 font-bold text-slate-900">
+          <span class="material-symbols-sharp text-[18px] text-slate-400">sticky_note_2</span>
+          ملاحظات العميل
+        </h3>
+        <p class="text-sm text-slate-600 leading-relaxed">{{ o.notes }}</p>
+      </div>
+    }
+
+    <!-- Totals -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-3 text-sm">
+      <div class="flex justify-between gap-3">
+        <span class="text-slate-400">إجمالي المنتجات</span>
+        <span class="font-semibold text-slate-700">
+          {{ subtotal() | number: '1.0-2' }} {{ o.currency }}
+        </span>
+      </div>
+      @if (extraFees() > 0) {
+        <div class="flex justify-between gap-3">
+          <span class="text-slate-400">رسوم إضافية</span>
+          <span class="font-semibold text-slate-700">
+            {{ extraFees() | number: '1.0-2' }} {{ o.currency }}
+          </span>
+        </div>
+      }
+      <div class="flex items-baseline justify-between gap-3 border-t border-slate-100 pt-3">
+        <span class="font-bold text-slate-900">الإجمالي النهائي</span>
+        <span class="text-2xl font-bold text-orange-500">
+          {{ o.totalPrice | number: '1.0-2' }}
+          <span class="text-sm text-orange-400">{{ o.currency }}</span>
+        </span>
       </div>
     </div>
   </aside>

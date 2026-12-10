@@ -18,7 +18,7 @@
       </thead>
       <tbody>
         @for (row of rows(); track row.id) {
-          <tr>
+          <tr class="motion-stagger" [style.--i]="$index">
             <!-- Photo + names -->
             <td class="px-4 py-3">
               <div class="flex items-center gap-3 min-w-0">

@@ -1,8 +1,8 @@
-<div
+<div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
   class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
   (click)="!busy() && cancel.emit()"
 >
-  <div
+  <div animate.enter="motion-modal-in" animate.leave="motion-modal-out"
     class="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl"
     role="alertdialog"
     aria-modal="true"

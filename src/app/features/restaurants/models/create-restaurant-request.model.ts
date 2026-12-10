@@ -1,5 +1,6 @@
 import { Base64FilePayload } from './base64-file-payload.model';
 
+/** Body of POST /ClientsMenus (ClientsMenusDTO). */
 export interface CreateRestaurantRequest {
   clientName: string;
   clientName_En?: string;
@@ -18,4 +19,8 @@ export interface CreateRestaurantRequest {
   toTime?: string | null;
   notes?: string;
   isVisable: boolean;
+  /** Required by the API: 1 restaurant delivery, 2 delivery company, 3 both. */
+  deliverymthod: number;
+  /** Linked delivery companies (empty for method 1). */
+  deliveryCompanyIds: number[];
 }

@@ -1,4 +1,4 @@
-<div class="space-y-5 max-w-6xl pt-12 lg:pt-0">
+<div class="motion-reveal space-y-5 max-w-6xl pt-12 lg:pt-0">
   <!-- Page header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
     <div class="flex items-center gap-3.5 min-w-0">
@@ -229,12 +229,12 @@
         } @else {
           <ul class="space-y-2">
             @for (m of menuRows(); track m.menuId) {
-              <li
+              <li [style.--i]="$index"
                 (click)="openMenu(m.menuId)"
                 (keydown.enter)="openMenu(m.menuId)"
                 tabindex="0"
                 role="link"
-                class="flex items-center gap-3 rounded-2xl border border-slate-100 p-3 cursor-pointer outline-none transition-colors duration-150 hover:bg-orange-50/40 focus-visible:bg-orange-50/40"
+                class="motion-stagger flex items-center gap-3 rounded-2xl border border-slate-100 p-3 cursor-pointer outline-none transition-colors duration-150 hover:bg-orange-50/40 focus-visible:bg-orange-50/40"
               >
                 <span
                   class="w-12 h-12 rounded-xl bg-orange-50 overflow-hidden flex items-center justify-center shrink-0"

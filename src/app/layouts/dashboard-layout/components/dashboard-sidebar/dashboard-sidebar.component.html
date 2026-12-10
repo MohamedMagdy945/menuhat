@@ -1,6 +1,8 @@
 <!-- Backdrop for Mobile -->
 @if (isMobileOpen()) {
   <div
+    animate.enter="motion-fade-in"
+    animate.leave="motion-drawer-backdrop-out"
     class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
     (click)="closeMobile()"
     aria-hidden="true"
@@ -9,8 +11,8 @@
 
 <!-- Full Dashboard Sidebar Container (Full Height inset-y-0) -->
 <aside
-  class="fixed inset-y-0 border bolder-l border-gray-200 right-0 z-40 flex flex-col w-70 bg-white select-none max-lg:shadow-xl"
-  [class.max-lg:hidden]="!isMobileOpen()"
+  class="motion-sidebar fixed inset-y-0 border bolder-l border-gray-200 right-0 z-40 flex flex-col w-70 bg-white select-none max-lg:shadow-xl"
+  [class.is-open]="isMobileOpen()"
   aria-label="Main Navigation"
 >
   <!-- Sidebar Brand Header -->
@@ -44,8 +46,8 @@
   <!-- Scrollable Navigation (Flat List without Grouping) -->
   <nav class="flex-1 overflow-y-auto overflow-x-hidden p-3 custom-scroll" aria-label="Dashboard Menu">
     <ul class="flex flex-col gap-1 p-0 m-0 list-none" role="list">
-      @for (item of navItems; track item.id) {
-        <li>
+      @for (item of navItems(); track item.id) {
+        <li class="motion-sidebar-item" [style.--i]="$index">
           <a
             [routerLink]="item.route"
             routerLinkActive="is-active"

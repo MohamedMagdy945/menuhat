@@ -1,34 +1,33 @@
-<div class="space-y-8 sm:space-y-10">
+<div class="space-y-8 max-w-7xl mx-auto p-0 sm:px-6 ">
   <!-- Top Restaurant Banner -->
   <div
-    class="relative rounded-2xl min-h-45 sm:min-h-53 md:h-60 overflow-hidden shadow-xs select-none">
+    class="relative flex flex-col rounded-2xl min-h-54 md:h-63 overflow-hidden shadow-xs select-none">
 
     <!-- 1. Background Cover (if restaurant has cover image) -->
     @if (restaurant().coverUrl) {
     <img [src]="restaurant().coverUrl" alt="Cover" class="absolute inset-0 w-full h-full object-cover" />
-    <!-- Dark overlay on cover image for readability -->
-    <div class="absolute inset-0 bg-linear-to-l from-black/50 via-black/60 to-black/70 pointer-events-none"></div>
+    <!-- Simple dark slice for readability -->
+    <div class="absolute inset-0 bg-black/50 pointer-events-none"></div>
     } @else {
-    <!-- Same as Home Banner 2 exact colors --> 
-    <div class="absolute inset-0 bg-linear-to-r from-[#F47716] via-[#FFA52F] to-[#FFCB55] opacity-90 pointer-events-none"></div>
-
-    <!-- Dark slice on top to get the mobile darker look -->
-    <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
+    <!-- Orange base (Home Banner 2 colors) -->
+    <div class="absolute inset-0 bg-linear-to-r from-[#F47716] via-[#FFA52F] to-[#FFCB55] pointer-events-none"></div>
 
     <!-- Food / 3D Cart Illustration (Only shown if NO cover image exists) -->
-    <div class="absolute left-2 sm:left-6 md:left-14 bottom-0 h-full flex items-end pointer-events-none z-0">
-      <img src="/images/banner-3.png" alt="Illustration"
-        class="h-36 sm:h-48 md:h-60 object-contain" />
+    <div class="absolute left-2 sm:left-6 md:left-14 bottom-0 h-full flex items-end pointer-events-none">
+      <img src="/images/banner-3.png" alt="" class="h-45 md:h-64 object-contain" />
     </div>
+
+    <!-- Simple dark slice over base + illustration (mobile app look) -->
+    <div class="absolute inset-0 bg-black/18 pointer-events-none"></div>
     }
 
     <!-- Banner Content (Layered above illustration) -->
-    <div class="relative z-10 h-full flex flex-col justify-between p-5 sm:p-7 md:p-8">
+    <div class="relative z-10 flex flex-1 flex-col justify-between p-3 sm:p-7 md:p-8">
       <!-- Top Row: Admin Badge & iOS-Style Status Toggle -->
-      <div class="flex items-center justify-between w-full gap-3 flex-wrap">
+      <div class="flex items-center justify-between w-full gap-1 flex-wrap">
         <!-- Top Pill Badge -->
         <span
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-orange-100 bg-black/35 backdrop-blur-md border border-white/10 shadow-xs">
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-orange-100 bg-black/35 backdrop-blur-md border border-white/10 shadow-xs">
           <span class="material-symbols-sharp text-[15px]">storefront</span>
           <span>منيوحات - لوحة الإدارة</span>
         </span>
@@ -37,7 +36,15 @@
         <button type="button" (click)="toggleStatus()"
           class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/35 backdrop-blur-md border border-white/15 cursor-pointer"
           title="تغيير حالة المطعم">
-          <!-- Toggle Pill -->
+          <!-- Status Label & Indicator Dot (word first = right in RTL) -->
+          <span class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+            <span>{{ isRestaurantOpen() ? 'مفتوح الآن' : 'مغلق مؤقتاً' }}</span>
+            <span class="w-2 h-2 rounded-full"
+              [class.bg-emerald-400]="isRestaurantOpen()"
+              [class.bg-rose-400]="!isRestaurantOpen()"></span>
+          </span>
+
+          <!-- Toggle Pill (left) -->
           <div class="w-11 h-6 rounded-full p-0.5 flex items-center transition-colors"
             [class.bg-emerald-500]="isRestaurantOpen()"
             [class.justify-end]="isRestaurantOpen()"
@@ -45,21 +52,13 @@
             [class.justify-start]="!isRestaurantOpen()">
             <span class="w-5 h-5 rounded-full bg-white shadow-sm inline-block"></span>
           </div>
-
-          <!-- Status Label & Indicator Dot -->
-          <span class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
-            <span>{{ isRestaurantOpen() ? 'مفتوح الآن' : 'مغلق مؤقتاً' }}</span>
-            <span class="w-2 h-2 rounded-full"
-              [class.bg-emerald-400]="isRestaurantOpen()"
-              [class.bg-rose-400]="!isRestaurantOpen()"></span>
-          </span>
         </button>
       </div>
 
       <!-- Main Restaurant Info (Name, Location, Rating) -->
-      <div class="mt-4 sm:mt-auto text-right max-w-sm sm:max-w-md md:max-w-xl">
+      <div class="mt-4  text-right ">
         <!-- Restaurant Name (High contrast crisp white) -->
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-tight tracking-wide drop-shadow-sm">
+        <h1 class="text-2xl md:text-3xl font-black text-white leading-tight tracking-wide drop-shadow-sm">
           {{ restaurant().name }}
         </h1>
 
@@ -76,7 +75,7 @@
           <!-- Rating -->
           <div class="flex items-center gap-1.5 text-slate-200">
             <span class="text-orange-400 text-sm select-none">★</span>
-            <span class="font-bold text-white">{{ restaurant().rating }}</span>
+            <span class="font-semibold text-white">{{ restaurant().rating }}</span>
             <span class="text-slate-300 font-normal">({{ restaurant().reviewsCount }})</span>
           </div>
         </div>
@@ -84,46 +83,76 @@
     </div>
   </div>
 
-  <!-- Stat Summary Cards (2x2 on Mobile, 4 Cols on Desktop - Matching Mobile App Screenshot) -->
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-    @for (stat of stats(); track stat.id) {
-    <div
-      class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-xs flex flex-col justify-between min-h-[125px] sm:min-h-[135px]">
-      <!-- Top Row: Icon on Right, Badge on Left (in RTL) -->
-      <div class="flex items-start justify-between w-full">
-        <!-- Icon Square -->
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 {{ stat.iconBg }}">
-          <span class="material-symbols-sharp text-2xl">{{ stat.icon }}</span>
+  <!-- Stat Cards (2x2 on mobile, 4 in a row on desktop) -->
+  <div class="grid grid-cols-2 gap-4 lg:grid-cols-6 mb-6">
+    <!-- Total orders -->
+    <div style="--i: 0"
+      class="motion-stagger flex min-h-[120px] flex-col justify-between rounded-2xl border border-slate-100 bg-white p-3 shadow-2xs">
+      <div class="flex w-full items-start justify-between">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 bg-orange-50 text-orange-500">
+          <span class="material-symbols-sharp text-2xl">receipt_long</span>
         </div>
-
-        <!-- Badge (if present) -->
-        @if (stat.badge) {
-        <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-xs font-bold shrink-0"
-          [class.bg-emerald-50]="stat.badgeVariant === 'success'"
-          [class.text-emerald-600]="stat.badgeVariant === 'success'"
-          [class.border]="stat.badgeVariant === 'success'"
-          [class.border-emerald-100]="stat.badgeVariant === 'success'"
-          [class.bg-orange-50]="stat.badgeVariant === 'warning'"
-          [class.text-orange-600]="stat.badgeVariant === 'warning'"
-          [class.border]="stat.badgeVariant === 'warning'"
-          [class.border-orange-100]="stat.badgeVariant === 'warning'">
-          {{ stat.badge }}
-          @if (stat.badgeVariant === 'success') {
+        <span class="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-sm font-semibold text-emerald-600" dir="ltr">
           <span class="material-symbols-sharp text-xs leading-none">arrow_outward</span>
-          }
+          {{ statistics()?.salesGrowthPercentage ? '+' + statistics()?.salesGrowthPercentage + '%' : '0.0%' }}
         </span>
-        }
       </div>
-
-      <!-- Bottom Row: Title & Value -->
-      <div class="mt-3 text-right">
-        <p class="text-xs sm:text-sm font-medium text-slate-500 truncate">{{ stat.title }}</p>
-        <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
-          {{ stat.value }}
+      <div class="mt-1 flex items-center justify-between gap-2">
+        <p class="min-w-0 truncate text-slate-500">إجمالي الطلبات</p>
+        <p class="shrink-0 text-2xl text-slate-900">
+          <app-count-up [value]="statistics()?.totalOrders ?? 0" />
         </p>
       </div>
     </div>
-    }
+
+    <!-- New orders -->
+    <div style="--i: 1"
+      class="motion-stagger flex min-h-[120px] flex-col justify-between rounded-2xl border border-slate-100 bg-white p-3 shadow-2xs">
+      <div class="flex w-full items-start justify-between">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 bg-orange-50 text-orange-500">
+          <span class="material-symbols-sharp text-2xl">notifications_active</span>
+        </div>
+        <span class="inline-flex shrink-0 items-center rounded-lg border border-orange-100 bg-orange-50 px-2 py-0.5 text-sm font-semibold text-orange-600">جديد</span>
+      </div>
+      <div class="mt-1 flex items-center justify-between gap-2">
+        <p class="min-w-0 truncate text-slate-500">طلبات جديدة</p>
+        <p class="shrink-0 text-2xl text-slate-900">
+          <app-count-up [value]="statistics()?.newOrders ?? 0" />
+        </p>
+      </div>
+    </div>
+
+    <!-- Preparing -->
+    <div style="--i: 2"
+      class="motion-stagger flex min-h-[120px] flex-col justify-between rounded-2xl border border-slate-100 bg-white p-3 shadow-2xs">
+      <div class="flex w-full items-start justify-between">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 bg-slate-100 text-slate-600">
+          <span class="material-symbols-sharp text-2xl">soup_kitchen</span>
+        </div>
+      </div>
+      <div class="mt-1 flex items-center justify-between gap-2">
+        <p class="min-w-0 truncate text-slate-500">قيد التجهيز</p>
+        <p class="shrink-0 text-2xl text-slate-900">
+          <app-count-up [value]="statistics()?.preparingOrders ?? 0" />
+        </p>
+      </div>
+    </div>
+
+    <!-- Completed -->
+    <div style="--i: 3"
+      class="motion-stagger flex min-h-[120px] flex-col justify-between rounded-2xl border border-slate-100 bg-white p-3 shadow-2xs">
+      <div class="flex w-full items-start justify-between">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 bg-emerald-50 text-emerald-600">
+          <span class="material-symbols-sharp text-2xl">check_circle</span>
+        </div>
+      </div>
+      <div class="mt-1 flex items-center justify-between gap-2">
+        <p class="min-w-0 truncate text-slate-500">مكتملة</p>
+        <p class="shrink-0 text-2xl text-slate-900">
+          <app-count-up [value]="statistics()?.completedOrders ?? 0" />
+        </p>
+      </div>
+    </div>
   </div>
 
   <!-- Current Orders Section -->

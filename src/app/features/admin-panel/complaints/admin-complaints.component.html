@@ -148,13 +148,13 @@
               }
             } @else {
               @for (row of rows(); track row.complaint.id) {
-                <tr
+                <tr [style.--i]="$index"
                   (click)="openDetails(row)"
                   (keydown.enter)="openDetails(row)"
                   tabindex="0"
                   role="link"
                   [attr.aria-label]="'تفاصيل الشكوى ' + row.number"
-                  class="cursor-pointer outline-none transition-colors duration-150 hover:bg-orange-50/40 focus-visible:bg-orange-50/40"
+                  class="motion-stagger cursor-pointer outline-none transition-colors duration-150 hover:bg-orange-50/40 focus-visible:bg-orange-50/40"
                 >
                   <!-- Number -->
                   <td class="py-4 px-6 whitespace-nowrap">

@@ -5,7 +5,7 @@ import {
   provideBrowserGlobalErrorListeners
 } from '@angular/core';
 
-import { provideRouter } from '@angular/router';
+import { provideRouter, withViewTransitions } from '@angular/router';
 import { routes } from './app.routes';
 
 import {
@@ -16,6 +16,7 @@ import {
 import { authInterceptor } from './core/interceptors/auth-interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
 import { UserDataService } from './core/services/userData.service';
+import { onRouteViewTransition } from './core/animations/route-transition';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -25,7 +26,13 @@ export const appConfig: ApplicationConfig = {
       inject(UserDataService).loadUserData();
     }),
 
-    provideRouter(routes),
+    provideRouter(
+      routes,
+      withViewTransitions({
+        skipInitialTransition: true,
+        onViewTransitionCreated: onRouteViewTransition,
+      }),
+    ),
 
     provideHttpClient(
       withInterceptors([

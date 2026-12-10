@@ -10,7 +10,7 @@
       <div class="min-w-0">
         <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">الطلبات</h1>
         <p class="text-sm text-slate-400 mt-0.5">
-          عدد الطلبات: <span class="font-semibold text-slate-700">{{ itemsCount() }}</span>
+          عدد الطلبات: <app-count-up class="font-semibold text-slate-700" [value]="itemsCount()" />
         </p>
       </div>
     </div>
@@ -58,9 +58,18 @@
       <p class="text-sm text-slate-500">لا توجد طلبات حالياً</p>
     </div>
   } @else {
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
       @for (o of orders(); track o.id) {
-        <app-delivery-order-card [order]="o" />
+        <app-delivery-order-card
+          class="motion-stagger"
+          [style.--i]="$index"
+          [order]="o"
+          [drivers]="drivers()"
+          [driversLoading]="driversLoading()"
+          [driversError]="driversError()"
+          (driverAssigned)="onDriverAssigned($event)"
+          (retryDrivers)="loadDrivers()"
+        />
       }
     </div>
   }

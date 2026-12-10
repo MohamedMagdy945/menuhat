@@ -216,7 +216,7 @@
       <!-- Notifications Cards List -->
       <div class="space-y-3">
         @for (item of filteredNotifications(); track item.id) {
-          <app-notification-card
+          <app-notification-card class="motion-stagger" [style.--i]="$index"
             [item]="item"
             (markAsRead)="onMarkAsRead($event)"
             (deleteNotification)="onDeleteNotification($event)"

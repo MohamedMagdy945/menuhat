@@ -11,7 +11,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
-import { ConfirmModalComponent } from '../../modals/confirm-modal/confirm-modal.component';
+import { ConfirmModalComponent } from '../../../../../shared/components/confirm-modal/confirm-modal.component';
 import { RestaurantPageStore } from '../../restaurant-page.store';
 import { AdminCategoriesService } from '../../admin-categories.service';
 import { AdminCategory } from '../../models/admin-category.model';

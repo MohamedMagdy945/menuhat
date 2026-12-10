@@ -49,7 +49,7 @@
       <!-- Grouped Cards by Restaurant -->
       <div class="space-y-4  ">
         @for (group of groupedItems(); track group.menuId) {
-        <div class="bg-white  border   rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+        <div [style.--i]="$index" class="motion-stagger bg-white  border   rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
           <!-- Restaurant Header -->
           <div class="flex items-center justify-between px-4 py-3 bg-slate-100  border-slate-100">
             <div class="flex items-center gap-2.5">

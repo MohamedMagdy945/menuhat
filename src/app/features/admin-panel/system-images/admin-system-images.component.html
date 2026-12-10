@@ -95,8 +95,8 @@
       [class.opacity-60]="isLoading()"
     >
       @for (img of pageImages(); track img.id) {
-        <article
-          class="bg-white rounded-2xl border border-gray-50 shadow-xs overflow-hidden flex flex-col"
+        <article [style.--i]="$index"
+          class="motion-stagger bg-white rounded-2xl border border-gray-50 shadow-xs overflow-hidden flex flex-col"
         >
           <div class="h-36 bg-slate-100 flex items-center justify-center overflow-hidden">
             @if (img.photoUrl && !brokenPhotos().has(img.id)) {
@@ -185,11 +185,11 @@
 
   <!-- Excel import dialog -->
   @if (importOpen()) {
-    <div
+    <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
       class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
       (click)="closeImport()"
     >
-      <div
+      <div animate.enter="motion-modal-in" animate.leave="motion-modal-out"
         class="bg-white rounded-3xl border border-gray-100 shadow-xl p-6 sm:p-8 w-full max-w-lg space-y-5"
         (click)="$event.stopPropagation()"
         role="dialog"

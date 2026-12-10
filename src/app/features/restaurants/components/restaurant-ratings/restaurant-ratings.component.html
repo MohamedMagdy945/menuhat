@@ -17,8 +17,8 @@
   } @else {
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     @for (rating of ratings(); track rating.id) {
-    <div
-      class="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-[0_2px_10px_rgb(0,0,0,0.02)]">
+    <div [style.--i]="$index"
+      class="motion-stagger flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-[0_2px_10px_rgb(0,0,0,0.02)]">
       <!-- Header: User info (Right) and Rating (Left) -->
       <div class="flex items-start justify-between">
         <!-- User Info (Right) -->

@@ -1,0 +1,64 @@
+<div class="flex items-center gap-2 pb-2 border-b border-gray-100">
+  <span class="material-symbols-sharp text-[22px] text-orange-500">two_wheeler</span>
+  <h2 class="text-base font-bold text-slate-800">طريقة التوصيل</h2>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="طريقة التوصيل">
+  @for (method of methods(); track method.id) {
+    <button
+      type="button"
+      role="radio"
+      [attr.aria-checked]="methodId() === method.id"
+      (click)="methodId.set(method.id)"
+      [class]="
+        methodId() === method.id
+          ? 'border-orange-500 bg-orange-50/50 text-orange-600'
+          : 'border-gray-200 bg-white text-slate-600'
+      "
+      class="flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold cursor-pointer transition-colors text-right"
+    >
+      <span class="material-symbols-sharp text-xl leading-none shrink-0">
+        {{ methodId() === method.id ? 'radio_button_checked' : 'radio_button_unchecked' }}
+      </span>
+      <span>{{ method.name_ar || method.name }}</span>
+    </button>
+  }
+</div>
+
+@if (usesCompanies()) {
+  <div class="space-y-2" animate.enter="motion-fade-down" animate.leave="motion-fade-down-out">
+    <p class="text-sm font-semibold text-slate-700">شركات التوصيل المرتبطة *</p>
+    @if (companies().length) {
+      <div class="flex flex-wrap gap-2">
+        @for (company of companies(); track company.id) {
+          <button
+            type="button"
+            role="checkbox"
+            [attr.aria-checked]="isCompanySelected(company.id)"
+            (click)="toggleCompany(company.id)"
+            [class]="
+              isCompanySelected(company.id)
+                ? 'border-orange-500 bg-orange-500 text-white'
+                : 'border-gray-200 bg-white text-slate-600'
+            "
+            class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold cursor-pointer transition-colors"
+          >
+            <span class="material-symbols-sharp text-base leading-none">
+              {{ isCompanySelected(company.id) ? 'check' : 'add' }}
+            </span>
+            <span>{{ company.nameAr }}</span>
+          </button>
+        }
+      </div>
+    } @else {
+      <p
+        class="rounded-xl border border-dashed border-gray-200 py-4 text-center text-xs text-slate-400"
+      >
+        لا توجد شركات توصيل متاحة
+      </p>
+    }
+    @if (companiesError(); as err) {
+      <p class="text-xs text-red-500">{{ err }}</p>
+    }
+  </div>
+}

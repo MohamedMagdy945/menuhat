@@ -13,7 +13,6 @@ import { CommonModule, NgClass } from '@angular/common';
   standalone: true,
   imports: [CommonModule, NgClass],
   templateUrl: './side-drawer.component.html',
-  styleUrl: './side-drawer.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SideDrawerComponent {

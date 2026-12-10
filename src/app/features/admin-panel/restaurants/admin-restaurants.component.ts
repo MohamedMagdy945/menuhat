@@ -24,7 +24,7 @@ import { FormSelectComponent } from '../../../shared/components/form-select/form
 import { FormSelectOption } from '../../../shared/models/form-select-option.model';
 import { Router, RouterLink } from '@angular/router';
 import { AdminRestaurantCardComponent } from './components/restaurant-card/restaurant-card.component';
-import { ConfirmModalComponent } from './modals/confirm-modal/confirm-modal.component';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 
 const PAGE_SIZE = 20;
 

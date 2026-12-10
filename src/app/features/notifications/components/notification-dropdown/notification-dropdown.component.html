@@ -50,19 +50,19 @@
   <!-- Dropdown Panel -->
   @if (isOpen()) {
   <!-- Backdrop for mobile -->
-  <div
+  <div animate.enter="motion-fade-in" animate.leave="motion-fade-out"
     class="dropdown-backdrop fixed inset-0 z-40 bg-black/20 sm:hidden"
     (click)="closeDropdown()"
   ></div>
 
   <!-- Triangle Caret pointing to button -->
-  <div
+  <div animate.enter="motion-caret-in" animate.leave="motion-fade-out"
     class="dropdown-caret hidden sm:block"
     [class.is-mobile-header]="variant() === 'mobile-header'"
     aria-hidden="true"
   ></div>
 
-  <div
+  <div animate.enter="motion-dropdown-in" animate.leave="motion-dropdown-out"
     class="notification-dropdown-panel fixed sm:absolute inset-x-3 sm:inset-x-auto top-16 sm:top-full left-3 sm:left-0 right-3 sm:right-auto sm:mt-2 w-auto sm:w-96 rounded-2xl bg-white shadow-xl border border-gray-100 z-50 overflow-hidden text-right">
     <!-- Dropdown Header -->
     <div class="flex items-center justify-between px-4 py-3 bg-slate-50/90 border-b border-gray-100">

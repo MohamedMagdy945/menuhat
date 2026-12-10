@@ -12,7 +12,7 @@ import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
 import { AdminCategoriesService } from '../../../restaurants/admin-categories.service';
 import { AdminRestaurantsService } from '../../../restaurants/admin-restaurants.service';
 import { AdminRestaurantMediaFieldComponent } from '../../../restaurants/components/restaurant-media-field/restaurant-media-field.component';
-import { ConfirmModalComponent } from '../../../restaurants/modals/confirm-modal/confirm-modal.component';
+import { ConfirmModalComponent } from '../../../../../shared/components/confirm-modal/confirm-modal.component';
 import { AdminMenu } from '../../../restaurants/models/admin-menu.model';
 import { AdminProductsService } from '../../admin-products.service';
 import { AdminProductDetail } from '../../models/admin-product-detail.model';

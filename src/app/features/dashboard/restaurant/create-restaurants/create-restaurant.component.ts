@@ -13,6 +13,10 @@ import { CreateRestaurantRequest } from '../../../restaurants/models/create-rest
 import { ToastService } from '../../../../core/services/toast.service';
 import { DashboardService } from '../../dashboard/dashboard.service';
 import { UserDataService } from '../../../../core/services/userData.service';
+import {
+  RestaurantDeliveryFieldsComponent,
+  restaurantDeliveryValid,
+} from '../components/restaurant-delivery-fields/restaurant-delivery-fields.component';
 
 @Component({
   selector: 'app-create-restaurant',
@@ -23,7 +27,8 @@ import { UserDataService } from '../../../../core/services/userData.service';
     RouterModule,
     FormInputComponent,
     FormSelectComponent,
-    LoadingButtonComponent
+    LoadingButtonComponent,
+    RestaurantDeliveryFieldsComponent
   ],
   templateUrl: './create-restaurant.component.html',
   styleUrl: './create-restaurant.component.css',
@@ -41,6 +46,12 @@ export class CreateRestaurantComponent implements OnInit {
 
   form!: FormGroup;
   readonly isLoading = signal<boolean>(false);
+
+  // Delivery (edited by app-restaurant-delivery-fields): 1 own delivery, 2 company, 3 both
+  readonly deliveryMethodId = signal(1);
+  readonly selectedCompanyIds = signal<number[]>([]);
+  /** True once the owner tried to submit (shows the delivery company error). */
+  readonly submitted = signal(false);
 
   // Dropdown lists
   governorates: { value: string; label: string }[] = [];
@@ -357,7 +368,9 @@ export class CreateRestaurantComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid) {
+    this.submitted.set(true);
+    const deliveryValid = restaurantDeliveryValid(this.deliveryMethodId(), this.selectedCompanyIds());
+    if (this.form.invalid || !deliveryValid) {
       this.form.markAllAsTouched();
       this._toast.warning('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
       return;
@@ -383,7 +396,9 @@ export class CreateRestaurantComponent implements OnInit {
       fromTime: this.formatTimeString(raw.fromTimeString, '10:00:00'),
       toTime: this.formatTimeString(raw.toTimeString, '22:00:00'),
       notes: raw.notes || '',
-      isVisable: raw.isVisable ?? true
+      isVisable: raw.isVisable ?? true,
+      deliverymthod: this.deliveryMethodId(),
+      deliveryCompanyIds: this.deliveryMethodId() === 1 ? [] : this.selectedCompanyIds()
     };
 
     this._clientsMenuService.createRestaurant(payload).subscribe({

@@ -1,0 +1,132 @@
+@let o = order();
+<article
+  class="rounded-3xl bg-white p-5 shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-orange-500"
+  role="button"
+  tabindex="0"
+  [attr.aria-label]="'تأكيد توصيل الطلب #' + o.serial"
+  (click)="deliver.emit()"
+  (keydown.enter)="deliver.emit()"
+>
+  <!-- Header -->
+  <div class="flex items-start justify-between gap-3 pb-2">
+    <div class="min-w-0">
+      <h3 class="text-slate-900">
+        طلب <span>#{{ o.serial }}</span>
+      </h3>
+      @if (dateLabel()) {
+        <p class="mt-0.5 text-sm text-slate-400">{{ dateLabel() }}</p>
+      }
+      <span
+        class="mt-2 inline-flex items-center gap-1 rounded-full border border-cyan-200 bg-cyan-50 px-2.5 py-0.5 text-xs font-bold text-cyan-700"
+      >
+        <span class="material-symbols-sharp text-sm leading-none">moped</span>
+        في الطريق
+      </span>
+    </div>
+    <span
+      class="shrink-0 rounded-full bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-600"
+      title="إجمالي الطلب"
+      >{{ total() }}</span
+    >
+  </div>
+
+  <ul class="mt-2 space-y-2">
+    <!-- Pick-up: restaurant -->
+    <li class="flex items-center gap-3">
+      <span
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-500"
+      >
+        <span class="material-symbols-sharp icon-fill select-none leading-none">storefront</span>
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="text-xs text-slate-400">الاستلام من</p>
+        <p class="truncate text-slate-900">{{ o.clientName || o.clientNameEn || '—' }}</p>
+        @if (o.clientMenuAddress) {
+          <p class="truncate text-sm text-slate-400">{{ o.clientMenuAddress }}</p>
+        }
+      </div>
+      @if (restaurantMapUrl()) {
+        <a
+          [href]="restaurantMapUrl()"
+          target="_blank"
+          (click)="$event.stopPropagation()"
+          rel="noopener"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-slate-600"
+          title="موقع المطعم على الخريطة"
+          aria-label="موقع المطعم على الخريطة"
+        >
+          <span class="material-symbols-sharp text-lg">map</span>
+        </a>
+      }
+    </li>
+
+    <!-- Drop-off: customer -->
+    <li class="flex items-center gap-3">
+      <span
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-500"
+      >
+        <span class="material-symbols-sharp icon-fill select-none leading-none">location_on</span>
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="text-xs text-slate-400">التسليم إلى</p>
+        <p class="truncate text-slate-900">{{ o.userFullName || '—' }}</p>
+        @if (o.userAddress) {
+          <p class="truncate text-sm text-slate-400">{{ o.userAddress }}</p>
+        }
+      </div>
+      @if (customerMapUrl()) {
+        <a
+          [href]="customerMapUrl()"
+          target="_blank"
+          (click)="$event.stopPropagation()"
+          rel="noopener"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-slate-600"
+          title="موقع العميل على الخريطة"
+          aria-label="موقع العميل على الخريطة"
+        >
+          <span class="material-symbols-sharp text-lg">map</span>
+        </a>
+      }
+    </li>
+
+    @if (phones().length) {
+      <li class="flex items-center gap-3">
+        <span
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-500"
+        >
+          <span class="material-symbols-sharp icon-fill select-none leading-none">call</span>
+        </span>
+        <p class="flex min-w-0 flex-wrap items-center gap-x-2 text-slate-900" dir="ltr">
+          @for (p of phones(); track p; let last = $last) {
+            <a [href]="'tel:' + p" (click)="$event.stopPropagation()">{{ p }}</a>
+            @if (!last) {
+              <span class="text-slate-300">|</span>
+            }
+          }
+        </p>
+      </li>
+    }
+  </ul>
+
+  <!-- Delivery fee -->
+  <div class="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-orange-50 px-4 py-3">
+    <span class="flex items-center gap-2 text-slate-900">
+      <span class="material-symbols-sharp select-none leading-none text-orange-500">payments</span>
+      قيمة خدمة التوصيل
+    </span>
+    @if (deliveryFee(); as fee) {
+      <span class="text-orange-600">{{ fee }}</span>
+    } @else {
+      <span class="text-sm text-slate-400">غير محددة</span>
+    }
+  </div>
+
+  <!-- Action: the order is still on its way until the driver confirms -->
+  <div
+    class="mt-3 flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-orange-500 text-sm font-bold text-white"
+    aria-hidden="true"
+  >
+    <span class="material-symbols-sharp text-lg leading-none">where_to_vote</span>
+    تأكيد تسليم الطلب
+  </div>
+</article>

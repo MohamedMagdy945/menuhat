@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { AdminDashboardService } from './admin-dashboard.service';
 import { AdminTopVisitedRestaurantComponent } from './components/top-visited-restaurant/top-visited-restaurant.component';
+import { CountUpComponent } from '../../../shared/components/count-up/count-up.component';
 import { AdminStatCard } from './models/admin-stat-card.model';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [DecimalPipe, AdminTopVisitedRestaurantComponent],
+  imports: [CountUpComponent, AdminTopVisitedRestaurantComponent],
   templateUrl: './admin-dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

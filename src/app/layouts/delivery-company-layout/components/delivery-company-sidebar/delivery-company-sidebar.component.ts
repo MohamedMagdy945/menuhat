@@ -41,21 +41,33 @@ export class DeliveryCompanySidebarComponent {
       .toUpperCase(),
   );
 
-  /** The profile (GET /DeliveryCompany/profile) exists for companies only, not drivers. */
-  readonly navItems = computed<SidebarNavItem[]>(() => [
-    { id: 'orders', label: 'الطلبات', icon: 'receipt_long', route: '/delivery-company/orders' },
-    { id: 'delivery', label: 'المناديب', icon: 'moped', route: '/delivery-company/delivery' },
-    ...(this.session()?.kind === 'company'
+  /** A driver only has طلباتي; a company has its orders, drivers and profile. */
+  readonly navItems = computed<SidebarNavItem[]>(() =>
+    this.session()?.kind === 'driver'
       ? [
+          {
+            id: 'my-orders',
+            label: 'طلباتي',
+            icon: 'assignment',
+            route: '/delivery-company/my-orders',
+          },
+        ]
+      : [
+          {
+            id: 'orders',
+            label: 'الطلبات',
+            icon: 'receipt_long',
+            route: '/delivery-company/orders',
+          },
+          { id: 'delivery', label: 'المناديب', icon: 'moped', route: '/delivery-company/delivery' },
           {
             id: 'profile',
             label: 'الملف الشخصي',
             icon: 'account_circle',
             route: '/delivery-company/profile',
           },
-        ]
-      : []),
-  ]);
+        ],
+  );
 
   close(): void {
     this.closed.emit();

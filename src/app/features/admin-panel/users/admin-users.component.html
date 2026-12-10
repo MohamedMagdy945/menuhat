@@ -55,7 +55,7 @@
           type="button"
           (click)="setType(option.id)"
           [attr.aria-pressed]="userTypeId() === option.id"
-          class="px-4 py-2 rounded-full border text-sm font-semibold whitespace-nowrap cursor-pointer"
+          class="px-4 py-2 rounded-full border text-sm font-semibold whitespace-nowrap cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-200"
           [class]="
             userTypeId() === option.id
               ? 'bg-orange-500 border-orange-500 text-white shadow-[0_2px_8px_rgba(249,115,22,0.35)]'
@@ -138,13 +138,13 @@
           </thead>
           <tbody>
             @for (row of rows(); track row.id) {
-              <tr
+              <tr [style.--i]="$index"
                 (click)="openUser(row.id)"
                 (keydown.enter)="openUser(row.id)"
                 tabindex="0"
                 role="link"
                 [attr.aria-label]="'عرض تفاصيل ' + row.name"
-                class=" cursor-pointer outline-none transition-colors duration-150 hover:bg-orange-50/40 focus-visible:bg-orange-50/40"
+                class="motion-stagger  cursor-pointer outline-none transition-colors duration-150 hover:bg-orange-50/40 focus-visible:bg-orange-50/40"
               >
                 <!-- Avatar + name -->
                 <td class="px-4 py-3">

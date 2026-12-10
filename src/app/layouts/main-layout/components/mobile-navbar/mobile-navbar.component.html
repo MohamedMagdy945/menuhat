@@ -180,14 +180,14 @@
       <!-- Dropdown Popup above the Mobile Navbar -->
       @if (isAccountOpen()) {
         <!-- Backdrop to close on tap outside -->
-        <div
+        <div animate.enter="motion-fade-in" animate.leave="motion-fade-out"
           class="fixed inset-0 z-40 bg-black/15 backdrop-blur-[1px]"
           (click)="closeAccountDropdown()"
         ></div>
 
         <!-- Dropdown Menu Wrapper -->
-        <div
-          class="absolute left-0 bottom-[calc(100%+14px)] w-60 z-50 text-right animate-mobile-dropdown select-none"
+        <div animate.enter="motion-dropup-in" animate.leave="motion-dropup-out"
+          class="absolute left-0 bottom-[calc(100%+14px)] w-60 z-50 text-right select-none"
           dir="rtl"
           (click)="$event.stopPropagation()"
         >

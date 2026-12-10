@@ -183,7 +183,7 @@
   @if (!isLoading()) {
   <div class="space-y-3">
     @for (prod of filteredProducts(); track prod.id) {
-    <div class="bg-white rounded-2xl border border-gray-100 p-2 sm:p-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div [style.--i]="$index" class="motion-stagger bg-white rounded-2xl border border-gray-100 p-2 sm:p-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
 
       <!-- Right Column: Image + Info -->
       <div class="flex items-start gap-3.5 sm:gap-4 flex-1">

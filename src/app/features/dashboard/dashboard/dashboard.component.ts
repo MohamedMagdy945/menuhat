@@ -2,13 +2,14 @@ import { Component, inject, ChangeDetectionStrategy, OnInit, computed } from '@a
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { DashboardOrderSectionComponent } from './components/dashboard-order-section/dashboard-order-section.component';
+import { CountUpComponent } from '../../../shared/components/count-up/count-up.component';
 import { DashboardService } from './dashboard.service';
 import { environment } from '../../../core/environments/environment';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, DashboardOrderSectionComponent],
+  imports: [CommonModule, DashboardOrderSectionComponent, CountUpComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,7 +45,8 @@ export class DashboardComponent implements OnInit {
         coverUrl: this.resolveImageUrl(data.restaurant.coverUrl),
         profileUrl: this.resolveImageUrl(data.restaurant.profileUrl),
         visitsCount: data.restaurant.visitsCount || 0,
-        backgroundColor: (data.restaurant as any)?.backgroundColor || (data.restaurant as any)?.bgColor || null,
+        backgroundColor:
+          (data.restaurant as any)?.backgroundColor || (data.restaurant as any)?.bgColor || null,
       };
     }
     return {
@@ -61,48 +63,7 @@ export class DashboardComponent implements OnInit {
     };
   });
 
-  readonly stats = computed(() => {
-    const data = this.dashboardData();
-    const st = data?.statistics;
-    return [
-      {
-        id: 'total',
-        title: 'إجمالي الطلبات',
-        value: st?.totalOrders?.toString() ?? '0',
-        badge: st?.salesGrowthPercentage ? `+${st.salesGrowthPercentage}%` : '0.0%',
-        badgeVariant: 'success',
-        icon: 'receipt_long',
-        iconBg: 'bg-orange-50 text-orange-500',
-      },
-      {
-        id: 'new',
-        title: 'طلبات جديدة',
-        value: st?.newOrders?.toString() ?? '0',
-        badge: 'جديد',
-        badgeVariant: 'warning',
-        icon: 'notifications_active',
-        iconBg: 'bg-orange-50 text-orange-500',
-      },
-      {
-        id: 'preparing',
-        title: 'قيد التجهيز',
-        value: st?.preparingOrders?.toString() ?? '0',
-        badge: null,
-        badgeVariant: 'default',
-        icon: 'soup_kitchen',
-        iconBg: 'bg-slate-100 text-slate-600',
-      },
-      {
-        id: 'completed',
-        title: 'مكتملة',
-        value: st?.completedOrders?.toString() ?? '0',
-        badge: null,
-        badgeVariant: 'default',
-        icon: 'check_circle',
-        iconBg: 'bg-emerald-50 text-emerald-600',
-      },
-    ];
-  });
+  readonly statistics = computed(() => this.dashboardData()?.statistics);
 
   readonly orders = this.dashboardService.orders;
 

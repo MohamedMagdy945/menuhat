@@ -1,9 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -17,9 +15,6 @@ import { LoadingButtonComponent } from '../../../../shared/components/loading-bu
 import { CartService } from '../../../cart/cart.service';
 import { AddToCartProduct } from '../../models/add-to-cart-product.model';
 
-/** Must match the leave animation duration in add-to-cart-sheet.component.css. */
-const LEAVE_MS = 180;
-
 /**
  * Add-to-cart bottom sheet (dialog on desktop): pick a size, set the quantity, see the total and
  * add to the cart (with a toast). Keep it in the template and drive it with `[open]`.
@@ -29,7 +24,6 @@ const LEAVE_MS = 180;
   selector: 'app-add-to-cart-sheet',
   imports: [DecimalPipe, RouterLink, LoadingButtonComponent],
   templateUrl: './add-to-cart-sheet.component.html',
-  styleUrl: './add-to-cart-sheet.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'close()' },
 })
@@ -43,12 +37,9 @@ export class AddToCartSheetComponent {
   readonly added = output<void>();
   readonly closed = output<void>();
 
-  /** In the DOM (stays true while the leave animation runs). */
-  readonly rendered = signal(false);
-  readonly closing = signal(false);
   readonly isAdding = signal(false);
 
-  /** Product shown — frozen while closing so the sheet doesn't go blank. */
+  /** Product shown — frozen once closed so the leaving sheet doesn't go blank. */
   readonly shown = linkedSignal<AddToCartProduct | null, AddToCartProduct | null>({
     source: () => (this.open() ? this.product() : null),
     computation: (source, previous) => source ?? previous?.value ?? null,
@@ -73,26 +64,6 @@ export class AddToCartSheetComponent {
   readonly unitPrice = computed(() => this.selectedSize()?.price ?? this.shown()?.price ?? 0);
   readonly totalPrice = computed(() => this.unitPrice() * this.quantity());
 
-  private _leaveTimer?: ReturnType<typeof setTimeout>;
-
-  constructor() {
-    effect(() => {
-      const open = this.open();
-      clearTimeout(this._leaveTimer);
-      if (open) {
-        this.closing.set(false);
-        this.rendered.set(true);
-      } else if (this.rendered()) {
-        this.closing.set(true);
-        this._leaveTimer = setTimeout(() => {
-          this.rendered.set(false);
-          this.closing.set(false);
-        }, LEAVE_MS);
-      }
-    });
-    inject(DestroyRef).onDestroy(() => clearTimeout(this._leaveTimer));
-  }
-
   selectSize(id: number): void {
     this.selectedSizeId.set(id);
   }
@@ -106,7 +77,7 @@ export class AddToCartSheetComponent {
   }
 
   close(): void {
-    if (this.open() && !this.closing() && !this.isAdding()) this.closed.emit();
+    if (this.open() && !this.isAdding()) this.closed.emit();
   }
 
   addToCart(): void {

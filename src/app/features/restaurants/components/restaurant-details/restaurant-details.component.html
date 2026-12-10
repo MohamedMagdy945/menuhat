@@ -5,7 +5,7 @@
   {{ errorMessage() }}
 </p>
 } @else if (restaurantData(); as data) {
-<div class="mx-auto px-3 sm:px-4 pt-4 md:px-8 max-w-350">
+<div class="motion-fade-up mx-auto px-3 sm:px-4 pt-4 md:px-8 max-w-350">
   <!-- =========================
          Restaurant Hero Card
     ========================== -->
@@ -256,7 +256,7 @@
       @if (menuItems().length > 0) {
       <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7">
         @for (item of menuItems(); track item.product.id) {
-        <app-restaurant-menu-item-card [item]="item.product"> </app-restaurant-menu-item-card>
+        <app-restaurant-menu-item-card class="motion-stagger" [style.--i]="$index" [item]="item.product"> </app-restaurant-menu-item-card>
         }
       </div>
       } @else {
@@ -286,7 +286,7 @@
       } @else if (popularProducts()?.length) {
       <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7">
         @for (product of popularProducts(); track product.id) {
-        <app-restaurant-menu-item-card [item]="product"></app-restaurant-menu-item-card>
+        <app-restaurant-menu-item-card class="motion-stagger" [style.--i]="$index" [item]="product"></app-restaurant-menu-item-card>
         }
       </div>
       } @else {

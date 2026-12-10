@@ -166,7 +166,7 @@
       [class.opacity-60]="isLoading()"
     >
       @for (row of rows(); track row.menu.menuId) {
-        <app-admin-restaurant-card
+        <app-admin-restaurant-card class="motion-stagger" [style.--i]="$index"
           [row]="row"
           [deleting]="deletingId() === row.menu.menuId"
           (edit)="openEdit($event)"

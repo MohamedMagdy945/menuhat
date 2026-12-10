@@ -15,7 +15,7 @@ import { SearchInputComponent } from '../../../shared/components/search-input/se
 import { resolveAdminFileUrl } from '../utils/admin-file-url';
 import { AdminCategoriesService } from '../restaurants/admin-categories.service';
 import { AdminRestaurantsService } from '../restaurants/admin-restaurants.service';
-import { ConfirmModalComponent } from '../restaurants/modals/confirm-modal/confirm-modal.component';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { AdminProductsService } from './admin-products.service';
 import { AdminProductTableComponent } from './components/product-table/product-table.component';
 import { AdminProduct } from './models/admin-product.model';

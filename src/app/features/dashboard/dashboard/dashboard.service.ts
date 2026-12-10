@@ -8,6 +8,7 @@ import { OrderCardData } from '../orders/models/order-card-data.model';
 import { OwnerOrderDetails } from '../orders/models/owner-order-details.model';
 import { OrderItemDetail } from '../orders/models/order-item-detail.model';
 import { DashboardResponse } from './models/dashboard-response.model';
+import { formatRelativeDate } from '../../../shared/utils/relative-date';
 
 @Injectable({
   providedIn: 'root',
@@ -176,32 +177,7 @@ export class DashboardService {
   }
 
   private formatOrderTime(raw: string | undefined): string {
-    if (!raw) return 'الآن';
-    try {
-      const d = new Date(raw);
-      if (isNaN(d.getTime())) return raw;
-      const today = new Date();
-      const isToday =
-        d.getFullYear() === today.getFullYear() &&
-        d.getMonth() === today.getMonth() &&
-        d.getDate() === today.getDate();
-
-      const hours = d.getHours();
-      const mins = d.getMinutes().toString().padStart(2, '0');
-      const period = hours >= 12 ? 'م' : 'ص';
-      const h = (hours % 12 || 12).toString().padStart(2, '0');
-      const timeStr = `${h}:${mins} ${period}`;
-
-      if (isToday) {
-        return `اليوم، ${timeStr}`;
-      }
-      const year = d.getFullYear();
-      const month = (d.getMonth() + 1).toString().padStart(2, '0');
-      const day = d.getDate().toString().padStart(2, '0');
-      return `${year}/${month}/${day} ، ${timeStr}`;
-    } catch {
-      return raw;
-    }
+    return formatRelativeDate(raw);
   }
 
   private resolveOrdersPageStatus(statusId?: number, statusName?: string): { label: string; color: string } {
@@ -266,21 +242,7 @@ export class DashboardService {
   }
 
   private formatOrderCardDate(raw: string | undefined): string {
-    if (!raw) return 'الآن';
-    try {
-      const d = new Date(raw);
-      if (isNaN(d.getTime())) return raw;
-      const year = d.getFullYear();
-      const month = (d.getMonth() + 1).toString().padStart(2, '0');
-      const day = d.getDate().toString().padStart(2, '0');
-      const hours = d.getHours();
-      const mins = d.getMinutes().toString().padStart(2, '0');
-      const period = hours >= 12 ? 'م' : 'ص';
-      const h = (hours % 12 || 12).toString().padStart(2, '0');
-      return `${year}/${month}/${day} ، ${h}:${mins} ${period}`;
-    } catch {
-      return raw;
-    }
+    return formatRelativeDate(raw);
   }
 
   private resolveOrderStatus(statusId?: number, statusName?: string): { label: string; color: string } {
@@ -378,6 +340,15 @@ export class DashboardService {
     );
   }
 
+  /** The owner's restaurant id (`restaurant.id` of GET /Dashboard), loading it if needed. */
+  resolveRestaurantId(): Observable<number | null> {
+    const cached = this.dashboardData()?.restaurant?.id;
+    if (cached) return of(cached);
+    return this.getDashboard().pipe(
+      map((res) => Number((res?.data ?? res)?.restaurant?.id) || null),
+    );
+  }
+
   loadDashboard(): void {
     this.isLoadingDashboard.set(true);
     this.dashboardError.set(null);
@@ -472,9 +443,9 @@ export class DashboardService {
   receiveOrder(orderId: number | string): Observable<any> {
     this.orderActionInProgress.set(true);
     const cleanId = orderId.toString().replace(/^#/, '').trim();
-    const body = { id: cleanId, menuOrderId: cleanId, orderId: cleanId };
+    const url = `${DASHBOARD_API_ENDPOINTS.receiveOwnerOrder}/${encodeURIComponent(cleanId)}`;
 
-    return this._http.post<any>(DASHBOARD_API_ENDPOINTS.receiveOwnerOrder, body).pipe(
+    return this._http.post<any>(url, null).pipe(
       tap({
         next: () => {
           this.orderActionInProgress.set(false);
@@ -578,6 +549,7 @@ export class DashboardService {
         unitPrice: p,
         totalPrice: t,
         image: this.resolveImageUrl(product.photoURL ?? det.photoURL ?? det.image),
+        additions: [],
       };
     });
 

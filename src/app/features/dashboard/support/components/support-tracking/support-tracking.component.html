@@ -19,7 +19,7 @@
       <!-- Table Body -->
       <tbody class="divide-y divide-gray-100">
         @for (item of complaints(); track item.id + '-' + item.code) {
-          <tr class="transition-none">
+          <tr [style.--i]="$index" class="motion-stagger transition-none">
 
             <!-- 1. رقم الشكوى (#IC-1042 Badge) -->
             <td class="py-4 px-6 whitespace-nowrap">
@@ -153,11 +153,11 @@
 
 <!-- Details Modal -->
 @if (isDetailsModalOpen() && selectedComplaint()) {
-  <div
+  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
     class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
     (click)="closeDetails()"
   >
-    <div
+    <div animate.enter="motion-modal-in" animate.leave="motion-modal-out"
       class="bg-white rounded-3xl border border-gray-100 shadow-xl p-6 sm:p-8 w-full max-w-lg space-y-5 select-none"
       (click)="$event.stopPropagation()"
     >

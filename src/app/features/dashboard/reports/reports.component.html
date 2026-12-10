@@ -207,7 +207,7 @@
     @if (!isLoading()) {
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
       @for (item of dailyReportItems(); track item.id) {
-      <app-report-item-card [item]="item" />
+      <app-report-item-card class="motion-stagger" [style.--i]="$index" [item]="item" />
       } @empty {
       <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-gray-100 shadow-xs space-y-2">
         <span class="material-symbols-sharp text-4xl text-slate-300">receipt_long</span>

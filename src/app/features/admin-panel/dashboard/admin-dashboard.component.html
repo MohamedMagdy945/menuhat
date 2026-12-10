@@ -45,7 +45,7 @@
     <!-- All stat tiles -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       @for (card of cards; track card.key) {
-        <div class="bg-white rounded-2xl p-5 flex items-center gap-4 shadow-xs">
+        <div [style.--i]="$index" class="motion-stagger bg-white rounded-2xl p-5 flex items-center gap-4 shadow-xs">
           <div
             class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
             [class]="card.iconClasses"
@@ -58,7 +58,7 @@
               <span class="mt-1.5 block h-7 w-16 rounded-lg bg-slate-100 animate-pulse"></span>
             } @else {
               <p class="text-2xl font-semibold text-slate-800">
-                {{ valueOf(card) | number }}
+                <app-count-up [value]="valueOf(card)" />
               </p>
             }
           </div>

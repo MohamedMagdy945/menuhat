@@ -1,4 +1,4 @@
-<div class="space-y-4 max-w-6xl pt-12 lg:pt-0">
+<div class="motion-reveal space-y-4 max-w-6xl pt-12 lg:pt-0">
   @if (isLoading()) {
     <div class="h-40 animate-pulse rounded-3xl border border-slate-100 bg-white"></div>
     <div class="h-72 animate-pulse rounded-3xl border border-slate-100 bg-white"></div>
@@ -145,7 +145,7 @@
 </div>
 
 @if (preview(); as p) {
-  <div
+  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
     class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-slate-900/80 p-4"
     (click)="preview.set(null)"
   >

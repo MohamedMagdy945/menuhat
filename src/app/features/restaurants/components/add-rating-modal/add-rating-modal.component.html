@@ -1,5 +1,5 @@
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" id="modalOverlay">
-  <div class="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl" dir="rtl">
+<div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" id="modalOverlay">
+  <div animate.enter="motion-modal-in" animate.leave="motion-modal-out" class="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl" dir="rtl">
     <!-- Close Button -->
     <button class="absolute top-4 left-4 text-gray-400 text-2xl" id="closeBtn" aria-label="إغلاق" (click)="closeModal()">&times;</button>
 

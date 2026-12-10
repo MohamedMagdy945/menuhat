@@ -81,7 +81,7 @@
       [class.opacity-60]="isLoading()"
     >
       @for (row of tiles(); track row.id) {
-        <article class="bg-white rounded-2xl shadow-xs overflow-hidden flex flex-col">
+        <article [style.--i]="$index" class="motion-stagger bg-white rounded-2xl shadow-xs overflow-hidden flex flex-col">
           <!-- Photo + order badge -->
           <a
             [routerLink]="row.openLink"

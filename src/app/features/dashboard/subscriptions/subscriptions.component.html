@@ -1,0 +1,218 @@
+<div class="space-y-6 max-w-6xl">
+  <!-- Header -->
+  <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3.5 min-w-0">
+      <div
+        class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+      >
+        <span class="material-symbols-sharp text-2xl text-orange-500">workspace_premium</span>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">الاشتراكات</h1>
+        <p class="text-sm text-slate-400 mt-0.5">اختر الباقة المناسبة لمطعمك</p>
+      </div>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="h-28 animate-pulse rounded-2xl border border-gray-100 bg-white"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="h-64 animate-pulse rounded-2xl border border-gray-100 bg-white"></div>
+      }
+    </div>
+  } @else if (hasError()) {
+    <div
+      class="flex flex-col items-center gap-3 rounded-2xl border border-gray-100 bg-white py-14 text-center"
+    >
+      <span class="material-symbols-sharp text-4xl text-red-400">error</span>
+      <p class="text-sm text-slate-500">تعذر تحميل بيانات الاشتراك</p>
+      <button
+        type="button"
+        (click)="load()"
+        class="cursor-pointer rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white"
+      >
+        إعادة المحاولة
+      </button>
+    </div>
+  } @else {
+    <!-- Current status -->
+    @let i = info();
+    <section class="motion-reveal rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+      @switch (state()) {
+        @case ('subscriber') {
+          <div class="flex flex-wrap items-center gap-4">
+            <span
+              class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"
+            >
+              <span class="material-symbols-sharp text-2xl">verified</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-slate-900">أنت مشترك في باقة {{ i?.licenseTypeName }}</p>
+              <p class="mt-0.5 text-sm text-slate-400">
+                @if (subscribeDate()) {
+                  من {{ subscribeDate() }}
+                }
+                @if (expireDate()) {
+                  — ينتهي في {{ expireDate() }}
+                }
+              </p>
+            </div>
+            <span
+              class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-600"
+              >اشتراك فعال</span
+            >
+          </div>
+        }
+        @case ('pending') {
+          <div class="flex flex-wrap items-center gap-4">
+            <span
+              class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"
+            >
+              <span class="material-symbols-sharp text-2xl">hourglass_top</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-slate-900">
+                طلب اشتراك في باقة {{ i?.licenseTypeName || '—' }}
+              </p>
+              <p class="mt-0.5 text-sm text-slate-400">
+                سيتم تفعيل الاشتراك بعد مراجعة الإدارة للطلب
+              </p>
+            </div>
+            <span
+              class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold text-sky-600"
+              >{{ i?.statusName || 'قيد المراجعة' }}</span
+            >
+          </div>
+        }
+        @case ('trial') {
+          <div class="flex flex-wrap items-center gap-4">
+            <span
+              class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
+            >
+              <span class="material-symbols-sharp text-2xl">timer</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-slate-900">أنت الآن في الفترة التجريبية المجانية</p>
+              <p class="mt-0.5 text-sm text-slate-400">
+                اشترك قبل انتهاء الفترة التجريبية لتستمر خدماتك دون توقف
+              </p>
+            </div>
+            <div class="text-center rounded-2xl bg-orange-50 px-4 py-2">
+              <p class="text-2xl font-bold text-orange-600 leading-none">
+                {{ i?.freeTrialDaysLeft ?? 0 }}
+              </p>
+              <p class="mt-1 text-xs font-semibold text-orange-500">يوم متبقي</p>
+            </div>
+          </div>
+        }
+        @default {
+          <div class="flex flex-wrap items-center gap-4">
+            <span
+              class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0"
+            >
+              <span class="material-symbols-sharp text-2xl">block</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-slate-900">لا يوجد اشتراك فعال</p>
+              <p class="mt-0.5 text-sm text-slate-400">اختر باقة بالأسفل لإرسال طلب اشتراك</p>
+            </div>
+          </div>
+        }
+      }
+    </section>
+
+    <!-- Plans -->
+    @if (!cards().length) {
+      <p
+        class="rounded-2xl border border-dashed border-gray-200 bg-white py-10 text-center text-sm text-slate-400"
+      >
+        لا توجد باقات متاحة حالياً
+      </p>
+    } @else {
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+        @for (plan of cards(); track plan.id) {
+          <article
+            class="motion-stagger relative flex flex-col rounded-2xl border bg-white p-5 shadow-xs"
+            [style.--i]="$index"
+            [class]="
+              isCurrentPlan(plan)
+                ? 'border-emerald-300'
+                : plan.isBest
+                  ? 'border-orange-300'
+                  : 'border-gray-100'
+            "
+          >
+            @if (isCurrentPlan(plan)) {
+              <span
+                class="absolute -top-3 right-5 rounded-full bg-emerald-500 px-3 py-0.5 text-xs font-bold text-white"
+                >باقتك</span
+              >
+            } @else if (plan.isBest) {
+              <span
+                class="absolute -top-3 right-5 rounded-full bg-orange-500 px-3 py-0.5 text-xs font-bold text-white"
+                >الأوفر</span
+              >
+            }
+
+            <h2 class="text-lg font-bold text-slate-900">{{ plan.licenseTypeName }}</h2>
+            <p class="text-sm text-slate-400">
+              {{ plan.months === 1 ? 'شهر واحد' : plan.months + ' شهور' }}
+            </p>
+
+            <p class="mt-4 flex items-baseline gap-1">
+              <span class="text-3xl font-bold text-orange-500">{{
+                plan.price | number: '1.0-2'
+              }}</span>
+              <span class="text-sm font-semibold text-orange-400">ج.م</span>
+            </p>
+            @if (plan.months > 1) {
+              <p class="mt-1 text-xs text-slate-400">
+                ≈ {{ plan.monthlyPrice | number: '1.0-0' }} ج.م / شهر
+              </p>
+            }
+
+            <div class="mt-3 min-h-7">
+              @if (plan.savingPercent > 0) {
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-600"
+                >
+                  <span class="material-symbols-sharp text-sm leading-none">savings</span>
+                  وفر {{ plan.savingPercent }}%
+                </span>
+              }
+            </div>
+
+            <button
+              type="button"
+              (click)="choosePlan(plan)"
+              [disabled]="!canRequest()"
+              class="mt-5 h-11 w-full rounded-xl text-sm font-bold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              [class]="
+                plan.isBest
+                  ? 'bg-orange-500 text-white'
+                  : 'bg-white border border-gray-200 text-slate-700'
+              "
+            >
+              {{ isCurrentPlan(plan) ? 'باقتك الحالية' : 'اشترك الآن' }}
+            </button>
+          </article>
+        }
+      </div>
+    }
+  }
+
+  <app-confirm-modal
+    [open]="!!selectedPlan()"
+    title="تأكيد طلب الاشتراك"
+    [message]="confirmMessage()"
+    [subject]="selectedPlan()?.licenseTypeName ?? ''"
+    subjectIcon="workspace_premium"
+    confirmText="إرسال الطلب"
+    icon="workspace_premium"
+    variant="primary"
+    [loading]="isRequesting()"
+    (confirmed)="confirmRequest()"
+    (cancelled)="cancelRequest()"
+  />
+</div>

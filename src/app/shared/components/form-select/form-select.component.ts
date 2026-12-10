@@ -7,15 +7,10 @@ import {
   inject,
   input,
   output,
-  OnInit,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import {
-  ControlValueAccessor,
-  NgControl,
-  FormsModule,
-} from '@angular/forms';
+import { ControlValueAccessor, NgControl, FormsModule } from '@angular/forms';
 import { FormSelectOption } from '../../models/form-select-option.model';
 @Component({
   selector: 'app-form-select',
@@ -25,7 +20,7 @@ import { FormSelectOption } from '../../models/form-select-option.model';
   styleUrl: './form-select.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FormSelectComponent implements ControlValueAccessor, OnInit, AfterViewInit {
+export class FormSelectComponent implements ControlValueAccessor, AfterViewInit {
   readonly label = input<string>('');
   readonly placeholder = input<string>('');
   readonly id = input<string>('');
@@ -38,7 +33,16 @@ export class FormSelectComponent implements ControlValueAccessor, OnInit, AfterV
   readonly change = output<Event>();
 
   value: any = '';
-  disabled = false;
+  /** Disabled by the form control (FormControl.disable()). */
+  private controlDisabled = false;
+
+  /**
+   * The `[disabled]` input is read live (not only at init), so a select disabled while its
+   * options load (or until a parent choice is made) becomes usable again.
+   */
+  get disabled(): boolean {
+    return this.disabledInput() || this.controlDisabled;
+  }
 
   public readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly cdr = inject(ChangeDetectorRef);
@@ -50,12 +54,6 @@ export class FormSelectComponent implements ControlValueAccessor, OnInit, AfterV
   constructor() {
     if (this.ngControl) {
       this.ngControl.valueAccessor = this;
-    }
-  }
-
-  ngOnInit(): void {
-    if (this.disabledInput()) {
-      this.disabled = true;
     }
   }
 
@@ -122,7 +120,7 @@ export class FormSelectComponent implements ControlValueAccessor, OnInit, AfterV
   }
 
   setDisabledState(isDisabled: boolean): void {
-    this.disabled = isDisabled;
+    this.controlDisabled = isDisabled;
     this.cdr.markForCheck();
   }
 
@@ -132,7 +130,7 @@ export class FormSelectComponent implements ControlValueAccessor, OnInit, AfterV
 
     // Preserve original option value type (number, string, etc.)
     const matched = this.options().find(
-      (opt: any) => String(opt.value ?? opt.id ?? '') === String(rawVal)
+      (opt: any) => String(opt.value ?? opt.id ?? '') === String(rawVal),
     );
 
     this.value = matched ? (matched.value ?? matched.id) : rawVal;

@@ -5,7 +5,9 @@
 >
   @for (toast of toastService.toasts(); track toast.id) {
     <div
-      class="toast-slide-up pointer-events-auto relative w-full overflow-hidden rounded-2xl border bg-white p-3.5 shadow-2xl transition-all duration-300"
+      animate.enter="motion-toast-in"
+      animate.leave="motion-toast-out"
+      class="pointer-events-auto relative w-full overflow-hidden rounded-2xl border bg-white p-3.5 shadow-2xl"
       [class.border-emerald-200]="toast.type === 'success'"
       [class.border-rose-200]="toast.type === 'error'"
       [class.border-amber-200]="toast.type === 'warning'"

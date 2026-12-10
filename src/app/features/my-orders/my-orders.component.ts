@@ -13,14 +13,19 @@ import { CommonDateService } from '../../core/common-data/common-date';
 import { OrderItemCardComponent } from './components/order-item-card/order-item-card.component';
 import { OrderDetailsComponent } from './components/order-details/order-details.component';
 import { FilterTab } from './models/filter-tab.model';
+import { OrderCardSkeletonComponent } from '../../shared/skeleton/order-card-skeleton/order-card-skeleton.component';
+
 @Component({
   selector: 'app-my-orders',
-  imports: [CommonModule, OrderItemCardComponent, OrderDetailsComponent],
+  imports: [CommonModule, OrderItemCardComponent, OrderDetailsComponent, OrderCardSkeletonComponent],
   templateUrl: './my-orders.component.html',
   styleUrl: './my-orders.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyOrdersComponent implements OnInit {
+  /** Placeholder cards shown while orders load. */
+  readonly skeletons = [1, 2, 3, 4, 5];
+
   private readonly cartService = inject(CartService);
   private readonly commonDataService = inject(CommonDateService);
 

@@ -3,7 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { USER_TYPES } from '../../../../../core/constants/user-types.constants';
 import { ToastService } from '../../../../../core/services/toast.service';
-import { ConfirmModalComponent } from '../../../restaurants/modals/confirm-modal/confirm-modal.component';
+import { ConfirmModalComponent } from '../../../../../shared/components/confirm-modal/confirm-modal.component';
 import { RestaurantOrdersSectionComponent } from '../../../restaurants/components/restaurant-orders-section/restaurant-orders-section.component';
 import { AdminMenu } from '../../../restaurants/models/admin-menu.model';
 import { AdminDetailSection } from '../../../restaurants/models/admin-detail-section.model';

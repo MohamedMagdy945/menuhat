@@ -21,6 +21,11 @@ export class CommonDateService {
     return this._HttpClient.get<DropdownItem[]>(`${environment.apiUrl}/CommonData/FillOrderStatusDropdown`);
   }
 
+  /** Owner/menu order statuses: 1 pending, 2 preparing, 3 out for delivery, 4 completed, 5 rejected, 6 cancelled. */
+  getMenuOrderStatuses(): Observable<DropdownItem[]> {
+    return this._HttpClient.get<DropdownItem[]>(`${environment.apiUrl}/CommonData/FillMenuOrderStatusDropdown`);
+  }
+
   getOrderTypes(): Observable<DropdownItem[]> {
     return this._HttpClient.get<DropdownItem[]>(`${environment.apiUrl}/CommonData/FillOrderTypesDropdown`);
   }

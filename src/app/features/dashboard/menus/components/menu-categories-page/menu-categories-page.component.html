@@ -61,7 +61,7 @@
     <!-- Cards List -->
     <div class="space-y-3">
       @for (cat of mainCategories(); track cat.id) {
-      <div class="bg-white rounded-2xl border border-gray-100 p-4 flex items-center justify-between">
+      <div [style.--i]="$index" class="motion-stagger bg-white rounded-2xl border border-gray-100 p-4 flex items-center justify-between">
         <!-- Right: Category Icon/Image & Name (in RTL) -->
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center shrink-0 overflow-hidden border border-orange-100/50">
@@ -124,8 +124,8 @@
 
   <!-- Add Category Modal -->
   @if (showAddModal()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir="rtl">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
+  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir="rtl">
+    <div animate.enter="motion-modal-in" animate.leave="motion-modal-out" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-gray-100 pb-3">
         <h3 class="text-base font-semibold text-slate-900">إضافة قسم رئيسي جديد</h3>
         <button
@@ -189,8 +189,8 @@
 
   <!-- Edit Category Modal -->
   @if (showEditModal()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir="rtl">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
+  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir="rtl">
+    <div animate.enter="motion-modal-in" animate.leave="motion-modal-out" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-gray-100 pb-3">
         <h3 class="text-base font-semibold text-slate-900">تعديل القسم الرئيسي</h3>
         <button
@@ -252,8 +252,8 @@
 
   <!-- Delete Confirmation Modal -->
   @if (showDeleteModal() && selectedCategory()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir="rtl">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4">
+  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir="rtl">
+    <div animate.enter="motion-modal-in" animate.leave="motion-modal-out" class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4">
       <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto">
         <span class="material-symbols-sharp text-2xl">delete</span>
       </div>

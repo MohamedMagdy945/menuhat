@@ -19,9 +19,9 @@
   <!-- Free Horizontal Scroll with Tailwind Widths (w-52 on mobile, w-56 on sm, w-60 on md) -->
   <app-carousel class="mt-2 block w-full" gap="14">
     @for (item of items(); track item.mostrequestesId) {
-      <app-home-menu-item-card
+      <app-home-menu-item-card [style.--i]="$index"
         [menuItem]="item"
-        class="w-49 md:w-50 shrink-0"
+        class="motion-stagger w-49 md:w-50 shrink-0"
       />
     }
   </app-carousel>

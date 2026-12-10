@@ -1,7 +1,7 @@
 <div class="w-full flex items-center justify-center py-2">
   <!-- Centered Login Card -->
   <div
-    class="relative z-10 mx-auto flex w-full max-w-114 flex-col rounded-3xl bg-white shadow-xs bg-green p-4"
+    class="relative z-10 mx-auto flex w-full max-w-110 flex-col rounded-3xl bg-white shadow-sm bg-green p-4"
   >
     <!-- Brand Header -->
     <div class="flex flex-col items-center text-center">
@@ -57,7 +57,7 @@
       <!-- Error Message Banner (Under Password Field) -->
       @if (errorMessage()) {
         <div
-          class="login-error-alert -mt-1 mb-4 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50/90 px-3.5 py-3 text-red-700"
+          class="motion-fade-down -mt-1 mb-4 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50/90 px-3.5 py-3 text-red-700"
           role="alert"
         >
           <span class="material-symbols-sharp shrink-0 select-none text-[20px] text-red-500">
@@ -81,11 +81,11 @@
     </form>
 
     <!-- Account types: icon cards (customer sign-up / restaurant owner / delivery company) -->
-    <div class="mt-5 grid grid-cols-3 gap-2.5">
+    <div class="mt-5 grid grid-cols-3 gap-2">
       <a
         [routerLink]="['/send-otp']"
         [queryParams]="{ role: 'customer' }"
-        class="flex flex-col items-center justify-center gap-1 rounded-3xl border border-slate-100 bg-white py-1 text-center p-1"
+        class="flex flex-col items-center justify-center gap-1 rounded-3xl border border-slate-100 bg-white  text-center p-2"
       >
         <span
           class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 text-orange-500"
@@ -99,7 +99,7 @@
       <a
         [routerLink]="['/send-otp']"
         [queryParams]="{ role: 'owner' }"
-        class="flex flex-col items-center justify-center gap-1 rounded-3xl border border-slate-100 bg-white py-1 text-center p-1"
+        class="flex flex-col items-center justify-center gap-1 rounded-3xl border border-slate-100 bg-white  text-center p-2"
       >
         <span
           class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 text-orange-500"
@@ -112,7 +112,7 @@
 
       <a
         routerLink="/login-delivery-company"
-        class="flex flex-col items-center justify-center gap-1 rounded-3xl border border-slate-100 bg-white text-center p-1"
+        class="flex flex-col items-center justify-center gap-1 rounded-3xl border border-slate-100 bg-white text-center p-2"
       >
         <span
           class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 text-orange-500"

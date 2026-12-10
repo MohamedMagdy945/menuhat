@@ -1,0 +1,307 @@
+<div class="space-y-6 max-w-4xl">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3.5">
+      <div
+        class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+      >
+        <span class="material-symbols-sharp text-2xl text-orange-500">edit_note</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            تعديل البيانات الأساسية
+          </h1>
+          @if (serial()) {
+            <span
+              class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100 shrink-0"
+              dir="ltr"
+            >
+              #{{ serial() }}
+            </span>
+          }
+        </div>
+        <p class="text-sm text-slate-400 mt-0.5">بيانات المطعم والموقع ومواعيد العمل والتوصيل</p>
+      </div>
+    </div>
+
+    <a
+      [routerLink]="backLink"
+      class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs w-fit"
+    >
+      <span class="material-symbols-sharp text-base text-slate-500">arrow_forward</span>
+      <span>رجوع</span>
+    </a>
+  </div>
+
+  @if (isLoading()) {
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-14 text-center space-y-3">
+      <div
+        class="w-10 h-10 border-[3px] border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"
+      ></div>
+      <p class="text-sm font-semibold text-slate-500">جاري تحميل بيانات المطعم...</p>
+    </div>
+  } @else if (loadFailed()) {
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-10 text-center space-y-3">
+      <span class="material-symbols-sharp text-4xl text-slate-300">error</span>
+      <p class="text-sm font-semibold text-slate-600">تعذر تحميل بيانات المطعم</p>
+      <button
+        type="button"
+        (click)="loadRestaurant()"
+        class="bg-orange-500 text-white font-bold text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+      >
+        إعادة المحاولة
+      </button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" class="space-y-5 motion-reveal">
+      <!-- 1. Basic info -->
+      <section class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-4">
+        <div class="flex items-center gap-2 pb-2 border-b border-gray-100">
+          <span class="material-symbols-sharp text-[22px] text-orange-500">store</span>
+          <h2 class="text-base font-bold text-slate-800">البيانات الأساسية</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <app-form-input
+            formControlName="clientName"
+            label="اسم المطعم (بالعربية) *"
+            placeholder="مثال: مطعم بيت المندي"
+            [customErrors]="errors.clientName"
+          >
+            <span input-icon class="material-symbols-sharp text-[20px]">storefront</span>
+          </app-form-input>
+
+          <app-form-input
+            formControlName="clientName_En"
+            label="اسم المطعم (بالإنجليزية)"
+            placeholder="Beit Al-Mandi"
+            dir="ltr"
+          >
+            <span input-icon class="material-symbols-sharp text-[20px]">translate</span>
+          </app-form-input>
+
+          <app-form-select
+            formControlName="fieldId"
+            label="نشاط المطعم *"
+            placeholder="اختر نشاط المطعم"
+            [options]="fieldOptions()"
+            [customErrors]="errors.fieldId"
+          />
+
+          <app-form-select
+            formControlName="orderConditionId"
+            label="شروط الطلب *"
+            placeholder="اختر شروط الطلب"
+            [options]="orderConditionOptions()"
+            [customErrors]="errors.orderConditionId"
+          />
+        </div>
+      </section>
+
+      <!-- 2. Location -->
+      <section class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-4">
+        <div class="flex items-center gap-2 pb-2 border-b border-gray-100">
+          <span class="material-symbols-sharp text-[22px] text-orange-500">location_on</span>
+          <h2 class="text-base font-bold text-slate-800">الموقع والعنوان</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <app-form-select
+            formControlName="governmentId"
+            label="المحافظة *"
+            placeholder="اختر المحافظة"
+            [options]="governmentOptions()"
+            [customErrors]="errors.governmentId"
+            (selectionChange)="onGovernmentChange($event)"
+          />
+
+          <app-form-select
+            formControlName="cityId"
+            label="المدينة *"
+            [placeholder]="isLoadingCities() ? 'جاري تحميل المدن...' : 'اختر المدينة'"
+            [options]="cityOptions()"
+            [customErrors]="errors.cityId"
+          />
+
+          <app-form-input
+            formControlName="address"
+            label="العنوان بالتفصيل (بالعربية) *"
+            placeholder="مثال: شارع النصر، أمام البنك الأهلي"
+            [customErrors]="errors.address"
+          >
+            <span input-icon class="material-symbols-sharp text-[20px]">home_pin</span>
+          </app-form-input>
+
+          <app-form-input
+            formControlName="address_En"
+            label="العنوان (بالإنجليزية)"
+            placeholder="Al-Nasr St, Near National Bank"
+            dir="ltr"
+          >
+            <span input-icon class="material-symbols-sharp text-[20px]">signpost</span>
+          </app-form-input>
+
+          <app-form-input
+            formControlName="latitude"
+            label="خط العرض (Latitude)"
+            placeholder="30.0444"
+            dir="ltr"
+            [customErrors]="errors.coordinate"
+          >
+            <span input-icon class="material-symbols-sharp text-[20px]">explore</span>
+          </app-form-input>
+
+          <app-form-input
+            formControlName="longitude"
+            label="خط الطول (Longitude)"
+            placeholder="31.2357"
+            dir="ltr"
+            [customErrors]="errors.coordinate"
+          >
+            <span input-icon class="material-symbols-sharp text-[20px]">explore</span>
+          </app-form-input>
+        </div>
+      </section>
+
+      <!-- 3. Hours, notes, visibility -->
+      <section class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-4">
+        <div class="flex items-center gap-2 pb-2 border-b border-gray-100">
+          <span class="material-symbols-sharp text-[22px] text-orange-500">schedule</span>
+          <h2 class="text-base font-bold text-slate-800">مواعيد العمل والملاحظات</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <app-form-input
+            formControlName="fromTime"
+            label="من الساعة *"
+            type="time"
+            [customErrors]="errors.time"
+          >
+            <span input-icon class="material-symbols-sharp text-[20px]">alarm</span>
+          </app-form-input>
+
+          <app-form-input
+            formControlName="toTime"
+            label="إلى الساعة *"
+            type="time"
+            [customErrors]="errors.time"
+          >
+            <span input-icon class="material-symbols-sharp text-[20px]">alarm_on</span>
+          </app-form-input>
+        </div>
+
+        <div>
+          <label for="restaurant-notes" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            نبذة أو ملاحظات عن المطعم
+          </label>
+          <textarea
+            id="restaurant-notes"
+            formControlName="notes"
+            rows="3"
+            placeholder="مثال: مطعم متخصص في المشويات مع خدمة توصيل سريعة..."
+            class="w-full resize-none rounded-xl border border-gray-200 bg-slate-50 p-3.5 text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-orange-500 focus:bg-white"
+          ></textarea>
+        </div>
+
+        <label
+          class="inline-flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-slate-700 select-none"
+        >
+          <input
+            type="checkbox"
+            formControlName="isVisable"
+            class="h-4 w-4 rounded border-gray-300 accent-orange-500 cursor-pointer"
+          />
+          <span>إظهار المطعم للعملاء</span>
+        </label>
+      </section>
+
+      <!-- 4. Delivery -->
+      <section class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5">
+        <app-restaurant-delivery-fields
+          [(methodId)]="deliveryMethodId"
+          [(companyIds)]="selectedCompanyIds"
+          [showErrors]="submitted()"
+        />
+      </section>
+
+      <!-- 5. Media -->
+      <section class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-4">
+        <div class="flex items-center gap-2 pb-2 border-b border-gray-100">
+          <span class="material-symbols-sharp text-[22px] text-orange-500">photo_library</span>
+          <h2 class="text-base font-bold text-slate-800">الشعار والغلاف والمنيو</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          @for (card of fileCards; track card.kind) {
+            <div
+              class="flex flex-col items-center p-3 rounded-xl border border-gray-200 bg-slate-50/50 text-center gap-2"
+            >
+              <div
+                class="h-24 w-full rounded-xl border border-gray-200 overflow-hidden bg-white flex items-center justify-center"
+              >
+                @if (preview(card.kind); as src) {
+                  <img [src]="src" [alt]="card.title" class="h-full w-full object-cover" />
+                } @else {
+                  <span class="material-symbols-sharp text-3xl text-slate-300">{{
+                    card.icon
+                  }}</span>
+                }
+              </div>
+
+              <div class="flex flex-col">
+                <span class="font-semibold text-slate-800 text-xs">{{ card.title }}</span>
+                <span class="text-[10px] text-slate-400">{{ card.hint }}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label
+                  [for]="'restaurant-file-' + card.kind"
+                  class="bg-white border border-gray-200 text-slate-700 font-semibold text-[11px] px-3 py-1 rounded-lg cursor-pointer"
+                >
+                  {{ preview(card.kind) ? 'تغيير' : 'رفع' }}
+                </label>
+                @if (files()[card.kind].picked) {
+                  <button
+                    type="button"
+                    (click)="undoFile(card.kind)"
+                    class="bg-red-50 text-red-500 rounded-lg px-3 py-1 text-[11px] font-semibold cursor-pointer"
+                  >
+                    تراجع
+                  </button>
+                }
+              </div>
+
+              <input
+                [id]="'restaurant-file-' + card.kind"
+                type="file"
+                accept="image/*"
+                class="hidden"
+                (change)="onFileSelected(card.kind, $event)"
+              />
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Save bar -->
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center gap-3">
+        <a
+          [routerLink]="backLink"
+          class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-5 h-12 rounded-2xl cursor-pointer flex items-center justify-center"
+        >
+          إلغاء
+        </a>
+        <div class="flex-1">
+          <app-loading-button
+            type="submit"
+            text="حفظ التعديلات"
+            loadingText="جاري الحفظ..."
+            [loading]="isSaving()"
+            [showArrow]="false"
+          />
+        </div>
+      </div>
+    </form>
+  }
+</div>

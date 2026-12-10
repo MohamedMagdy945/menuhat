@@ -1,28 +1,44 @@
 import {
-  Component, ChangeDetectionStrategy, inject, OnInit, signal, computed
+  Component,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  computed,
 } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { OrderCardComponent } from './components/order-card/order-card.component';
 import { OrderDetailsComponent } from './components/order-details/order-details.component';
 import { AcceptOrderModalComponent } from './components/accept-order-modal/accept-order-modal.component';
 import { RejectOrderModalComponent } from './components/reject-order-modal/reject-order-modal.component';
+import { OwnerOrderCardSkeletonComponent } from './components/order-card-skeleton/order-card-skeleton.component';
 import { OrderCardData } from './models/order-card-data.model';
-import { OrderTab } from './models/order-tab.model';
+import { OrderFilter } from './models/order-filter.model';
+import { OrdersQuery } from './models/orders-query.model';
 import { OrdersService } from './services/orders.service';
+import { RestaurantDeliveryService } from './services/restaurant-delivery.service';
+import { ReceiveOrderRequest } from './models/receive-order-request.model';
+import { ToastService } from '../../../core/services/toast.service';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 
 const PAGE_SIZE = 16;
+const SEARCH_DEBOUNCE_MS = 400;
 
 @Component({
   selector: 'app-orders',
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink,
     OrderCardComponent,
     OrderDetailsComponent,
     AcceptOrderModalComponent,
     RejectOrderModalComponent,
+    OwnerOrderCardSkeletonComponent,
+    ConfirmModalComponent,
   ],
   templateUrl: './orders.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,7 +46,10 @@ const PAGE_SIZE = 16;
 export class OrdersComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly ordersService = inject(OrdersService);
+  private readonly toast = inject(ToastService);
+  protected readonly delivery = inject(RestaurantDeliveryService);
 
   readonly isLoading = this.ordersService.isLoading;
   readonly isLoadingOrder = this.ordersService.isLoadingOrder;
@@ -40,61 +59,50 @@ export class OrdersComponent implements OnInit {
   readonly activeOrderId = signal<string | number | null>(null);
   readonly currentPage = signal(1);
   readonly pageSize = PAGE_SIZE;
+  /** Placeholder cards shown while orders load. */
+  readonly skeletons = [1, 2, 3, 4, 5, 6];
 
-  // Filter Signals matching mobile app design
+  // Filters (sent to the server)
+  /** What the user is typing; `searchQuery` follows it after a short pause. */
+  readonly searchInput = signal<string>('');
   readonly searchQuery = signal<string>('');
-  readonly selectedTab = signal<OrderTab>('all');
+  readonly selectedFilter = signal<OrderFilter>('all');
+  readonly statuses = this.ordersService.statuses;
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Modals state
   readonly selectedOrderForAccept = signal<OrderCardData | null>(null);
   readonly selectedOrderForReject = signal<OrderCardData | null>(null);
-
-  // Independent orders signal from OrdersService
-  readonly allOrders = this.ordersService.orders;
-
-  // Filtered orders according to tab and search
-  readonly filteredOrders = computed<OrderCardData[]>(() => {
-    let list = this.allOrders();
-    const tab = this.selectedTab();
-    const q = this.searchQuery().trim().toLowerCase().replace(/^#/, '');
-
-    // 1. Filter by Tab
-    if (tab === 'today') {
-      list = list.filter((o) => this.isToday(o.createdAt));
-    } else if (tab === 'pending') {
-      list = list.filter((o) => o.isPending || o.statusId === 1 || o.statusLabel?.includes('انتظار'));
-    } else if (tab === 'preparing') {
-      list = list.filter((o) => o.statusId === 2 || o.statusLabel?.includes('تحضير') || o.statusLabel?.includes('تجهيز') || o.statusLabel?.includes('طريق'));
-    } else if (tab === 'completed') {
-      list = list.filter((o) => o.statusId === 3 || o.statusId === 4 || o.statusLabel?.includes('مكتمل'));
-    } else if (tab === 'rejected') {
-      list = list.filter((o) => o.statusId === 5 || o.statusLabel?.includes('مرفوض') || o.statusLabel?.includes('ملغي'));
-    }
-
-    // 2. Filter by Search Query
-    if (q) {
-      list = list.filter((o) => {
-        const orderNum = (o.orderNumber || '').toLowerCase().replace(/^#/, '');
-        const idStr = (o.id || '').toString().toLowerCase();
-        const customer = (o.customerName || '').toLowerCase();
-        const phone = (o.phone || '').toLowerCase();
-        return (
-          orderNum.includes(q) ||
-          idStr.includes(q) ||
-          customer.includes(q) ||
-          phone.includes(q)
-        );
-      });
-    }
-
-    return [...list].sort((a: OrderCardData, b: OrderCardData) => this.compareOrdersDesc(a, b));
+  /** Order waiting for the "تم الشحن" confirmation. */
+  readonly shipOrderId = signal<string | number | null>(null);
+  readonly shipOrderLabel = computed(() => {
+    const id = this.shipOrderId();
+    if (id === null) return '';
+    const card = this.allOrders().find((o) => o.id.toString() === id.toString());
+    const code = card?.orderNumber ?? this.currentOrder()?.orderCode ?? '#' + id;
+    return 'طلب ' + code;
+  });
+  /** Delivery orders (type 1, or unknown type) need a delivery cost or company on accept. */
+  readonly acceptIsDelivery = computed(() => {
+    const typeId = this.selectedOrderForAccept()?.orderTypeId;
+    return typeId ? typeId === 1 : true;
   });
 
-  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredOrders().length / this.pageSize)));
+  // Current page of orders (already filtered + paged by the server)
+  readonly allOrders = this.ordersService.orders;
+  readonly pagedOrders = this.allOrders;
+  readonly totalCount = this.ordersService.totalCount;
+  readonly totalPages = this.ordersService.totalPages;
 
-  readonly pagedOrders = computed<OrderCardData[]>(() => {
-    const start = (this.currentPage() - 1) * this.pageSize;
-    return this.filteredOrders().slice(start, start + this.pageSize);
+  private readonly query = computed<OrdersQuery>(() => {
+    const filter = this.selectedFilter();
+    return {
+      page: this.currentPage(),
+      pageSize: this.pageSize,
+      search: this.searchQuery(),
+      status: typeof filter === 'number' ? filter : null,
+      today: filter === 'today',
+    };
   });
 
   readonly pages = computed<number[]>(() => {
@@ -108,12 +116,23 @@ export class OrdersComponent implements OnInit {
     return range;
   });
 
+  constructor() {
+    // Reload whenever page / search / filter changes; switchMap drops stale responses.
+    toObservable(this.query)
+      .pipe(
+        switchMap((q) => this.ordersService.getAllOrders(q)),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
+    this.destroyRef.onDestroy(() => this.clearSearchTimer());
+  }
+
   ngOnInit(): void {
-    // 1. Fetch orders independently (GetOrdersOfMenusByUId with Bearer token)
-    this.ordersService.getOrdersOfMenusByUId().subscribe();
+    // 1. Status filter chips (orders themselves load from the query stream above)
+    this.ordersService.loadStatuses();
 
     // 2. Listen to route params: /dashboard/orders/:id
-    this.route.paramMap.subscribe((params) => {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const idParam = params.get('id');
       if (idParam) {
         this.activeOrderId.set(idParam);
@@ -124,14 +143,29 @@ export class OrdersComponent implements OnInit {
     });
   }
 
-  setTab(tab: OrderTab): void {
-    this.selectedTab.set(tab);
+  setFilter(filter: OrderFilter): void {
+    this.selectedFilter.set(filter);
     this.currentPage.set(1);
   }
 
   onSearch(query: string): void {
-    this.searchQuery.set(query);
+    this.searchInput.set(query);
+    this.clearSearchTimer();
+    if (!query.trim()) {
+      this.applySearch('');
+      return;
+    }
+    this.searchTimer = setTimeout(() => this.applySearch(query), SEARCH_DEBOUNCE_MS);
+  }
+
+  private applySearch(query: string): void {
+    this.searchQuery.set(query.trim());
     this.currentPage.set(1);
+  }
+
+  private clearSearchTimer(): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = null;
   }
 
   acceptOrder(orderId: string | number): void {
@@ -148,21 +182,31 @@ export class OrdersComponent implements OnInit {
             status: this.currentOrder()!.statusLabel,
             statusLabel: this.currentOrder()!.statusLabel,
             statusColor: '',
+            orderTypeId: this.currentOrder()!.orderTypeId,
           }
         : null);
 
     if (target) {
+      this.delivery.load();
       this.selectedOrderForAccept.set(target);
     } else {
       this.ordersService.receiveOrder(orderId).subscribe();
     }
   }
 
-  confirmAccept(data: { deliveryFee?: number }): void {
+  confirmAccept(request: ReceiveOrderRequest): void {
     const order = this.selectedOrderForAccept();
-    if (!order) return;
-    this.ordersService.receiveOrder(order.id).subscribe();
-    this.selectedOrderForAccept.set(null);
+    if (!order || this.actionInProgress()) return;
+    this.ordersService.receiveOrder(order.id, request).subscribe({
+      next: () => {
+        this.selectedOrderForAccept.set(null);
+        this.toast.success('تم قبول الطلب');
+      },
+      error: (err) => {
+        console.error('[Orders] Receive failed:', err);
+        this.toast.error(err?.error?.message || 'تعذر قبول الطلب، حاول مرة أخرى');
+      },
+    });
   }
 
   closeAcceptModal(): void {
@@ -200,6 +244,29 @@ export class OrdersComponent implements OnInit {
     this.selectedOrderForReject.set(null);
   }
 
+  askShip(orderId: string | number): void {
+    if (!this.actionInProgress()) this.shipOrderId.set(orderId);
+  }
+
+  closeShip(): void {
+    if (!this.actionInProgress()) this.shipOrderId.set(null);
+  }
+
+  confirmShip(): void {
+    const id = this.shipOrderId();
+    if (id === null || this.actionInProgress()) return;
+    this.ordersService.shipOrder(id).subscribe({
+      next: () => {
+        this.shipOrderId.set(null);
+        this.toast.success('تم شحن الطلب وهو الآن في الطريق');
+      },
+      error: (err) => {
+        console.error('[Orders] Ship failed:', err);
+        this.toast.error(err?.error?.message || 'تعذر تحديث حالة الطلب، حاول مرة أخرى');
+      },
+    });
+  }
+
   closeRejectModal(): void {
     this.selectedOrderForReject.set(null);
   }
@@ -229,44 +296,5 @@ export class OrdersComponent implements OnInit {
 
   printOrder(): void {
     window.print();
-  }
-
-  private isToday(dateStr?: string): boolean {
-    if (!dateStr) return false;
-    try {
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return false;
-      const today = new Date();
-      return (
-        d.getFullYear() === today.getFullYear() &&
-        d.getMonth() === today.getMonth() &&
-        d.getDate() === today.getDate()
-      );
-    } catch {
-      return false;
-    }
-  }
-
-  private parseTimestamp(dateStr?: string): number {
-    if (!dateStr) return 0;
-    const direct = new Date(dateStr).getTime();
-    if (!isNaN(direct) && direct > 0) return direct;
-    const withT = new Date(dateStr.replace(' ', 'T')).getTime();
-    if (!isNaN(withT) && withT > 0) return withT;
-    return 0;
-  }
-
-  private compareOrdersDesc(a: OrderCardData, b: OrderCardData): number {
-    const timeA = this.parseTimestamp(a.createdAt);
-    const timeB = this.parseTimestamp(b.createdAt);
-    if (timeA && timeB && timeA !== timeB) {
-      return timeB - timeA;
-    }
-    const idA = Number(a.id);
-    const idB = Number(b.id);
-    if (!isNaN(idA) && !isNaN(idB)) {
-      return idB - idA;
-    }
-    return 0;
   }
 }

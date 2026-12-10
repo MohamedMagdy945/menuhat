@@ -24,7 +24,7 @@
   <!-- Restaurants Grid -->
   <div class="grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
     @for (restaurant of restaurants(); track restaurant.id) {
-      <app-restaurant-card [restaurant]="restaurant" />
+      <app-restaurant-card class="motion-stagger" [style.--i]="$index" [restaurant]="restaurant" />
     }
   </div>
 

@@ -1,12 +1,15 @@
-@if (rendered()) {
+@if (open()) {
   @if (shown(); as p) {
     <div
-      class="cs-backdrop fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
-      [class.cs-closing]="closing()"
+      class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
+      animate.enter="motion-fade-in"
+      animate.leave="motion-backdrop-out"
       (click)="close()"
     >
       <div
-        class="cs-panel bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-xl px-5 pt-3 pb-6 sm:p-6 text-right"
+        class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-xl px-5 pt-3 pb-6 sm:p-6 text-right"
+        animate.enter="motion-dialog-in"
+        animate.leave="motion-dialog-out"
         (click)="$event.stopPropagation()"
         role="dialog"
         aria-modal="true"

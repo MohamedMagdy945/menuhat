@@ -1,12 +1,29 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { OrderCardData } from '../../models/order-card-data.model';
 
+/** Card's start-border color per status id — same hues as the status pills (OrdersService). */
+const STATUS_ACCENTS: Record<number, string> = {
+  1: 'border-s-amber-400',
+  2: 'border-s-sky-400',
+  3: 'border-s-cyan-400',
+  4: 'border-s-emerald-400',
+  5: 'border-s-rose-400',
+  6: 'border-s-slate-300',
+};
+
+/**
+ * One order in the owner's order list.
+ * One grid, each piece rendered once: a stacked 2-column card below lg,
+ * one row of fixed columns on lg+ (so all cards line up like a table).
+ * Clicking the card opens the order; قبول / رفض (pending orders) and تم الشحن
+ * (accepted, status 2) don't.
+ */
 @Component({
   selector: 'app-order-card',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink, DecimalPipe],
   templateUrl: './order-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -15,6 +32,18 @@ export class OrderCardComponent {
 
   readonly onAccept = output<string | number>();
   readonly onReject = output<string | number>();
+  /** "تم الشحن" — POST /MenusOrders/Deliver/{id}. */
+  readonly onShip = output<string | number>();
+
+  /** Accepted and being prepared (status 2): can be marked as shipped. */
+  readonly canShip = computed(() => !this.order().isPending && this.order().statusId === 2);
+
+  readonly accentClass = computed(() => {
+    const o = this.order();
+    return o.isPending
+      ? STATUS_ACCENTS[1]
+      : (STATUS_ACCENTS[o.statusId ?? 0] ?? 'border-s-slate-200');
+  });
 
   handleAccept(event: Event): void {
     event.stopPropagation();
@@ -27,5 +56,10 @@ export class OrderCardComponent {
     event.preventDefault();
     this.onReject.emit(this.order().id);
   }
-}
 
+  handleShip(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    this.onShip.emit(this.order().id);
+  }
+}

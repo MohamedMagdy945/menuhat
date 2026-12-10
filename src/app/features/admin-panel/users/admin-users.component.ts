@@ -20,7 +20,7 @@ import {
 } from './admin-user-type.constants';
 import { ToastService } from '../../../core/services/toast.service';
 import { SearchInputComponent } from '../../../shared/components/search-input/search-input.component';
-import { ConfirmModalComponent } from '../restaurants/modals/confirm-modal/confirm-modal.component';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { resolveAdminFileUrl } from '../utils/admin-file-url';
 import { AdminUsersService } from './admin-users.service';
 import { AdminUser } from './models/admin-user.model';

@@ -196,6 +196,17 @@
         </section>
 
         <!-- =================================================================== -->
+        <!-- Section 4: Delivery method (deliverymthod / deliveryCompanyIds)     -->
+        <!-- =================================================================== -->
+        <section>
+          <app-restaurant-delivery-fields
+            [(methodId)]="deliveryMethodId"
+            [(companyIds)]="selectedCompanyIds"
+            [showErrors]="submitted()"
+          />
+        </section>
+
+        <!-- =================================================================== -->
         <!-- Visual Media Section: Logo, Cover & Menu Image (Original Style)     -->
         <!-- =================================================================== -->
         <section class="space-y-4">
@@ -347,8 +358,8 @@
 
   <!-- Success Response Modal / Overlay -->
   @if (responseSuccess()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-    <div class="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 text-center shadow-lg border border-gray-100">
+  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div animate.enter="motion-modal-in" animate.leave="motion-modal-out" class="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 text-center shadow-lg border border-gray-100">
       <!-- Success Icon -->
       <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-500 mb-4">
         <span class="material-symbols-sharp text-4xl select-none">check_circle</span>
