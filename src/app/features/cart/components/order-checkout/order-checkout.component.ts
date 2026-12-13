@@ -26,12 +26,19 @@ import { AddressPickerComponent } from '../address-picker/address-picker.compone
 import { AddPhoneDialogComponent } from '../add-phone-dialog/add-phone-dialog.component';
 
 /** دليفري، داخل السياره، تيك أواي، داخل المطعم */
-const SUPPORTED_ORDER_TYPE_IDS = [1, 2, 3, 4];
+/** 2 = داخل السيارة is not offered (removed on request). */
+const SUPPORTED_ORDER_TYPE_IDS = [1, 3, 4];
 
 @Component({
   selector: 'app-order-checkout',
   standalone: true,
-  imports: [CommonModule, DecimalPipe, FormsModule, AddressPickerComponent, AddPhoneDialogComponent],
+  imports: [
+    CommonModule,
+    DecimalPipe,
+    FormsModule,
+    AddressPickerComponent,
+    AddPhoneDialogComponent,
+  ],
   templateUrl: './order-checkout.component.html',
   styleUrl: './order-checkout.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,7 +66,6 @@ export class OrderCheckoutComponent implements OnInit {
   // State signals
   readonly orderTypes = signal<DropdownItem[]>([
     { id: 1, name: 'دليفري' },
-    { id: 2, name: 'داخل السياره' },
     { id: 3, name: 'تيك أواي' },
     { id: 4, name: 'داخل المطعم' },
   ]);
@@ -78,9 +84,6 @@ export class OrderCheckoutComponent implements OnInit {
 
   // Form fields
   readonly phone = signal<string>('');
-  readonly carType = signal<string>('');
-  readonly carColor = signal<string>('');
-  readonly carNo = signal<string>('');
   readonly tableNumber = signal<string>('');
   readonly hallNumber = signal<string>('');
 
@@ -193,7 +196,8 @@ export class OrderCheckoutComponent implements OnInit {
     const phoneVal = this.phone().trim();
 
     // Validation
-    if (typeId === 1) { // دليفري
+    if (typeId === 1) {
+      // دليفري
       if (!phoneVal) {
         this.errorMessage.set('يرجى اختيار رقم الهاتف للتوصيل');
         return;
@@ -202,21 +206,14 @@ export class OrderCheckoutComponent implements OnInit {
         this.errorMessage.set('يرجى اختيار عنوان التوصيل');
         return;
       }
-    } else if (typeId === 2) { // داخل السياره
-      if (!phoneVal) {
-        this.errorMessage.set('يرجى اختيار رقم الهاتف');
-        return;
-      }
-      if (!this.carNo().trim()) {
-        this.errorMessage.set('يرجى إدخال رقم لوحة السيارة');
-        return;
-      }
-    } else if (typeId === 3) { // تيك أواي
+    } else if (typeId === 3) {
+      // تيك أواي
       if (!phoneVal) {
         this.errorMessage.set('يرجى اختيار رقم الهاتف للاستلام');
         return;
       }
-    } else if (typeId === 4) { // داخل المطعم
+    } else if (typeId === 4) {
+      // داخل المطعم
       if (!this.tableNumber().trim()) {
         this.errorMessage.set('يرجى إدخال رقم الطاولة');
         return;
@@ -226,12 +223,9 @@ export class OrderCheckoutComponent implements OnInit {
     const payload: MenuOrderDTO = {
       orderTypeId: typeId,
       phone: phoneVal || null,
-      addressId: typeId === 1 ? (this.selectedAddressId() || null) : null,
-      carType: typeId === 2 ? (this.carType().trim() || null) : null,
-      carColor: typeId === 2 ? (this.carColor().trim() || null) : null,
-      carNo: typeId === 2 ? (this.carNo().trim() || null) : null,
-      tableNumber: typeId === 4 ? (this.tableNumber().trim() || null) : null,
-      hallNumber: typeId === 4 ? (this.hallNumber().trim() || null) : null,
+      addressId: typeId === 1 ? this.selectedAddressId() || null : null,
+      tableNumber: typeId === 4 ? this.tableNumber().trim() || null : null,
+      hallNumber: typeId === 4 ? this.hallNumber().trim() || null : null,
     };
 
     this.isSubmitting.set(true);

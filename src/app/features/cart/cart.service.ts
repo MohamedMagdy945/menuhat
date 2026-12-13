@@ -1,13 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal, computed } from '@angular/core';
-import { Observable, switchMap, tap, finalize } from 'rxjs';
+import { Observable, finalize, map, switchMap, tap } from 'rxjs';
 import { environment } from '../../core/environments/environment';
 import { ToastService } from '../../core/services/toast.service';
 import { UserDataService } from '../../core/services/userData.service';
+import { flattenCart, sameAdditions, toCartAdditions } from './utils/cart-additions';
 import { AddCartItem } from './models/add-cart-item.model';
 import { AddCartResponse } from './models/add-cart-response.model';
 import { CartMenuItem } from './models/cart-menu-item.model';
 import { CartMenuResponse } from './models/cart-menu-response.model';
+import { CartRawResponse } from './models/cart-raw-response.model';
 
 @Injectable({
   providedIn: 'root',
@@ -30,27 +32,29 @@ export class CartService {
    */
   GetCartsByUserId(): Observable<CartMenuResponse> {
     this.isLoading.set(true);
-    return this._http
-      .get<CartMenuResponse>(`${environment.apiUrl}/CartMenus/GetCartsByUserId`)
-      .pipe(
-        tap({
-          next: (res) => this.cartData.set(res),
-          error: (err) => console.error('Error fetching cart:', err),
-        }),
-        finalize(() => this.isLoading.set(false)),
-      );
+    return this._http.get<CartRawResponse>(`${environment.apiUrl}/CartMenus/GetCartsByUserId`).pipe(
+      map(flattenCart),
+      tap({
+        next: (res) => this.cartData.set(res),
+        error: (err) => console.error('Error fetching cart:', err),
+      }),
+      finalize(() => this.isLoading.set(false)),
+    );
   }
 
+  /** Sends the whole cart: [{ id, productId, productPriceId, quantity, additions, serial }]. */
   AddItemsToCart(items: AddCartItem[]): Observable<AddCartResponse> {
-    const sanitizedItems = items.map((it) => ({
-      ...it,
-      price: it.price ?? 0,
+    const payload = items.map((it) => ({
+      id: it.id ?? 0,
+      productId: it.productId,
       productPriceId: it.productPriceId ?? null,
+      quantity: it.quantity,
+      additions: it.additions ?? [],
       serial: it.serial ?? '',
     }));
     return this._http.post<AddCartResponse>(
       `${environment.apiUrl}/CartMenus/AddItemsToCart`,
-      sanitizedItems,
+      payload,
     );
   }
 
@@ -94,30 +98,38 @@ export class CartService {
       .pipe(switchMap(() => this.GetCartsByUserId()));
   }
 
+  /**
+   * Whole-cart payload with `newItem` merged in. Same product + size + additions → quantity is
+   * increased on that line; otherwise a new line (id 0) is appended.
+   */
   private _mergeItemIntoPayload(existing: CartMenuItem[], newItem: AddCartItem): AddCartItem[] {
+    const newAdditions = newItem.additions ?? [];
     const isMatching = (it: CartMenuItem) =>
       it.productId === newItem.productId &&
       ((!it.productPriceId && !newItem.productPriceId) ||
-        it.productPriceId === newItem.productPriceId);
+        it.productPriceId === newItem.productPriceId) &&
+      sameAdditions(it.additions ?? [], newAdditions);
 
     const alreadyInCart = existing.some(isMatching);
 
     return [
-      ...existing.map((it) => ({
+      ...existing.map((it): AddCartItem => ({
+        id: it.id ?? 0,
         productId: it.productId,
         productPriceId: it.productPriceId ?? null,
         quantity: isMatching(it) ? it.quantity + (newItem.quantity || 1) : it.quantity,
         serial: it.serial ?? '',
-        price: it.price ?? 0,
+        additions: toCartAdditions(it.additions),
       })),
       ...(!alreadyInCart
         ? [
             {
+              id: 0,
               productId: newItem.productId,
               productPriceId: newItem.productPriceId ?? null,
               quantity: newItem.quantity || 1,
               serial: newItem.serial ?? '',
-              price: newItem.price ?? 0,
+              additions: newAdditions,
             },
           ]
         : []),

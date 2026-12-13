@@ -31,7 +31,11 @@ export class OrderDetailsComponent {
   );
   readonly formattedDate = computed(() => formatOrderDate(this.order()?.orderDate));
   readonly canCancel = computed(() => canCancelOrder(this.order()?.orderStatusId));
-  readonly isCancelled = computed(() => this.order()?.orderStatusId === 2);
+  /** Rejected (5) or cancelled (6) — the statuses that can carry a refuseReason. */
+  readonly isCancelled = computed(() => {
+    const status = this.order()?.orderStatusId;
+    return status === 5 || status === 6;
+  });
 
   readonly logoUrl = computed(() =>
     resolveOrderImageUrl(this.order()?.logoURL, '/images/default-restaurant.webp'),

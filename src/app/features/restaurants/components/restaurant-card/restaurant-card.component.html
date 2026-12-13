@@ -1,5 +1,5 @@
 <article
-  class="relative flex flex-col h-full w-full pb-2 overflow-hidden rounded-2xl border border-gray-100 shadow-xs bg-white"
+  class="relative flex flex-col h-full w-full pb-2 overflow-hidden rounded-2xl border border-gray-100 shadow-xs bg-white transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-md focus-within:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0"
 >
   <!-- ONE LINK -->
   <a [routerLink]="['/restaurants', restaurant().serial]" class="flex flex-col flex-1 h-full">

@@ -3,7 +3,7 @@
   class="w-full bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden cursor-pointer"
 >
   <!-- Top: image, name, serial, date + status pill -->
-  <div class="flex items-center gap-2 p-2.5">
+  <div class="flex items-center gap-2 p-2">
     <img
       [src]="logoUrl()"
       (error)="$any($event.target).src = '/images/default-restaurant.webp'"

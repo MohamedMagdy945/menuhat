@@ -352,6 +352,17 @@ export const routes: Routes = [
       },
 
       {
+        path: 'my-city',
+        loadComponent: () =>
+          import('./features/restaurants/restaurants.component').then(
+            (m) => m.RestaurantsComponent,
+          ),
+        data: {
+          filter: 'my-city',
+        },
+      },
+
+      {
         path: 'nearest',
         loadComponent: () =>
           import('./features/restaurants/restaurants.component').then(

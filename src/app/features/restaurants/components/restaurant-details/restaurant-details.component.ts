@@ -1,22 +1,14 @@
-import {
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { environment } from '../../../../core/environments/environment';
 import { ResuaurantProfileService } from '../../services/resuaurant-profile.service';
 import { RestaurantMenuItemCardComponent } from '../restaurant-menu-item-card/restaurant-menu-item-card.component';
+import { RestaurantMostOrderedComponent } from '../restaurant-most-ordered/restaurant-most-ordered.component';
 import { RestaurantCategoriesComponent } from '../restaurant-categories/restaurant-categories.component';
 import { RestaurantRatingsComponent } from '../restaurant-ratings/restaurant-ratings.component';
 import { DecimalPipe } from '@angular/common';
-import { Subscription } from 'rxjs';
 import { RestaurantDetails } from '../../models/restaurant-details.model';
 import { RestaurantMenuCategory } from '../../models/restaurant-menu-category.model';
-import { RestaurantMenuProduct } from '../../models/restaurant-menu-product.model';
 import { RestaurantMenuSubCategory } from '../../models/restaurant-menu-sub-category.model';
 
 import { AddRatingModalComponent } from '../add-rating-modal/add-rating-modal.component';
@@ -25,6 +17,7 @@ import { StatItem } from '../../models/stat-item.model';
 import { DisplayMenuItem } from '../../models/display-menu-item.model';
 import { SubscriptionsService } from '../../../subscriptions/subscriptions.service';
 import { isValidMenuId } from '../../utils/restaurant-menu-id';
+import { resolveImageUrl } from '../../../../shared/utils/resolve-image-url';
 import { ToastService } from '../../../../core/services/toast.service';
 import { UserDataService } from '../../../../core/services/userData.service';
 import { Router } from '@angular/router';
@@ -39,6 +32,7 @@ import { Router } from '@angular/router';
     DecimalPipe,
     AddRatingModalComponent,
     RestaurantGalleryComponent,
+    RestaurantMostOrderedComponent,
   ],
   templateUrl: './restaurant-details.component.html',
   styleUrl: './restaurant-details.component.css',
@@ -53,17 +47,14 @@ export class RestaurantDetailsComponent {
   readonly activeTab = signal<'menu' | 'images' | 'reviews' | 'most-ordered'>('menu');
   readonly restaurantData = signal<RestaurantDetails | null>(null);
   readonly isLoading = signal(true);
+
+  /** Banner: the restaurant's cover (coverURL), else the default banner. */
+  readonly defaultCover = '/images/default.png';
+  readonly coverUrl = computed(() =>
+    resolveImageUrl(this.restaurantData()?.main?.coverURL, this.defaultCover),
+  );
   readonly errorMessage = signal<string | null>(null);
   readonly isAddRatingModalOpen = signal(false);
-
-  /** الأكثر طلباً — loaded the first time the tab opens (null = not loaded yet). */
-  readonly popularProducts = signal<RestaurantMenuProduct[] | null>(null);
-  readonly isPopularLoading = signal(false);
-  readonly popularError = signal<string | null>(null);
-  private _popularRequest?: Subscription;
-  private readonly _cleanup = inject(DestroyRef).onDestroy(() =>
-    this._popularRequest?.unsubscribe(),
-  );
 
   readonly currentSubCategories = computed<RestaurantMenuSubCategory[]>(() => {
     const selectedCategory = this.selectedCategory();
@@ -200,30 +191,6 @@ export class RestaurantDetailsComponent {
 
   openTab(tab: 'menu' | 'images' | 'reviews' | 'most-ordered'): void {
     this.activeTab.set(tab);
-    if (tab === 'most-ordered' && this.popularProducts() === null && !this.isPopularLoading()) {
-      this.loadPopularProducts();
-    }
-  }
-
-  loadPopularProducts(): void {
-    const serial = this.restaurantData()?.main?.serial;
-    if (!serial) return;
-
-    this._popularRequest?.unsubscribe();
-    this.isPopularLoading.set(true);
-    this.popularError.set(null);
-
-    this._popularRequest = this.restaurantProfileService.GetMostPopularProducts(serial).subscribe({
-      next: (products) => {
-        this.popularProducts.set(products);
-        this.isPopularLoading.set(false);
-      },
-      error: (error: unknown) => {
-        console.error('Failed to load most popular products:', error);
-        this.popularError.set('تعذر تحميل الأكثر طلباً. يرجى المحاولة مرة أخرى.');
-        this.isPopularLoading.set(false);
-      },
-    });
   }
 
   selectCategory(categoryId: number | null): void {
@@ -239,19 +206,12 @@ export class RestaurantDetailsComponent {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    // A new restaurant: drop the previous one's popular products.
-    this._popularRequest?.unsubscribe();
-    this.popularProducts.set(null);
-    this.isPopularLoading.set(false);
-    this.popularError.set(null);
-
     this.restaurantProfileService.GetRestaurantDetails(serial).subscribe({
       next: (response) => {
         this.restaurantData.set(response);
         this.selectedCategory.set(null);
         this.selectedSubCategory.set(null);
         this.isLoading.set(false);
-        if (this.activeTab() === 'most-ordered') this.loadPopularProducts();
       },
       error: (error: unknown) => {
         console.error('حدث خطأ أثناء تحميل تفاصيل المطعم:', error);
@@ -261,22 +221,44 @@ export class RestaurantDetailsComponent {
     });
   }
 
-  submitReview(review: { rating: number; comment: string }): void {
-    const serial = this.restaurantData()?.main?.serial;
-    if (!serial) return;
+  // ---------- Rating (قيّم المطعم) → POST /EMRates/AddEditRate ----------
 
+  readonly isSubmittingRating = signal(false);
+  /** Bumped after a rating is saved so the reviews list reloads. */
+  readonly ratingsVersion = signal(0);
+
+  /** Rating needs an account: guests go to login instead of the dialog. */
+  openRatingModal(): void {
+    if (!this._userData.getToken()) {
+      this._router.navigate(['/login']);
+      return;
+    }
+    this.isAddRatingModalOpen.set(true);
+  }
+
+  submitReview(review: { rating: number; comment: string }): void {
+    const menuId = this.restaurantData()?.main?.id;
+    if (!isValidMenuId(menuId) || this.isSubmittingRating()) return;
+
+    this.isSubmittingRating.set(true);
     this.restaurantProfileService
-      .AddRate({
-        serial,
+      .AddEditRate({
+        id: 0, // 0 = new rating
+        menuId,
         rate: review.rating,
         comment: review.comment,
       })
       .subscribe({
         next: () => {
+          this.isSubmittingRating.set(false);
           this.isAddRatingModalOpen.set(false);
+          this.ratingsVersion.update((v) => v + 1);
+          this._toast.success('شكرًا لك، تم إرسال تقييمك');
         },
         error: (err) => {
           console.error('Failed to add rating', err);
+          this.isSubmittingRating.set(false);
+          this._toast.error('تعذر إرسال التقييم، حاول مرة أخرى');
         },
       });
   }

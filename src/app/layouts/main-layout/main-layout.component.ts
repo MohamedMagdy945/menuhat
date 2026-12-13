@@ -4,13 +4,21 @@ import { MobileNavbar } from './components/mobile-navbar/mobile-navbar.component
 import { DesktopNavbarComponent } from './components/desktop-navbar/desktop-navbar.component';
 import { Footer } from './components/footer/footer.component';
 import { CustomerDrawerComponent } from '../../features/shared/components/customer-drawer/customer-drawer.component';
+import { CustomerDrawerTriggerComponent } from '../../features/shared/components/customer-drawer-trigger/customer-drawer-trigger.component';
 import { LocationService } from '../../core/services/location.service';
 import { ResponsiveService } from '../../core/services/responsive.service';
 import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, MobileNavbar, DesktopNavbarComponent, Footer, CustomerDrawerComponent],
+  imports: [
+    RouterOutlet,
+    MobileNavbar,
+    DesktopNavbarComponent,
+    Footer,
+    CustomerDrawerComponent,
+    CustomerDrawerTriggerComponent,
+  ],
   selector: 'app-main-layout',
   styleUrl: './main-layout.component.css',
   templateUrl: './main-layout.component.html',

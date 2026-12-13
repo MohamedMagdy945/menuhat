@@ -1,6 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -30,6 +33,14 @@ import { AddToCartProduct } from '../../models/add-to-cart-product.model';
 export class AddToCartSheetComponent {
   private readonly _cartService = inject(CartService);
   private readonly _toast = inject(ToastService);
+
+  constructor() {
+    // Render at <body> level: product cards lift (transform) on hover, and a transformed
+    // ancestor would turn this fixed overlay into one positioned/clipped inside the card.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => document.body.appendChild(host));
+    inject(DestroyRef).onDestroy(() => host.remove());
+  }
 
   readonly open = input(false);
   readonly product = input<AddToCartProduct | null>(null);
@@ -61,11 +72,36 @@ export class AddToCartSheetComponent {
   readonly selectedSize = computed(
     () => this.shown()?.sizes.find((s) => s.id === this.selectedSizeId()) ?? null,
   );
-  readonly unitPrice = computed(() => this.selectedSize()?.price ?? this.shown()?.price ?? 0);
+  /** Chosen additions (ids) — reset for every product shown. */
+  readonly selectedAdditionIds = linkedSignal<AddToCartProduct | null, ReadonlySet<number>>({
+    source: this.shown,
+    computation: () => new Set<number>(),
+  });
+
+  readonly selectedAdditions = computed(() =>
+    (this.shown()?.additions ?? []).filter((a) => this.selectedAdditionIds().has(a.id)),
+  );
+  readonly additionsPrice = computed(() =>
+    this.selectedAdditions().reduce((sum, a) => sum + (a.price ?? 0), 0),
+  );
+
+  /** One unit: the size (or base) price + the chosen additions. */
+  readonly unitPrice = computed(
+    () => (this.selectedSize()?.price ?? this.shown()?.price ?? 0) + this.additionsPrice(),
+  );
   readonly totalPrice = computed(() => this.unitPrice() * this.quantity());
 
   selectSize(id: number): void {
     this.selectedSizeId.set(id);
+  }
+
+  toggleAddition(id: number): void {
+    this.selectedAdditionIds.update((ids) => {
+      const next = new Set(ids);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   increment(): void {
@@ -86,6 +122,7 @@ export class AddToCartSheetComponent {
     if (!this._cartService.ensureCanAddToCart()) return;
 
     const size = this.selectedSize();
+    const additions = this.selectedAdditions();
     const quantity = this.quantity();
     this.isAdding.set(true);
 
@@ -96,11 +133,13 @@ export class AddToCartSheetComponent {
         quantity,
         serial: product.serial,
         price: this.unitPrice(),
+        additions: additions.map((a) => ({ additionId: a.id, quantity: 1 })),
       })
       .subscribe({
         next: () => {
           this.isAdding.set(false);
-          const name = `${product.name}${size?.title ? ` (${size.title})` : ''}`;
+          const extras = additions.length ? ` + ${additions.map((a) => a.name).join('، ')}` : '';
+          const name = `${product.name}${size?.title ? ` (${size.title})` : ''}${extras}`;
           this._toast.success(
             quantity > 1
               ? `تمت إضافة ${quantity} × "${name}" إلى السلة بنجاح`

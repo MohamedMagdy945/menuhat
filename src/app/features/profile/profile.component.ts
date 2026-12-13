@@ -19,10 +19,10 @@ import { UserDataService } from '../../core/services/userData.service';
 import { ToastService } from '../../core/services/toast.service';
 import { FormInputComponent } from '../../shared/components/form-input/form-input.component';
 import { FaqItem } from './models/faq-item.model';
-import { FILES_ORIGIN } from '../../core/constants/files.constants';
 import { CheckoutContactService } from '../cart/checkout-contact.service';
 import { CheckoutAddress } from '../cart/models/checkout-address.model';
 import { AddressFormComponent } from '../cart/components/address-form/address-form.component';
+import { resolveImageUrl } from '../../shared/utils/resolve-image-url';
 import { AddPhoneDialogComponent } from '../cart/components/add-phone-dialog/add-phone-dialog.component';
 
 @Component({
@@ -59,8 +59,6 @@ export class ProfileComponent implements OnInit {
   readonly editingAddress = signal<CheckoutAddress | null>(null);
   readonly isAddPhoneOpen = signal(false);
   readonly isFaqOpen = signal(false);
-  readonly isComplaintOpen = signal(false);
-  readonly complaintSubmitted = signal(false);
 
   readonly deletingAddressId = signal<number | null>(null);
   readonly avatarLoadError = signal(false);
@@ -68,7 +66,8 @@ export class ProfileComponent implements OnInit {
   readonly passwordForm: FormGroup = this._fb.group(
     {
       oldPassword: ['', [Validators.required]],
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
+      // Backend (ChangePasswordDto) requires at least 8 characters: ^.{8,}$
+      newPassword: ['', [Validators.required, Validators.minLength(8)]],
       confirmPass: ['', [Validators.required]],
     },
     {
@@ -78,11 +77,6 @@ export class ProfileComponent implements OnInit {
           : { mismatch: true },
     },
   );
-
-  readonly complaintForm: FormGroup = this._fb.group({
-    subject: ['خدمة التوصيل', [Validators.required]],
-    details: ['', [Validators.required, Validators.minLength(10)]],
-  });
 
   readonly faqs = signal<FaqItem[]>([
     {
@@ -108,7 +102,7 @@ export class ProfileComponent implements OnInit {
   ]);
 
   // Support numbers (placeholder until the real numbers are provided)
-  readonly supportPhones = ['122223333222'];
+  readonly supportPhones = ['01070298059', '01070460274', '01070249173'];
 
   // ---------- Profile data ----------
   readonly profile = this.profileService.profile;
@@ -130,10 +124,8 @@ export class ProfileComponent implements OnInit {
     if (this.avatarLoadError()) return '';
     const prof = this.profile();
     if (prof?.photo?.base64String) return prof.photo.base64String;
-    const url = prof?.photoURL;
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return `${FILES_ORIGIN}${url.startsWith('/') ? url : `/${url}`}`;
+    // "/UsersPhoto/x.png" lives under filesUrl (/UploadedFiles/UsersPhoto/...), not the site root.
+    return resolveImageUrl(prof?.photoURL);
   });
 
   ngOnInit(): void {
@@ -205,7 +197,7 @@ export class ProfileComponent implements OnInit {
       error: (err) => {
         this.isSaving.set(false);
         this._toast.error(
-          err?.error?.message || 'فشل تغيير كلمة المرور، يرجى التأكد من كلمة المرور الحالية',
+          passwordErrorMessage(err) || 'فشل تغيير كلمة المرور، يرجى التأكد من كلمة المرور الحالية',
         );
       },
     });
@@ -256,26 +248,6 @@ export class ProfileComponent implements OnInit {
     );
   }
 
-  // ---------- Complaint ----------
-  openComplaintModal(): void {
-    this.complaintForm.reset({ subject: 'خدمة التوصيل', details: '' });
-    this.complaintSubmitted.set(false);
-    this.isComplaintOpen.set(true);
-  }
-
-  submitComplaint(): void {
-    if (this.complaintForm.invalid) {
-      this.complaintForm.markAllAsTouched();
-      return;
-    }
-
-    this.complaintSubmitted.set(true);
-    setTimeout(() => {
-      this.isComplaintOpen.set(false);
-      this._toast.success('شكراً لك، تم استلام شكواك وسيتواصل معك فريق الدعم قريباً.');
-    }, 1200);
-  }
-
   // ---------- Avatar ----------
   onAvatarChange(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -314,4 +286,14 @@ export class ProfileComponent implements OnInit {
     this.userDataService.clearUserData();
     this._router.navigate(['/login']);
   }
+}
+
+/** Server message from POST /Auth/changePassword: `message`, a plain string, or the first validation error. */
+function passwordErrorMessage(err: unknown): string | null {
+  const body = (err as { error?: unknown })?.error;
+  if (typeof body === 'string' && body.trim()) return body;
+  const obj = body as { message?: string; errors?: Record<string, string[]> } | null;
+  if (obj?.message) return obj.message;
+  const first = obj?.errors ? Object.values(obj.errors).flat()[0] : null;
+  return first || null;
 }

@@ -1,3 +1,4 @@
+import { ProductAddition } from '../../menu-items/models/product-addition.model';
 import { ProductDetailItem } from '../../menu-items/models/product-detail-item.model';
 
 /** One product of GET /ClientsMenus/GetMostPopularProducts. */
@@ -20,4 +21,5 @@ export interface RestaurantPopularProduct {
   isFavorite: boolean;
   /** Sizes; empty when the product has a single price. */
   details: ProductDetailItem[];
+  additions?: ProductAddition[];
 }

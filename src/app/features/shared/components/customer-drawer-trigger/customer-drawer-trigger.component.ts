@@ -20,7 +20,7 @@ export class CustomerDrawerTriggerComponent {
   private readonly _notifications = inject(NotificationsService);
 
   readonly panel = input.required<CustomerDrawerPanel>();
-  readonly variant = input<'desktop' | 'mobile-header'>('desktop');
+  readonly variant = input<'desktop' | 'mobile-header' | 'floating'>('desktop');
 
   readonly isActive = computed(() => this._drawer.activePanel() === this.panel());
   readonly isNotifications = computed(() => this.panel() === 'notifications');

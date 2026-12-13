@@ -28,6 +28,29 @@
       }
     }
   </button>
+} @else if (variant() === 'floating') {
+  <!-- Floating Trigger (fixed bottom-left on every page) -->
+  <button
+    type="button"
+    (click)="toggle()"
+    [attr.aria-label]="label()"
+    [title]="label()"
+    class="relative flex h-14 w-14 cursor-pointer select-none items-center justify-center rounded-full bg-linear-to-r from-orange-500 to-orange-600 text-white shadow-lg"
+    [class.ring-4]="isActive()"
+    [class.ring-orange-200]="isActive()"
+  >
+    <span class="material-symbols-sharp select-none text-2xl leading-none">{{ icon() }}</span>
+    @if (count() > 0) {
+      @for (value of [count()]; track value) {
+        <span
+          animate.enter="motion-bump"
+          class="absolute -top-1 -right-1 flex h-5.5 min-w-5.5 items-center justify-center rounded-full border-2 border-orange-500 bg-white px-1 text-[11px] font-semibold text-orange-600 shadow-xs"
+        >
+          {{ value > 99 ? '+99' : value }}
+        </span>
+      }
+    }
+  </button>
 } @else {
   <!-- Desktop Trigger -->
   <button

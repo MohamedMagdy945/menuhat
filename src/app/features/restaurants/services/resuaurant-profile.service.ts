@@ -5,6 +5,7 @@ import { RestaurantMenuProduct } from '../models/restaurant-menu-product.model';
 import { RestaurantPopularProductsResponse } from '../models/restaurant-popular-products-response.model';
 import { environment } from '../../../core/environments/environment';
 import { RestaurantRatingResponse } from '../models/restaurant-rating-response.model';
+import { AddEditRateRequest } from '../models/add-edit-rate-request.model';
 import { RestaurantDetails } from '../models/restaurant-details.model';
 import { USE_GLOBAL_LOADING } from '../../../core/loading/loading-context';
 
@@ -51,6 +52,7 @@ export class ResuaurantProfileService {
             discountPercentage: p.discountPercentage,
             isFavorite: p.isFavorite,
             details: p.details ?? [],
+            additions: p.additions ?? [],
           })),
         ),
       );
@@ -62,8 +64,9 @@ export class ResuaurantProfileService {
     );
   }
 
-  AddRate(payload: { serial: string; rate: number; comment: string }): Observable<any> {
-    return this._HttpClient.post<any>(`${environment.apiUrl}/ClientsMenus/AddRate`, payload, {
+  /** POST /EMRates/AddEditRate { id (0 = new), menuId, rate, comment } — add or edit a rating. */
+  AddEditRate(payload: AddEditRateRequest): Observable<unknown> {
+    return this._HttpClient.post(`${environment.apiUrl}/EMRates/AddEditRate`, payload, {
       context: new HttpContext().set(USE_GLOBAL_LOADING, true),
     });
   }

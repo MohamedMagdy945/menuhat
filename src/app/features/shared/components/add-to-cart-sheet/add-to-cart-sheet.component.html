@@ -7,7 +7,7 @@
       (click)="close()"
     >
       <div
-        class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-xl px-5 pt-3 pb-6 sm:p-6 text-right"
+        class="bg-white w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-xl px-5 pt-3 pb-6 sm:p-6 text-right"
         animate.enter="motion-dialog-in"
         animate.leave="motion-dialog-out"
         (click)="$event.stopPropagation()"
@@ -31,7 +31,7 @@
             />
           </div>
           <div class="min-w-0 flex-1">
-            <h2 class="text-lg font-bold text-slate-900 line-clamp-2">{{ p.name }}</h2>
+            <h2 class="text-lg font-semibold text-slate-900 line-clamp-2">{{ p.name }}</h2>
             <a
               [routerLink]="['/menu-items', p.id]"
               [state]="{ item: p.detailsState }"
@@ -63,6 +63,44 @@
               >
                 <span class="truncate max-w-full text-sm font-semibold">{{ size.title }}</span>
                 <span class="text-xs text-slate-400">{{ size.price | number: '1.0-2' }} ج.م</span>
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Additions (optional, multi-select) -->
+        @if (p.additions?.length) {
+          <div class="mt-6 flex items-center justify-between">
+            <h3 class="text-base font-semibold text-slate-800">الإضافات</h3>
+            <span class="text-xs text-slate-400">اختياري</span>
+          </div>
+          <div class="mt-3 flex flex-col gap-2" role="group" aria-label="الإضافات">
+            @for (addition of p.additions; track addition.id) {
+              @let checked = selectedAdditionIds().has(addition.id);
+              <button
+                type="button"
+                role="checkbox"
+                [attr.aria-checked]="checked"
+                (click)="toggleAddition(addition.id)"
+                class="flex items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-start cursor-pointer transition-colors"
+                [class]="checked ? 'border-orange-500 bg-orange-50/40' : 'border-gray-100'"
+              >
+                <span
+                  class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors"
+                  [class]="
+                    checked ? 'border-orange-500 bg-orange-500 text-white' : 'border-slate-300'
+                  "
+                >
+                  @if (checked) {
+                    <span class="material-symbols-sharp text-[16px] leading-none">check</span>
+                  }
+                </span>
+                <span class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700">{{
+                  addition.name
+                }}</span>
+                <span class="shrink-0 text-sm font-bold text-orange-500"
+                  >+{{ addition.price | number: '1.0-2' }} ج.م</span
+                >
               </button>
             }
           </div>

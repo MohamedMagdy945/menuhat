@@ -1,3 +1,5 @@
+import { CartLineAddition } from './cart-line-addition.model';
+
 export interface CartMenuItem {
   id: number;
   rowNo: number;
@@ -22,4 +24,6 @@ export interface CartMenuItem {
   isOpen: boolean;
   statusOpen: number;
   isDeleted: boolean;
+  /** Chosen additions of this line, when the cart response includes them. */
+  additions?: CartLineAddition[] | null;
 }

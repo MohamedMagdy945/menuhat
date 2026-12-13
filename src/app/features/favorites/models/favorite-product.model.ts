@@ -1,3 +1,4 @@
+import { ProductAddition } from '../../menu-items/models/product-addition.model';
 import { FavoriteProductDetail } from './favorite-product-detail.model';
 
 export interface FavoriteProduct {
@@ -21,4 +22,6 @@ export interface FavoriteProduct {
   photoURL: string | null;
   isFavorite: boolean;
   details: FavoriteProductDetail[];
+  /** Optional add-ons, when the favorites response includes them. */
+  additions?: ProductAddition[];
 }

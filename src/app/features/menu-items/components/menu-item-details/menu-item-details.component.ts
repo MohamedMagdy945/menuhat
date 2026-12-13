@@ -1,4 +1,11 @@
-import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { CommonModule, DecimalPipe, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,6 +14,7 @@ import { CartService } from '../../../cart/cart.service';
 import { MenuItemService } from '../../menu-items.service';
 import { FavoritesService } from '../../../favorites/favorites.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { CartFlyService } from '../../../../core/services/cart-fly.service';
 import { MenuProductDetails } from '../../models/menu-product-details.model';
 import { ProductDetailItem } from '../../models/product-detail-item.model';
 import { FILES_ORIGIN } from '../../../../core/constants/files.constants';
@@ -27,6 +35,7 @@ export class MenuItemDetailsComponent implements OnInit {
   private readonly menuItemService = inject(MenuItemService);
   private readonly favoritesService = inject(FavoritesService);
   private readonly _toast = inject(ToastService);
+  private readonly _cartFly = inject(CartFlyService);
 
   readonly filesUrl = environment.filesUrl;
   readonly item = signal<MenuProductDetails | null>(null);
@@ -64,9 +73,29 @@ export class MenuItemDetailsComponent implements OnInit {
     return this.item()?.discountPercentage ?? 0;
   });
 
+  /** Chosen additions (ids); reset when another product loads. */
+  readonly selectedAdditionIds = signal<ReadonlySet<number>>(new Set());
+
+  readonly selectedAdditions = computed(() =>
+    (this.item()?.additions ?? []).filter((a) => this.selectedAdditionIds().has(a.id)),
+  );
+  readonly additionsPrice = computed(() =>
+    this.selectedAdditions().reduce((sum, a) => sum + (a.price ?? 0), 0),
+  );
+
+  /** (size or base price + chosen additions) × quantity. */
   readonly totalPrice = computed<number>(() => {
-    return this.currentPrice() * this.quantity();
+    return (this.currentPrice() + this.additionsPrice()) * this.quantity();
   });
+
+  toggleAddition(id: number): void {
+    this.selectedAdditionIds.update((ids) => {
+      const next = new Set(ids);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   readonly savings = computed<number>(() => {
     const oldP = this.currentOldPrice();
@@ -85,9 +114,13 @@ export class MenuItemDetailsComponent implements OnInit {
     const detailId = this.selectedDetail()?.id ?? null;
     return (
       this._addedManually() ||
-      this._cartService.cartItems().some(
-        (it) => it.productId === prodId && ((!it.productPriceId && !detailId) || it.productPriceId === detailId)
-      )
+      this._cartService
+        .cartItems()
+        .some(
+          (it) =>
+            it.productId === prodId &&
+            ((!it.productPriceId && !detailId) || it.productPriceId === detailId),
+        )
     );
   });
 
@@ -119,8 +152,8 @@ export class MenuItemDetailsComponent implements OnInit {
         const product = Array.isArray(res?.result)
           ? res.result[0]
           : Array.isArray(res)
-          ? res[0]
-          : res?.result ?? res;
+            ? res[0]
+            : (res?.result ?? res);
 
         if (product) {
           this._applyProductData(product);
@@ -143,15 +176,21 @@ export class MenuItemDetailsComponent implements OnInit {
       clientName: data.clientName || prev?.clientName || '',
       serial: data.serial || prev?.serial || '',
       menuCategoryName: data.menuCategoryName || prev?.menuCategoryName || '',
-      details: Array.isArray(data.details) ? data.details : (prev?.details || []),
+      details: Array.isArray(data.details) ? data.details : prev?.details || [],
+      additions: Array.isArray(data.additions) ? data.additions : (prev?.additions ?? []),
     };
+
+    // Another product → drop the previous product's chosen additions.
+    if (prev && prev.id !== normalized.id) this.selectedAdditionIds.set(new Set());
 
     this.item.set(normalized);
 
     // Auto-select first size option if available
     if (normalized.details && normalized.details.length > 0) {
       const currentSelected = this.selectedDetail();
-      const existingMatch = currentSelected ? normalized.details.find((d) => d.id === currentSelected.id) : null;
+      const existingMatch = currentSelected
+        ? normalized.details.find((d) => d.id === currentSelected.id)
+        : null;
       this.selectedDetail.set(existingMatch || normalized.details[0]);
     } else {
       this.selectedDetail.set(null);
@@ -223,7 +262,11 @@ export class MenuItemDetailsComponent implements OnInit {
     }
   }
 
-  addToCart(): void {
+  /**
+   * @param flyFrom the clicked add button: the "added" ball flies from it into the cart.
+   * Omitted when +/- re-syncs the quantity, so no ball on every tap.
+   */
+  addToCart(flyFrom?: Element): void {
     const currentItem = this.item();
     const productId = this.getProductId();
     if (this.isAddingToCart() || !currentItem || !productId) return;
@@ -234,7 +277,8 @@ export class MenuItemDetailsComponent implements OnInit {
     const serial = this.getProductSerial();
     const detail = this.selectedDetail();
     // Price null is safely sent as 0
-    const price = this.currentPrice() ?? 0;
+    const price = (this.currentPrice() ?? 0) + this.additionsPrice();
+    const additions = this.selectedAdditions();
 
     this._cartService
       .addItem({
@@ -243,16 +287,20 @@ export class MenuItemDetailsComponent implements OnInit {
         quantity: this.quantity(),
         serial,
         price,
+        additions: additions.map((a) => ({ additionId: a.id, quantity: 1 })),
       })
       .subscribe({
         next: () => {
           this.isAddingToCart.set(false);
           const wasAlreadyAdded = this._addedManually();
+          if (flyFrom) this._cartFly.fly(flyFrom, this.getItemImageUrl(currentItem.photoURL));
           this._addedManually.set(true);
           const productName = this.getProductTitle();
           const sizeTitle = detail?.title ? ` (${detail.title})` : '';
           if (wasAlreadyAdded) {
-            this._toast.success(`تم تحديث كمية "${productName}${sizeTitle}" إلى ${this.quantity()}`);
+            this._toast.success(
+              `تم تحديث كمية "${productName}${sizeTitle}" إلى ${this.quantity()}`,
+            );
           } else {
             this._toast.success(`تمت إضافة "${productName}${sizeTitle}" إلى السلة بنجاح`);
           }

@@ -95,17 +95,10 @@ export class HomeComponent implements OnInit {
     // Load nearest restaurants only if there is no data already
     if (this.restaurantsService.nearestRestaurants().length === 0) {
       try {
-        const location =
-          await this.locationService.getSmartLocation();
+        const location = await this.locationService.getSmartLocation();
 
-
-        if (
-          location.lat === null ||
-          location.lng === null
-        ) {
-          console.warn(
-            'Could not get valid coordinates for nearest restaurants',
-          );
+        if (location.lat === null || location.lng === null) {
+          console.warn('Could not get valid coordinates for nearest restaurants');
 
           return;
         }
@@ -120,10 +113,7 @@ export class HomeComponent implements OnInit {
           },
         });
       } catch (error) {
-        console.warn(
-          'Could not get location for nearest restaurants:',
-          error,
-        );
+        console.warn('Could not get location for nearest restaurants:', error);
       }
     }
   }

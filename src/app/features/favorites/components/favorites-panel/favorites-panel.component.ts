@@ -68,12 +68,13 @@ export class FavoritesPanelComponent implements OnInit {
     return this._cart.cartItems().some((it) => it.productId === item.id);
   }
 
-  /** Products with sizes open the size sheet; single-price products are added directly. */
+  /** Products with sizes or additions open the sheet; plain single-price products are added directly. */
   addToCart(item: FavoriteProduct): void {
     if (!this._cart.ensureCanAddToCart() || this.isAdding(item)) return;
 
     const sizes = item.details ?? [];
-    if (sizes.length > 0) {
+    const additions = item.additions ?? [];
+    if (sizes.length > 0 || additions.length > 0) {
       this.sheetProduct.set({
         id: item.id,
         serial: item.serial ?? '',
@@ -81,6 +82,7 @@ export class FavoritesPanelComponent implements OnInit {
         photoUrl: this.getItemImageUrl(item.photoURL),
         price: item.price ?? 0,
         sizes: sizes.map((size) => ({ ...size, title: size.title ?? '' })),
+        additions,
       });
       return;
     }

@@ -1,29 +1,42 @@
-<article class="w-full overflow-hidden rounded-2xl border border-gray-100 shadow-xs bg-white transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-md focus-within:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0">
-
+<article
+  class="w-full overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xs transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-md focus-within:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0"
+>
   <!-- Image & Badges -->
   <div class="relative w-full overflow-hidden">
-
     <!-- Meal Details Link -->
-    <a [routerLink]="['/menu-items', itemId()]" [state]="{ item: menuItem() }" class="block h-full w-full"
-      [attr.aria-label]="'عرض تفاصيل ' + menuItem().productName">
- 
-      <div class="h-30 bg-slate-100">
-          <div class=" w-full ">
-            <img
-              [src]="getItemImageUrl(menuItem().photoURL)"
-              [alt]="menuItem().productName"
-              class="h-full w-full object-cover "
-              loading="lazy"
-              decoding="async"
-              (error)="$any($event.target).src = '/images/default-meal.webp'"
-            />
-          </div>
+    <a
+      [routerLink]="['/menu-items', itemId()]"
+      [state]="{ item: menuItem() }"
+      class="block h-full w-full"
+      [attr.aria-label]="'عرض تفاصيل ' + menuItem().productName"
+    >
+      <div class="relative h-30 bg-slate-100">
+        <div class="w-full">
+          <img
+            [src]="getItemImageUrl(menuItem().photoURL)"
+            [alt]="menuItem().productName"
+            class="h-full w-full object-cover"
+            loading="lazy"
+            decoding="async"
+            (error)="$any($event.target).src = '/images/default-meal.webp'"
+          />
         </div>
 
+        <!-- Rating: bottom-left of the image -->
+        <div
+          class="absolute bottom-2 left-2 flex items-center gap-0.5 rounded-full bg-white/90 px-2 py-0.5 text-xs shadow-xs"
+        >
+          <span
+            class="material-symbols-sharp icon-fill select-none text-[14px] leading-none text-amber-400"
+          >
+            star
+          </span>
+          <span class="font-bold text-gray-700">4.8</span>
+        </div>
+      </div>
 
       <!-- Meal Content -->
-      <div class="px-3 py-1 pb-2 bg-white">
-
+      <div class="px-3 pt-1 bg-white">
         <!-- Meal Name -->
         <h3 class="truncate text-base font-semibold text-gray-900 transition-color">
           {{ menuItem().productName }}
@@ -33,51 +46,51 @@
         <p class="mt-0.5 truncate text-sm font-semibold text-gray-400">
           {{ menuItem().clientName }}
         </p>
-
-        <!-- Rating & Price -->
-        <div class="mt-1.5 flex items-center justify-between ">
-
-          <!-- Rating -->
-          <div class="flex min-w-0 items-center gap-1 text-sm text-gray-400">
-            <span class="font-bold text-gray-700">4.8</span>
-
-            <span class="material-symbols-sharp icon-fill select-none text-[16px] leading-none text-amber-400">
-              star
-            </span>
-
-            <span class="truncate">(1.2k تقييم)</span>
-          </div>
-
-          <!-- Price -->
-          <div class="flex shrink-0 items-baseline gap-1 text-base font-bold text-orange-500">
-            <span>{{ menuItem().price ?? 0 }}</span>
-            <span class="text-xs">ج.م</span>
-          </div>
-
-        </div>
       </div>
     </a>
 
+    <!-- Add to Cart & Price (outside the link: a button cannot be inside <a>) -->
+    <div class="flex items-center gap-2 bg-white px-3 pb-2 pt-1">
+      <!-- Add to Cart -->
+      <app-add-to-cart-button [product]="cartProduct()" />
+
+      <!-- Price -->
+      <div class="ms-auto flex min-w-0 items-baseline gap-1 text-base font-bold text-orange-500">
+        <span class="truncate">{{ menuItem().price ?? 0 }}</span>
+        <span class="shrink-0 text-xs">ج.م</span>
+      </div>
+    </div>
+
     <!-- Favorite Button -->
-    <button type="button" aria-label="Favorite" (click)="toggleFavorite()"
-      class="absolute top-2.5 left-2.5 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/20 text-xl text-white shadow-sm transition">
-      <span class="material-symbols-sharp transition-colors duration-200" [class.text-red-500]="isFavorite()"
-        [class.icon-fill]="isFavorite()">
+    <button
+      type="button"
+      aria-label="Favorite"
+      (click)="toggleFavorite()"
+      class="absolute top-2.5 left-2.5 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/20 text-xl text-white shadow-sm transition"
+    >
+      <span
+        class="material-symbols-sharp transition-colors duration-200"
+        [class.text-red-500]="isFavorite()"
+        [class.icon-fill]="isFavorite()"
+      >
         {{ isFavorite() ? 'favorite' : 'favorite_border' }}
       </span>
     </button>
 
     <!-- Discount Badge -->
     @if ((menuItem().oldPrice ?? 0) > (menuItem().price ?? 0)) {
-    <span
-      class="absolute top-2.5 right-2.5 z-10 rounded-full bg-orange-500 px-2 py-1 text-xs font-semibold text-white shadow-sm">
-      {{
-      menuItem().discountPercentage ||
-      Math.round((((menuItem().oldPrice ?? 0) - (menuItem().price ?? 0)) / (menuItem().oldPrice || 1)) * 100)
-      }}%
-    </span>
+      <span
+        class="absolute top-2.5 right-2.5 z-10 rounded-full bg-orange-500 px-2 py-1 text-xs font-semibold text-white shadow-sm"
+      >
+        {{
+          menuItem().discountPercentage ||
+            Math.round(
+              (((menuItem().oldPrice ?? 0) - (menuItem().price ?? 0)) /
+                (menuItem().oldPrice || 1)) *
+                100
+            )
+        }}%
+      </span>
     }
-
   </div>
-
 </article>

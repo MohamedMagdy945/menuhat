@@ -1,25 +1,65 @@
-<div class="my-6 flex items-center gap-1 overflow-x-auto pb-2 text-xs font-medium">
+<div class="chips-scroll my-2 flex items-center gap-1 overflow-x-auto pb-2 text-xs font-medium">
   <!-- All -->
-  <button type="button" (click)="onSelectCategory(null)"
-    class="whitespace-nowrap rounded-xl border px-4 py-2 transition"
-    [class.border-orange-500]="selectedCategory() === null" [class.bg-orange-500]="selectedCategory() === null"
-    [class.font-bold]="selectedCategory() === null" [class.text-white]="selectedCategory() === null"
-    [class.border-gray-200]="selectedCategory() !== null" [class.bg-white]="selectedCategory() !== null"
-    [class.text-gray-600]="selectedCategory() !== null">
+  <button
+    type="button"
+    (click)="onSelectCategory(null)"
+    class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border py-1.5 ps-1.5 pe-4 shadow-2xs transition"
+    [class.border-orange-500]="selectedCategory() === null"
+    [class.bg-orange-500]="selectedCategory() === null"
+    [class.font-bold]="selectedCategory() === null"
+    [class.text-white]="selectedCategory() === null"
+    [class.border-slate-50]="selectedCategory() !== null"
+    [class.bg-white]="selectedCategory() !== null"
+    [class.text-gray-600]="selectedCategory() !== null"
+  >
+    <span
+      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+      [class]="selectedCategory() === null ? 'bg-white/20' : 'bg-orange-50 text-orange-500'"
+    >
+      <span class="material-symbols-sharp select-none text-[18px] leading-none" aria-hidden="true"
+        >grid_view</span
+      >
+    </span>
     الكل
   </button>
 
-  <!-- Categories -->
+  <!-- Categories: photo, or an icon when there is none / it fails to load -->
   @for (category of categories(); track category.id) {
-  <button type="button" (click)="onSelectCategory(category.id)"
-    class="whitespace-nowrap rounded-xl border px-4 py-2 transition"
-    [class.border-orange-500]="selectedCategory() === category.id"
-    [class.bg-orange-500]="selectedCategory() === category.id"
-    [class.font-bold]="selectedCategory() === category.id" [class.text-white]="selectedCategory() === category.id"
-    [class.border-gray-200]="selectedCategory() !== category.id"
-    [class.bg-white]="selectedCategory() !== category.id"
-    [class.text-gray-600]="selectedCategory() !== category.id">
-    {{ category.name }}
-  </button>
+    @let selected = selectedCategory() === category.id;
+    @let photo = photoUrl(category);
+    <button
+      type="button"
+      (click)="onSelectCategory(category.id)"
+      class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border py-1.5 ps-1.5 pe-4 shadow-2xs transition"
+      [class.border-orange-500]="selected"
+      [class.bg-orange-500]="selected"
+      [class.font-bold]="selected"
+      [class.text-white]="selected"
+      [class.border-slate-50]="!selected"
+      [class.bg-white]="!selected"
+      [class.text-gray-600]="!selected"
+    >
+      @if (photo) {
+        <img
+          [src]="photo"
+          (error)="onPhotoError(category.id)"
+          alt=""
+          loading="lazy"
+          class="h-8 w-8 shrink-0 rounded-full bg-slate-100 object-cover"
+        />
+      } @else {
+        <span
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+          [class]="selected ? 'bg-white/20' : 'bg-orange-50 text-orange-500'"
+        >
+          <span
+            class="material-symbols-sharp select-none text-[18px] leading-none"
+            aria-hidden="true"
+            >{{ fallbackIcon() }}</span
+          >
+        </span>
+      }
+      {{ category.name }}
+    </button>
   }
 </div>

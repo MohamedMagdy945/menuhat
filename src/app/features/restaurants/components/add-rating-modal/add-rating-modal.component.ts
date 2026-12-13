@@ -11,6 +11,8 @@ import { Component, input, output, signal, ChangeDetectionStrategy } from '@angu
 export class AddRatingModalComponent {
   restaurantName = input<string>('');
   maxCharacters = input<number>(300);
+  /** True while the parent saves the rating: blocks a second submit. */
+  submitting = input(false);
 
   close = output<void>();
   submitReview = output<{ rating: number; comment: string }>();
@@ -43,7 +45,7 @@ export class AddRatingModalComponent {
   submit(): void {
     const comment = this.comment().trim();
 
-    if (!comment) {
+    if (!comment || this.submitting()) {
       return;
     }
 

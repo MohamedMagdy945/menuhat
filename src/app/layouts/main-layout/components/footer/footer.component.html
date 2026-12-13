@@ -1,14 +1,14 @@
 <footer class="hidden md:block w-full mt-20 bg-white">
   <!-- Soft accent line -->
   <div
-    class="h-px w-full bg-linear-to-l from-transparent via-gray-200 to-transparent"
+    class="h-px w-full bg-linear-to-l from-transparent via-gray-100 to-transparent"
     aria-hidden="true"
   ></div>
 
-  <div class="custom-container px-4 py-5 flex items-center justify-between gap-6">
+  <div class="custom-container px-1 py-2 flex items-center justify-between gap-4">
     <!-- Logo + tagline -->
-    <div class="flex items-center gap-4 shrink-0">
-      <img src="/icons/logo.png" alt="Menuhat Logo" class="h-9 w-auto object-contain" />
+    <div class="flex items-center gap-2 shrink-0">
+      <img src="/icons/logo.png" alt="Menuhat Logo" class="h-13 w-auto object-cover" />
       <span class="hidden xl:block h-8 w-px bg-gray-200" aria-hidden="true"></span>
       <span class="hidden xl:inline text-sm font-semibold text-slate-500"
         >كل مطاعمك المفضلة في مكان واحد</span
@@ -16,7 +16,7 @@
     </div>
 
     <!-- Copyright -->
-    <p class="text-xs font-medium text-slate-400 text-center leading-relaxed">
+    <p class="text-sm font-medium text-slate-400 text-center leading-relaxed">
       &copy; {{ year }} جميع الحقوق محفوظة لـ
       <span class="font-bold text-slate-600">شركة ZITS</span>
       للبرمجيات والأنظمة المتقدمة
@@ -24,14 +24,26 @@
 
     <!-- App Store Badges -->
     <div class="flex items-center gap-2 shrink-0">
-      <a href="#" class="inline-block rounded-lg shadow-sm" aria-label="Get it on Google Play">
+      <a
+        href="https://play.google.com/store/apps/details?id=com.zits.menuhat"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-block rounded-lg shadow-sm"
+        aria-label="Get it on Google Play"
+      >
         <img
           src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
           alt="Get it on Google Play"
           class="h-9 w-auto"
         />
       </a>
-      <a href="#" class="inline-block rounded-lg shadow-sm" aria-label="Download on the App Store">
+      <a
+        href="https://apps.apple.com/eg/app/smart-cashier/id6757008381"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-block rounded-lg shadow-sm"
+        aria-label="Download on the App Store"
+      >
         <img
           src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg"
           alt="Download on the App Store"

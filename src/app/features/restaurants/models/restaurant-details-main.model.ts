@@ -8,6 +8,8 @@ export interface RestaurantDetailsMain {
   createdDate: string;
   hasNoImage: boolean | null;
   logoURL: string | null;
+  /** Profile banner image; null/missing → the default banner. */
+  coverURL?: string | null;
   pdfURL: string | null;
   rate: number | null;
   visitsCount: number;

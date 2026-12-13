@@ -1,3 +1,4 @@
+import { ProductAddition } from './product-addition.model';
 import { ProductDetailItem } from './product-detail-item.model';
 
 export interface MenuProductDetails {
@@ -16,6 +17,7 @@ export interface MenuProductDetails {
   isOffer: boolean;
   discountPercentage: number | null;
   details: ProductDetailItem[];
+  additions?: ProductAddition[];
   productName?: string;
   serial?: string;
   clientName?: string;

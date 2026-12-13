@@ -103,22 +103,20 @@ export class FavoritesService {
       ? this._http.delete(ENDPOINTS.remove(productId))
       : this._http.post(ENDPOINTS.add, body);
 
-    request$
-      .pipe(finalize(() => this._setPending(productId, false)))
-      .subscribe({
-        next: () => {
-          this._toast.success(
-            wasFavorite ? 'تمت إزالة العنصر من المفضلة' : 'تمت إضافة العنصر إلى المفضلة',
-          );
-          // Replace the optimistic entry with the server's data.
-          this.loadFavorites(true);
-        },
-        error: (err) => {
-          console.error('Failed to toggle favorite:', err);
-          this.favorites.set(snapshot);
-          this._toast.error('تعذر تحديث المفضلة، يرجى المحاولة مرة أخرى');
-        },
-      });
+    request$.pipe(finalize(() => this._setPending(productId, false))).subscribe({
+      next: () => {
+        this._toast.success(
+          wasFavorite ? 'تمت إزالة العنصر من المفضلة' : 'تمت إضافة العنصر إلى المفضلة',
+        );
+        // Replace the optimistic entry with the server's data.
+        this.loadFavorites(true);
+      },
+      error: (err) => {
+        console.error('Failed to toggle favorite:', err);
+        this.favorites.set(snapshot);
+        this._toast.error('تعذر تحديث المفضلة، يرجى المحاولة مرة أخرى');
+      },
+    });
   }
 
   private _hasSession(): boolean {

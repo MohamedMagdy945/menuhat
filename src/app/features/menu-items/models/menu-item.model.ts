@@ -1,3 +1,4 @@
+import { ProductAddition } from './product-addition.model';
 import { MenuItemDetail } from './menu-item-detail.model';
 
 export interface MenuItem {
@@ -31,4 +32,5 @@ export interface MenuItem {
   statusOpen: number;
   distance: number;
   details: MenuItemDetail[];
+  additions?: ProductAddition[];
 }

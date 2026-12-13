@@ -1,6 +1,6 @@
-<div class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+<div class="max-w-4xl mx-auto px-4 py-6 space-y-6">
   <!-- Page Header -->
-  <header class="pb-4 border-b border-gray-200">
+  <header class="pb-4">
     <div class="flex items-start gap-3.5">
       <div
         class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
@@ -10,11 +10,11 @@
       <div>
         <div class="flex items-center gap-2.5">
           <h1 class="text-2xl font-semibold tracking-tight text-slate-900">طلباتي</h1>
-          @if (ordersList().length > 0) {
+          @if (totalCount() > 0) {
             <span
               class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700"
             >
-              {{ ordersList().length }} طلب
+              {{ totalCount() }} طلب
             </span>
           }
         </div>
@@ -26,25 +26,28 @@
   </header>
 
   <!-- Filter Tabs -->
-  <div class="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-hide">
+  <div class="flex items-center gap-1 overflow-x-auto pb-1.5 scrollbar-hide">
     @for (tab of filterTabs(); track tab.value) {
       <button
         type="button"
         (click)="setStatusFilter(tab.value)"
-        class="py-2 px-4.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer flex items-center gap-2"
+        class="py-2 px-4.5 rounded-full text-sm font-semibold whitespace-nowrap cursor-pointer flex items-center gap-2"
         [class]="
           activeStatus() === tab.value ? 'bg-orange-500 text-white' : 'bg-gray-100 text-slate-700'
         "
       >
         <span>{{ tab.label }}</span>
-        <span
-          class="px-2 py-0.5 rounded-full text-xs font-bold"
-          [class]="
-            activeStatus() === tab.value ? 'bg-white/20 text-white' : 'bg-white text-slate-600'
-          "
-        >
-          {{ getTabCount(tab.value) }}
-        </span>
+        @let count = getTabCount(tab.value);
+        @if (count !== null) {
+          <span
+            class="px-2 py-0.5 rounded-full text-xs font-bold"
+            [class]="
+              activeStatus() === tab.value ? 'bg-white/20 text-white' : 'bg-white text-slate-600'
+            "
+          >
+            {{ count }}
+          </span>
+        }
       </button>
     }
   </div>
@@ -65,7 +68,11 @@
       </div>
       <h3 class="text-base font-bold text-slate-800">لا توجد طلبات</h3>
       <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
-        لم يتم العثور على أي طلبات في هذه الحالة حالياً
+        @if (hasMore()) {
+          لا توجد طلبات بهذه الحالة ضمن الطلبات المعروضة، اعرض المزيد للبحث في الطلبات الأقدم
+        } @else {
+          لم يتم العثور على أي طلبات في هذه الحالة حالياً
+        }
       </p>
     </div>
   } @else {
@@ -83,10 +90,54 @@
     </div>
   }
 
+  <!-- Pagination: next page of older orders -->
+  @if (!isLoading() && hasMore()) {
+    <div class="my-8 flex flex-col items-center justify-center gap-2">
+      @if (loadMoreError()) {
+        <p class="text-xs font-semibold text-red-500">تعذر تحميل المزيد من الطلبات</p>
+      }
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-6 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 shadow-xs cursor-pointer disabled:pointer-events-none disabled:opacity-50"
+        [disabled]="isLoadingMore()"
+        (click)="loadMore()"
+      >
+        @if (isLoadingMore()) {
+          <span
+            class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-orange-500 border-t-transparent"
+          ></span>
+          <span>جاري التحميل...</span>
+        } @else {
+          <span>{{ loadMoreError() ? 'إعادة المحاولة' : 'عرض المزيد من الطلبات' }}</span>
+          <span class="material-symbols-sharp select-none text-[18px] leading-none text-orange-500">
+            expand_more
+          </span>
+        }
+      </button>
+    </div>
+  }
+
   <!-- Order details sheet -->
   <app-order-details
     [order]="selectedOrder()"
     (closed)="closeDetails()"
     (cancelOrder)="onCancelOrder($event)"
+  />
+
+  <!-- Cancel confirmation (after the sheet so it opens above it) -->
+  <app-confirm-modal
+    [open]="!!pendingCancel()"
+    title="إلغاء الطلب"
+    message="هل تريد إلغاء هذا الطلب؟ لا يمكن التراجع بعد الإلغاء."
+    [subject]="
+      pendingCancel() ? pendingCancel()!.clientName + ' — طلب #' + pendingCancel()!.serialOrder : ''
+    "
+    subjectIcon="receipt_long"
+    confirmText="إلغاء الطلب"
+    cancelText="رجوع"
+    icon="cancel"
+    [loading]="isCancelling()"
+    (confirmed)="confirmCancel()"
+    (cancelled)="dismissCancel()"
   />
 </div>

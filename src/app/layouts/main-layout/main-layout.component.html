@@ -11,6 +11,14 @@
 
   <app-footer></app-footer>
 
+  <!-- Floating cart: fixed bottom-left on every page (above the mobile bottom navbar) -->
+  <app-customer-drawer-trigger
+    panel="cart"
+    variant="floating"
+    data-cart-fly-target
+    class="fixed bottom-24 left-3 z-40 md:bottom-20 md:left-20"
+  />
+
   <!-- Cart / favorites / notifications side drawer (slides in from the left) -->
   <app-customer-drawer />
 </div>

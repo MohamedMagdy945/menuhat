@@ -7,7 +7,7 @@
       </div>
       <div>
         <div class="flex items-center gap-2.5">
-          <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ title }}</h1>
+          <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ title }}</h1>
           @if (restaurants().length > 0) {
             <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
               {{ restaurants().length }} مطعم
@@ -19,12 +19,52 @@
         </p>
       </div>
     </div>
+
+    <!-- المحافظة / المدينة filters (مطاعم في مدينتك): compact, beside the title on desktop -->
+    @if (showGovCityFilters) {
+      <div class="grid grid-cols-2 gap-2 md:flex md:shrink-0 md:items-center">
+        <div class="min-w-0 md:w-44">
+          <app-form-select
+            [ngModel]="governmentId() ?? 0"
+            (ngModelChange)="onGovernmentChange($event)"
+            [options]="governmentOptions()"
+          >
+            <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+              >map</span
+            >
+          </app-form-select>
+        </div>
+        <div class="min-w-0 md:w-44">
+          <app-form-select
+            [ngModel]="cityId() ?? 0"
+            (ngModelChange)="onCityChange($event)"
+            [disabled]="!governmentId()"
+            [options]="cityOptions()"
+          >
+            <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+              >location_city</span
+            >
+          </app-form-select>
+        </div>
+
+        @if (hasGovCityFilter()) {
+          <button
+            type="button"
+            (click)="clearGovCityFilters()"
+            class="col-span-2 inline-flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-sm font-semibold text-slate-500 cursor-pointer md:col-span-1"
+          >
+            <span class="material-symbols-sharp text-[18px] leading-none">close</span>
+            مسح
+          </button>
+        }
+      </div>
+    }
   </header>
 
   <!-- Restaurants Grid -->
-  <div class="grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+  <div class="grid grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 sm:justify-items-stretch sm:gap-5 md:grid-cols-3 lg:grid-cols-6">
     @for (restaurant of restaurants(); track restaurant.serial) {
-      <app-restaurant-card class="motion-stagger" [style.--i]="$index" [restaurant]="restaurant" />
+      <app-restaurant-card class="motion-stagger block w-full max-w-72 sm:max-w-none" [style.--i]="$index" [restaurant]="restaurant" />
     }
   </div>
 

@@ -1,6 +1,6 @@
 import { Injectable, inject, signal, WritableSignal } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 
 import { environment } from '../../../core/environments/environment';
 import { USE_GLOBAL_LOADING } from '../../../core/loading/loading-context';
@@ -160,6 +160,64 @@ export class RestaurantsService {
   }
 
   // ============================================
+  // By government & city (مطاعم في مدينتك) — lat/lon sent when known
+  // ============================================
+  readonly govAndCity = signal<Restaurant[]>([]);
+  readonly govAndCityHasNext = signal(true);
+  readonly isLoadingGovAndCity = signal(false);
+
+  private _govAndCityRequest?: Subscription;
+
+  /**
+   * GET /EMHomeApp/GetByGovAndCity?SortField=RowNo[&GovernmentId&CityId][&lat&lon]&PageNumber&PageSize.
+   * A new request cancels the one in flight (filters can change while a page is loading).
+   */
+  loadGovAndCity(params: LoadRestaurantsParams = {}): void {
+    const { pageNumber, pageSize, globalLoading, extraParams } = this.resolveParams(params, 10, {});
+
+    this._govAndCityRequest?.unsubscribe();
+    this.isLoadingGovAndCity.set(true);
+
+    const query: Record<string, string | number | boolean> = {
+      SortField: 'RowNo',
+      ...(extraParams as Record<string, string | number | boolean>),
+      PageNumber: pageNumber,
+      PageSize: pageSize,
+    };
+    const context = new HttpContext().set(USE_GLOBAL_LOADING, globalLoading);
+
+    this._govAndCityRequest = this.http
+      .get<RestaurantResponse>(`${this.apiUrl}/EMHomeApp/GetByGovAndCity`, {
+        params: query,
+        context,
+      })
+      .pipe(finalize(() => this.isLoadingGovAndCity.set(false)))
+      .subscribe({
+        next: (response) => {
+          const items = Array.isArray(response.result) ? response.result : [];
+          if (pageNumber === 1) this.govAndCity.set(items);
+          else this.govAndCity.update((current) => [...current, ...items]);
+          this.govAndCityHasNext.set(items.length >= pageSize);
+        },
+        error: (error) => {
+          console.error('Failed to load restaurants from /EMHomeApp/GetByGovAndCity:', error);
+          if (pageNumber === 1) {
+            this.govAndCity.set([]);
+            this.govAndCityHasNext.set(false);
+          }
+        },
+      });
+  }
+
+  /** Drops the list so the home section reloads its default (unfiltered) page. */
+  resetGovAndCity(): void {
+    this._govAndCityRequest?.unsubscribe();
+    this.govAndCity.set([]);
+    this.govAndCityHasNext.set(true);
+    this.isLoadingGovAndCity.set(false);
+  }
+
+  // ============================================
   // Helper Methods
   // ============================================
   private resolveParams(
@@ -181,16 +239,9 @@ export class RestaurantsService {
       };
     }
 
-    const pageNumber =
-      pageOrParams?.pageNumber ??
-      pageOrParams?.PageNumber ??
-      1;
+    const pageNumber = pageOrParams?.pageNumber ?? pageOrParams?.PageNumber ?? 1;
 
-    const pageSize =
-      pageOrParams?.pageSize ??
-      pageOrParams?.PageSize ??
-      pageSizeArg ??
-      10;
+    const pageSize = pageOrParams?.pageSize ?? pageOrParams?.PageSize ?? pageSizeArg ?? 10;
 
     return {
       pageNumber,

@@ -84,7 +84,7 @@
           </div>
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-lg font-bold text-slate-900 truncate">{{ name() }}</h2>
+              <h2 class="text-lg font-semibold text-slate-900 truncate">{{ name() }}</h2>
               <span
                 class="px-2.5 py-0.5 rounded-full border text-sm font-semibold"
                 [class]="typeClass()"
@@ -159,7 +159,7 @@
             >
               <span class="material-symbols-sharp text-[20px]">{{ section.icon }}</span>
             </span>
-            <h2 class="text-[15px] font-bold text-slate-900">{{ section.title }}</h2>
+            <h2 class="text-[15px] font-semibold text-slate-900">{{ section.title }}</h2>
           </header>
           <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             @for (field of section.fields; track field.label) {
@@ -197,7 +197,7 @@
             >
               <span class="material-symbols-sharp text-[20px]">storefront</span>
             </span>
-            <h2 class="text-[15px] font-bold text-slate-900">مطاعم المستخدم</h2>
+            <h2 class="text-[15px] font-semibold text-slate-900">مطاعم المستخدم</h2>
           </div>
           @if (!menusLoading()) {
             <span

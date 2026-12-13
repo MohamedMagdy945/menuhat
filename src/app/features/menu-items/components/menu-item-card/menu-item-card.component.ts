@@ -4,10 +4,12 @@ import { RouterLink } from '@angular/router';
 import { MenuItem } from '../../models/menu-item.model';
 import { FavoritesService } from '../../../favorites/favorites.service';
 import { FILES_ORIGIN } from '../../../../core/constants/files.constants';
+import { AddToCartButtonComponent } from '../../../shared/components/add-to-cart-button/add-to-cart-button.component';
+import { AddToCartProduct } from '../../../shared/models/add-to-cart-product.model';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, AddToCartButtonComponent],
   selector: 'app-menu-item-card',
   styleUrl: './menu-item-card.component.css',
   templateUrl: './menu-item-card.component.html',
@@ -42,6 +44,21 @@ export class MenuItemCard {
 
   readonly isFavorite = computed(() => {
     return this.favoritesService.isFavorite(this.itemId());
+  });
+
+  /** Data for the add-to-cart button / size sheet. */
+  readonly cartProduct = computed<AddToCartProduct>(() => {
+    const item = this.menuItem();
+    return {
+      id: Number(this.itemId()) || 0,
+      serial: item.serial ?? '',
+      name: item.productName,
+      photoUrl: this.getItemImageUrl(item.photoURL),
+      price: item.price ?? 0,
+      sizes: item.details ?? [],
+      additions: item.additions ?? [],
+      detailsState: item,
+    };
   });
 
   toggleFavorite(): void {

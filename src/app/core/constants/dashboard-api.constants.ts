@@ -61,7 +61,8 @@ export const DASHBOARD_API_ENDPOINTS = {
   subscriptionRequest: `${environment.apiUrl}/LicensePricing/SubscriptionRequest`,
 
   // Support & Complaints Endpoints
-  complaints: `${environment.apiUrl}/Complaints`,
+  /** POST { id, title, discription, phone, email, menuId, base64Images } — new complaint */
+  complaints: `${environment.apiUrl}/SupportComplaints`,
   complaintsGetAll: `${environment.apiUrl}/Complaints/GetAll`,
 } as const;
 

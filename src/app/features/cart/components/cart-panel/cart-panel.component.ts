@@ -15,6 +15,7 @@ import { environment } from '../../../../core/environments/environment';
 import { ToastService } from '../../../../core/services/toast.service';
 import { CartService } from '../../cart.service';
 import { AddCartItem } from '../../models/add-cart-item.model';
+import { toCartAdditions } from '../../utils/cart-additions';
 import { CartMenuItem } from '../../models/cart-menu-item.model';
 import { RestaurantCartGroup } from '../../models/restaurant-cart-group.model';
 
@@ -85,18 +86,21 @@ export class CartPanelComponent implements OnInit {
       this.removeItem(item);
       return;
     }
+    // Lines are matched by id: the same product can sit on two lines with different additions.
     const isMatch = (it: CartMenuItem): boolean =>
       it === item ||
-      (!!it.id && !!item.id && it.id === item.id) ||
-      (it.productId === item.productId && it.productPriceId === item.productPriceId);
+      (!!it.id && !!item.id
+        ? it.id === item.id
+        : it.productId === item.productId && it.productPriceId === item.productPriceId);
 
     // Always send the FULL cart so the API doesn't wipe the other items.
     const payload: AddCartItem[] = this.cartItems().map((it) => ({
+      id: it.id ?? 0,
       productId: it.productId,
       productPriceId: it.productPriceId ?? null,
       quantity: isMatch(it) ? newQty : it.quantity,
       serial: it.serial ?? '',
-      price: it.price ?? 0,
+      additions: toCartAdditions(it.additions),
     }));
 
     this._cartService.AddItemsAndRefreshCart(payload).subscribe({

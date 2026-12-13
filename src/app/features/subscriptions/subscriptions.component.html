@@ -50,9 +50,9 @@
       </button>
     </div>
   } @else if (isLoading() && restaurants().length === 0) {
-    <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 sm:justify-items-stretch sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
       @for (i of skeletons; track i) {
-        <div class="h-64 rounded-2xl bg-white border border-slate-100 animate-pulse"></div>
+        <div class="h-64 w-full max-w-72 sm:max-w-none rounded-2xl bg-white border border-slate-100 animate-pulse"></div>
       }
     </div>
   } @else if (restaurants().length === 0) {
@@ -75,10 +75,10 @@
       </a>
     </div>
   } @else {
-    <div class="grid grid-cols-1 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+    <div class="grid grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 sm:justify-items-stretch sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
       @for (restaurant of restaurants(); track restaurant.serial) {
         <app-restaurant-card
-          class="motion-stagger block"
+          class="motion-stagger block w-full max-w-72 sm:max-w-none"
           [style.--i]="$index"
           [restaurant]="restaurant"
         />

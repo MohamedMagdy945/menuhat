@@ -1,0 +1,51 @@
+<button
+  type="button"
+  aria-label="إضافة إلى السلة"
+  (click)="addToCart()"
+  [disabled]="isAdding()"
+  class="cursor-pointer disabled:cursor-wait"
+>
+  <div
+    class="relative flex h-8 w-8 items-center justify-center rounded-full border transition"
+    [class.border-gray-200]="!isAdded()"
+    [class.bg-gray-50]="!isAdded()"
+    [class.border-green-500]="isAdded()"
+    [class.bg-green-50]="isAdded()"
+  >
+    @if (isAdding()) {
+      <!-- Adding: spinner -->
+      <div class="h-5 w-5">
+        <span
+          class="block h-full w-full animate-spin rounded-full border-2 border-gray-400 border-t-transparent"
+        ></span>
+      </div>
+    } @else if (isAdded()) {
+      <!-- In the cart: cart icon + check badge -->
+      <div class="relative flex h-5 w-5 items-center justify-center text-[20px]">
+        <span class="material-symbols-sharp icon-fill select-none leading-none text-green-500">
+          shopping_cart
+        </span>
+        <div
+          class="absolute -right-3 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-[14px]"
+        >
+          <span class="material-symbols-sharp select-none leading-none text-white">check</span>
+        </div>
+      </div>
+    } @else {
+      <!-- Default: + -->
+      <div class="flex h-2 w-2 items-center justify-center text-[21px]">
+        <span class="material-symbols-sharp icon-fill select-none leading-none text-gray-400">
+          add
+        </span>
+      </div>
+    }
+  </div>
+</button>
+
+<!-- Size / quantity picker for products with sizes -->
+<app-add-to-cart-sheet
+  [open]="isSheetOpen()"
+  [product]="product()"
+  (added)="onSheetAdded()"
+  (closed)="isSheetOpen.set(false)"
+/>

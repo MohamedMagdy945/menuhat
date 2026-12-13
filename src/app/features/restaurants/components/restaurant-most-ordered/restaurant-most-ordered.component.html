@@ -1,0 +1,40 @@
+@if (isLoading()) {
+  <div
+    class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7"
+    role="status"
+    aria-label="جاري التحميل"
+  >
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xs">
+        <div class="h-26 bg-slate-100 animate-pulse"></div>
+        <div class="space-y-2 px-3 py-2">
+          <span class="block h-3.5 w-3/4 rounded bg-slate-100 animate-pulse"></span>
+          <span class="block h-3.5 w-1/3 rounded bg-slate-100 animate-pulse"></span>
+        </div>
+      </div>
+    }
+  </div>
+} @else if (errorMessage()) {
+  <div class="py-12 text-center space-y-3">
+    <p class="text-sm text-red-500" role="alert">{{ errorMessage() }}</p>
+    <button
+      type="button"
+      (click)="reload()"
+      class="bg-orange-500 text-white font-bold text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+    >
+      إعادة المحاولة
+    </button>
+  </div>
+} @else if (products().length) {
+  <div class="grid grid-cols-2 gap-2 pb-8 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7">
+    @for (product of products(); track product.id) {
+      <app-restaurant-menu-item-card
+        class="motion-stagger"
+        [style.--i]="$index"
+        [item]="product"
+      ></app-restaurant-menu-item-card>
+    }
+  </div>
+} @else {
+  <p class="py-12 text-center text-sm text-gray-500">لا توجد منتجات الأكثر طلباً حاليًا</p>
+}

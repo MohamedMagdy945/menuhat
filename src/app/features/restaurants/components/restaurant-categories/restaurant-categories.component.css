@@ -1,0 +1,21 @@
+.chips-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #c0c1c2 transparent;
+}
+
+.chips-scroll::-webkit-scrollbar {
+  height: 2px;
+}
+
+.chips-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chips-scroll::-webkit-scrollbar-thumb {
+  background-color: #6e6f70;
+  border-radius: 9999px;
+}
+
+.chips-scroll::-webkit-scrollbar-button {
+  display: none;
+}
