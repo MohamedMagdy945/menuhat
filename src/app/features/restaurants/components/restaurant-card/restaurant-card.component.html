@@ -11,7 +11,7 @@
             [src]="restaurant().logoURL ? filesUrl + restaurant().logoURL : defaultImage"
             (error)="$any($event.target).src = defaultImage"
             [alt]="restaurant().clientName"
-            class="h-full w-full object-contain"
+            class="h-full w-full object-cover"
           />
         </div>
       </div>

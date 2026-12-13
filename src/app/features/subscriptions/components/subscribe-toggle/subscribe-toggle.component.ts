@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { ToastService } from '../../../../core/services/toast.service';
 import { UserDataService } from '../../../../core/services/userData.service';
 import { Restaurant } from '../../../restaurants/models/restaurant.model';
+import { getRestaurantMenuId } from '../../../restaurants/utils/restaurant-menu-id';
 import { SubscriptionsService } from '../../subscriptions.service';
 
 /**
@@ -30,9 +31,9 @@ export class SubscribeToggleComponent implements OnInit {
 
   readonly restaurant = input.required<Restaurant>();
 
-  readonly isSubscribed = computed(() =>
-    this._subscriptions.subscribedIds().has(this.restaurant().id),
-  );
+  /** `eMenuId` on home sections, `id` elsewhere; null when the item has no usable id. */
+  readonly menuId = computed(() => getRestaurantMenuId(this.restaurant()));
+  readonly isSubscribed = computed(() => this._subscriptions.isSubscribed(this.menuId()));
   readonly isBusy = signal(false);
 
   ngOnInit(): void {
@@ -43,7 +44,8 @@ export class SubscribeToggleComponent implements OnInit {
   toggle(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    if (this.isBusy()) return;
+    const menuId = this.menuId();
+    if (this.isBusy() || menuId === null) return;
     if (!this._userData.getToken()) {
       this._router.navigate(['/login']);
       return;
@@ -53,8 +55,8 @@ export class SubscribeToggleComponent implements OnInit {
     const wasSubscribed = this.isSubscribed();
     this.isBusy.set(true);
     const request = wasSubscribed
-      ? this._subscriptions.unsubscribe(restaurant.id)
-      : this._subscriptions.subscribe(restaurant.id, restaurant);
+      ? this._subscriptions.unsubscribe(menuId)
+      : this._subscriptions.subscribe(menuId, restaurant);
 
     request.subscribe({
       next: () => {

@@ -24,6 +24,7 @@ import { RestaurantGalleryComponent } from '../restaurant-gallery/restaurant-gal
 import { StatItem } from '../../models/stat-item.model';
 import { DisplayMenuItem } from '../../models/display-menu-item.model';
 import { SubscriptionsService } from '../../../subscriptions/subscriptions.service';
+import { isValidMenuId } from '../../utils/restaurant-menu-id';
 import { ToastService } from '../../../../core/services/toast.service';
 import { UserDataService } from '../../../../core/services/userData.service';
 import { Router } from '@angular/router';
@@ -94,14 +95,13 @@ export class RestaurantDetailsComponent {
 
   // ---------- Subscription (اشترك / إلغاء الاشتراك) ----------
   readonly isSubscribed = computed(() => {
-    const id = this.restaurantData()?.main?.id;
-    return id != null && this._subscriptions.subscribedIds().has(id);
+    return this._subscriptions.isSubscribed(this.restaurantData()?.main?.id);
   });
   readonly isSubscribing = signal(false);
 
   toggleSubscription(): void {
     const id = this.restaurantData()?.main?.id;
-    if (id == null || this.isSubscribing()) return;
+    if (!isValidMenuId(id) || this.isSubscribing()) return;
     if (!this._userData.getToken()) {
       this._router.navigate(['/login']);
       return;

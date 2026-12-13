@@ -10,6 +10,7 @@ import { HomeMenuItemsComponent } from './components/home-menu-items/home-menu-i
 import { HomeMobileFirstSection } from './components/home-mobile-first-section/home-mobile-first-section.component';
 import { HomeDesktopFirstSection } from './components/home-desktop-first-section/home-desktop-first-section.component';
 import { MenuItemService } from '../menu-items/menu-items.service';
+import { SubscriptionsService } from '../subscriptions/subscriptions.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,8 +32,14 @@ export class HomeComponent implements OnInit {
 
   protected readonly menuItemService = inject(MenuItemService);
   protected readonly restaurantsService = inject(RestaurantsService);
+  protected readonly subscriptionsService = inject(SubscriptionsService);
 
   async ngOnInit(): Promise<void> {
+    // ============================================
+    // My Subscriptions (اشتراكاتي) — signed-in users only, once per session
+    // ============================================
+    this.subscriptionsService.ensureLoaded();
+
     // ============================================
     // Most Requested Menu Items
     // ============================================

@@ -6,6 +6,7 @@ import { CreateRestaurantRequest } from '../models/create-restaurant-request.mod
 import { ClientsMenusResponse } from '../models/clients-menus-response.model';
 import { PageData } from '../../../shared/models/pagination/page-data.model';
 import { SearchResultItem } from '../../search/models/search-result-item.model';
+import { getRestaurantMenuId } from '../utils/restaurant-menu-id';
 
 @Injectable({
   providedIn: 'root',
@@ -39,7 +40,7 @@ export class ClientsMenuService {
           const items = Array.isArray(res?.data?.items) ? res.data.items : [];
           return {
             result: items.map((restaurant): SearchResultItem => ({
-              id: restaurant.id,
+              id: getRestaurantMenuId(restaurant) ?? 0,
               title: (restaurant.clientName ?? '').trim(),
               subtitle: (restaurant.city_Ar || restaurant.government_Ar || '').trim(),
               imagePath: restaurant.logoURL,

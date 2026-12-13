@@ -3,22 +3,28 @@
   <!-- Section Header -->
   <div class="flex items-center justify-between px-1">
     <!-- Title -->
-    <h2 class="text-xl font-bold tracking-tight text-gray-900">
+    <h2 class="text-xl font-semibold tracking-tight text-gray-900">
       {{ title() }}
     </h2>
 
     <!-- View All -->
-    <button
-      type="button"
-      class="text-sm font-semibold text-orange-500 cursor-pointer"
-    >
-      عرض الكل
-    </button>
+    @if (viewAllLink(); as link) {
+      <a [routerLink]="link" class="text-sm font-semibold text-orange-500 cursor-pointer">
+        عرض الكل
+      </a>
+    } @else {
+      <button
+        type="button"
+        class="text-sm font-semibold text-orange-500 cursor-pointer"
+      >
+        عرض الكل
+      </button>
+    }
   </div>
 
   <!-- Free Horizontal Scroll with Tailwind Widths (w-64 on mobile, w-72 on sm, w-80 on md) -->
   <app-carousel class="mt-1 block w-full" gap="16">
-    @for (restaurant of restaurants(); track restaurant.id) {
+    @for (restaurant of restaurants(); track restaurant.serial) {
       <app-home-restaurant-card [style.--i]="$index"
         [restaurant]="restaurant"
         class="motion-stagger w-58 md:w-60"

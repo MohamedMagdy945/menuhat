@@ -352,9 +352,25 @@ export const routes: Routes = [
       },
 
       {
+        path: 'nearest',
+        loadComponent: () =>
+          import('./features/restaurants/restaurants.component').then(
+            (m) => m.RestaurantsComponent,
+          ),
+        data: {
+          filter: 'nearest',
+        },
+      },
+
+      {
         path: 'trending',
-        redirectTo: 'most-visited',
-        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/restaurants/restaurants.component').then(
+            (m) => m.RestaurantsComponent,
+          ),
+        data: {
+          filter: 'trending',
+        },
       },
 
       // =================================================

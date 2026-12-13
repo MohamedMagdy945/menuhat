@@ -1,15 +1,17 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { map, Observable, tap } from 'rxjs';
+import { map, Observable, tap, throwError } from 'rxjs';
 import { environment } from '../../core/environments/environment';
 import { LocationService } from '../../core/services/location.service';
 import { UserDataService } from '../../core/services/userData.service';
 import { Restaurant } from '../restaurants/models/restaurant.model';
+import { getRestaurantMenuId, isValidMenuId } from '../restaurants/utils/restaurant-menu-id';
 
 /**
  * The customer's restaurant subscriptions (اشتراكاتي).
- * GET /EMHome/GetMyMenus?lat&lon → { result: Restaurant[] } (item shape assumed to match the
- * restaurants list — the endpoint has no Swagger schema), POST /EMHome/Subscribe/{menuId},
+ * GET /EMHome/GetMyMenus?lat&lon → { result: Restaurant[] } (items carry the id as `menuId`,
+ * home cards as `eMenuId` — compare them only through `getRestaurantMenuId`),
+ * POST /EMHome/Subscribe/{menuId},
  * POST /EMHome/Unsubscribe/{menuId}.
  */
 @Injectable({
@@ -43,10 +45,18 @@ export class SubscriptionsService {
     });
   }
 
-  readonly subscribedIds = computed(() => new Set(this.subscriptions().map((r) => r.id)));
+  /** Menu ids of the subscribed restaurants (items whose id cannot be resolved are skipped). */
+  readonly subscribedIds = computed(
+    () =>
+      new Set(
+        this.subscriptions()
+          .map((r) => getRestaurantMenuId(r))
+          .filter((id): id is number => id !== null),
+      ),
+  );
 
-  isSubscribed(menuId: number): boolean {
-    return this.subscribedIds().has(menuId);
+  isSubscribed(menuId: number | null | undefined): boolean {
+    return isValidMenuId(menuId) && this.subscribedIds().has(menuId);
   }
 
   /** Loads the list once per session (signed-in users only) — used by subscribe buttons. */
@@ -86,7 +96,9 @@ export class SubscriptionsService {
   }
 
   /** POST /EMHome/Subscribe/{menuId}; adds the restaurant to the list when given. */
-  subscribe(menuId: number, restaurant?: Restaurant): Observable<unknown> {
+  subscribe(menuId: number | null | undefined, restaurant?: Restaurant): Observable<unknown> {
+    // Never call the endpoint with `undefined` / `null` / `NaN` in the URL.
+    if (!isValidMenuId(menuId)) return this._invalidId('Subscribe', menuId);
     return this._http.post(`${this._api}/Subscribe/${menuId}`, null).pipe(
       tap(() => {
         if (restaurant && !this.isSubscribed(menuId)) {
@@ -99,9 +111,20 @@ export class SubscriptionsService {
   }
 
   /** POST /EMHome/Unsubscribe/{menuId}; removes it from the list. */
-  unsubscribe(menuId: number): Observable<unknown> {
+  unsubscribe(menuId: number | null | undefined): Observable<unknown> {
+    if (!isValidMenuId(menuId)) return this._invalidId('Unsubscribe', menuId);
     return this._http
       .post(`${this._api}/Unsubscribe/${menuId}`, null)
-      .pipe(tap(() => this.subscriptions.update((list) => list.filter((r) => r.id !== menuId))));
+      .pipe(
+        tap(() =>
+          this.subscriptions.update((list) =>
+            list.filter((r) => getRestaurantMenuId(r) !== menuId),
+          ),
+        ),
+      );
+  }
+
+  private _invalidId(action: string, menuId: unknown): Observable<never> {
+    return throwError(() => new Error(`${action}: invalid menu id (${String(menuId)})`));
   }
 }
