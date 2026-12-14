@@ -61,6 +61,12 @@ export class DeliveryCompanySidebarComponent {
           },
           { id: 'delivery', label: 'المناديب', icon: 'moped', route: '/delivery-company/delivery' },
           {
+            id: 'subscriptions',
+            label: 'الاشتراكات',
+            icon: 'workspace_premium',
+            route: '/delivery-company/subscriptions',
+          },
+          {
             id: 'profile',
             label: 'الملف الشخصي',
             icon: 'account_circle',

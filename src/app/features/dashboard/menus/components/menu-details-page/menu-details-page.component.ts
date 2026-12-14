@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { DashboardService } from '../../../dashboard/dashboard.service';
 import { MenusService } from '../../menus.service';
@@ -21,7 +21,7 @@ import { ToastService } from '../../../../../core/services/toast.service';
 @Component({
   selector: 'app-menu-details-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule],
   templateUrl: './menu-details-page.component.html',
   styleUrl: './menu-details-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,9 +34,11 @@ export class MenuDetailsPageComponent implements OnInit {
 
   readonly subSection = signal<MenuViewSubSection>('none');
 
-  // Toggle Switches matching mobile design
-  readonly isMenuClosed = signal<boolean>(false);
-  readonly isMenuHidden = signal<boolean>(true);
+  // Toggle switches — state lives in DashboardService (filled by GET /Dashboard).
+  readonly isMenuClosed = computed(() => !this.dashboardService.isRestaurantOpen());
+  readonly isMenuHidden = computed(() => !this.dashboardService.isMenuVisible());
+  readonly isUpdatingOpenStatus = this.dashboardService.isUpdatingOpenStatus;
+  readonly isUpdatingVisibility = this.dashboardService.isUpdatingVisibility;
 
   // Modals state
   readonly showQrModal = signal<boolean>(false);
@@ -66,16 +68,12 @@ export class MenuDetailsPageComponent implements OnInit {
       coverUrl: rest?.coverUrl
         ? this.dashboardService.resolveImageUrl(rest.coverUrl)
         : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop&q=80',
-      profileUrl: rest?.profileUrl
-        ? this.dashboardService.resolveImageUrl(rest.profileUrl)
-        : '',
-      pdfUrl: rest?.pdfUrl
-        ? this.dashboardService.resolveImageUrl(rest.pdfUrl)
-        : '',
-      qrCodeUrl: rest?.qrCodeUrl
-        ? this.dashboardService.resolveImageUrl(rest.qrCodeUrl)
-        : '',
+      profileUrl: rest?.profileUrl ? this.dashboardService.resolveImageUrl(rest.profileUrl) : '',
+      pdfUrl: rest?.pdfUrl ? this.dashboardService.resolveImageUrl(rest.pdfUrl) : '',
+      qrCodeUrl: rest?.qrCodeUrl ? this.dashboardService.resolveImageUrl(rest.qrCodeUrl) : '',
       visitsCount: rest?.visitsCount || 6714,
+      rating: Number(rest?.rating) || 0,
+      reviewsCount: Number(rest?.reviewsCount) || 0,
     };
   });
 
@@ -85,12 +83,6 @@ export class MenuDetailsPageComponent implements OnInit {
     }
     this.menusService.getAllMainCategories().subscribe();
     this.menusService.getAllSubCategories().subscribe();
-
-    const data = this.dashboardService.dashboardData();
-    if (data?.restaurant) {
-      this.isMenuClosed.set(data.restaurant.isOpen === false);
-      this.isMenuHidden.set(data.restaurant.isVisible === false);
-    }
   }
 
   goBack(): void {
@@ -111,19 +103,27 @@ export class MenuDetailsPageComponent implements OnInit {
   }
 
   toggleCloseMenu(): void {
-    const nextState = !this.isMenuClosed();
-    this.isMenuClosed.set(nextState);
     this.dashboardService.toggleRestaurantStatus();
   }
 
   toggleHideMenu(): void {
-    this.isMenuHidden.update((v) => !v);
+    this.dashboardService.toggleMenuVisibility();
   }
 
+  /** The restaurant's public page `/restaurants/{serial}` in a new tab (serial from ClientsMenus). */
   openElectronicMenu(): void {
-    const id = this.restaurant().id;
-    const url = id ? `/restaurants/${id}` : '/restaurants';
-    window.open(url, '_blank');
+    // Open the tab now (inside the click) so the browser does not block it, then point it at the page.
+    const tab = window.open('', '_blank');
+    this.menusService.resolveRestaurantSerial().subscribe((serial) => {
+      if (!serial) {
+        tab?.close();
+        this._toast.error('تعذر فتح صفحة المطعم، حاول مرة أخرى');
+        return;
+      }
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/restaurants', serial]));
+      if (tab) tab.location.href = url;
+      else this.router.navigateByUrl(url);
+    });
   }
 
   openPaperMenu(): void {
@@ -181,14 +181,12 @@ export class MenuDetailsPageComponent implements OnInit {
     const name = this.newSubCategoryName().trim();
     const catId = this.selectedMainCatId();
     if (!name || !catId) return;
-    this.menusService
-      .createSubCategory({ name, menuMainCategoryId: catId })
-      .subscribe({
-        next: () => {
-          this.newSubCategoryName.set('');
-          this.showAddSubCategoryModal.set(false);
-        },
-      });
+    this.menusService.createSubCategory({ name, menuMainCategoryId: catId }).subscribe({
+      next: () => {
+        this.newSubCategoryName.set('');
+        this.showAddSubCategoryModal.set(false);
+      },
+    });
   }
 
   deleteSubCategory(sub: MenuSubCategory): void {

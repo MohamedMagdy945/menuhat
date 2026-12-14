@@ -1,1 +1,89 @@
-/* Menu Details Page Scoped Styles */
+/* Menu settings page — grouped rows (icon tile · title/subtitle · chevron or switch). */
+
+.settings-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 1rem;
+  padding-inline: 1rem;
+  text-align: start;
+}
+
+button.settings-row {
+  cursor: pointer;
+}
+
+.settings-icon {
+  display: flex;
+  height: 3rem;
+  width: 3rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background-color: #fff7ed; /* orange-50 */
+  color: #f97316; /* orange-500 */
+}
+
+/* Text + trailing control; the divider sits here so it starts after the icon, like the design. */
+.settings-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 1rem;
+}
+
+.settings-row + .settings-row .settings-body {
+  border-top: 1px solid #f1f5f9; /* slate-100 */
+}
+
+.settings-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-subtitle {
+  display: block;
+  margin-top: 0.125rem;
+}
+
+.settings-chevron {
+  flex-shrink: 0;
+}
+
+.settings-switch {
+  display: flex;
+  height: 1.75rem;
+  width: 3.25rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.1875rem;
+  transition: background-color 200ms ease-out;
+}
+
+.settings-switch:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.settings-knob {
+  display: inline-block;
+  height: 1.375rem;
+  width: 1.375rem;
+  border-radius: 9999px;
+  background-color: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-switch {
+    transition: none;
+  }
+}

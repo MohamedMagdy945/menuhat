@@ -1,163 +1,142 @@
-<div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden select-none" dir="rtl">
-
-  <!-- Responsive Table Container -->
-  <div class="overflow-x-auto custom-scroll">
-    <table class="w-full text-right border-collapse min-w-[750px]">
-
-      <!-- Table Header -->
-      <thead>
-        <tr class="border-b border-gray-100 bg-slate-50/60 text-slate-400 text-sm font-bold">
-          <th scope="col" class="py-4 px-6">رقم الشكوى</th>
-          <th scope="col" class="py-4 px-6">عنوان المشكلة</th>
-          <th scope="col" class="py-4 px-6">رقم الهاتف</th>
-          <th scope="col" class="py-4 px-6">تاريخ الإرسال</th>
-          <th scope="col" class="py-4 px-6 text-center">حالة الشكوى</th>
-          <th scope="col" class="py-4 px-6 text-center">الإجراءات</th>
-        </tr>
-      </thead>
-
-      <!-- Table Body -->
-      <tbody class="divide-y divide-gray-100">
-        @for (item of complaints(); track item.id + '-' + item.code) {
-          <tr [style.--i]="$index" class="motion-stagger transition-none">
-
-            <!-- 1. رقم الشكوى (#IC-1042 Badge) -->
-            <td class="py-4 px-6 whitespace-nowrap">
-              <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold bg-orange-50 text-orange-600 border border-orange-100">
-                {{ item.code }}
-              </span>
-            </td>
-
-            <!-- 2. عنوان المشكلة -->
-            <td class="py-4 px-6 whitespace-nowrap">
-              <span class="font-bold text-sm text-slate-800">
-                {{ item.title }}
-              </span>
-            </td>
-
-            <!-- 3. رقم الهاتف -->
-            <td class="py-4 px-6 whitespace-nowrap">
-              <div class="flex items-center gap-1.5 text-sm text-slate-600 font-semibold" dir="ltr">
-                <span>{{ item.phone }}</span>
-                <span class="material-symbols-sharp text-sm text-slate-400 select-none">call</span>
-              </div>
-            </td>
-
-            <!-- 4. تاريخ الإرسال -->
-            <td class="py-4 px-6 whitespace-nowrap">
-              <div class="flex items-center gap-1.5 text-sm text-slate-400 font-medium">
-                <span class="material-symbols-sharp text-sm text-slate-400 select-none">schedule</span>
-                <span>{{ item.date }}</span>
-              </div>
-            </td>
-
-            <!-- 5. حالة الشكوى (Status Pill with colored dot) -->
-            <td class="py-4 px-6 whitespace-nowrap text-center">
-              @switch (item.status) {
-                @case ('قيد المعالجة') {
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-amber-50 text-amber-600 border border-amber-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
-                    <span>قيد المعالجة</span>
-                  </span>
-                }
-                @case ('مستلم') {
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-blue-50 text-blue-600 border border-blue-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
-                    <span>مستلم</span>
-                  </span>
-                }
-                @case ('تم الحل') {
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                    <span>تم الحل</span>
-                  </span>
-                }
-                @case ('رفض') {
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-rose-50 text-rose-600 border border-rose-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
-                    <span>رفض</span>
-                  </span>
-                }
-                @case ('قبول') {
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-teal-50 text-teal-600 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0"></span>
-                    <span>قبول</span>
-                  </span>
-                }
-                @default {
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
-                    <span>{{ item.status }}</span>
-                  </span>
-                }
-              }
-            </td>
-
-            <!-- 6. الإجراءات (عرض التفاصيل) -->
-            <td class="py-4 px-6 whitespace-nowrap text-center">
-              <button
-                type="button"
-                (click)="openDetails(item)"
-                class="inline-flex items-center gap-1 text-sm font-bold text-orange-500 cursor-pointer transition-none"
-              >
-                <span class="material-symbols-sharp text-base select-none">visibility</span>
-                <span>عرض التفاصيل</span>
-              </button>
-            </td>
-
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="6" class="py-12 text-center text-slate-400">
-              <span class="material-symbols-sharp text-4xl text-slate-300 block mb-2 select-none">inbox</span>
-              <p class="text-sm font-bold text-slate-600">لا توجد شكاوى مسجلة حالياً</p>
-              <p class="text-sm text-slate-400 mt-1">يمكنك تقديم شكوى جديدة وسيقوم فريق الدعم بمتابعتها</p>
-            </td>
-          </tr>
-        }
-      </tbody>
-
-    </table>
+<!-- «الشكاوى»: one card per complaint (newest first); a card opens its details -->
+<section class="space-y-4 select-none" dir="rtl" aria-label="الشكاوى">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="flex items-center gap-2 text-lg font-semibold text-slate-900">
+      <span class="h-5 w-1 rounded-full bg-orange-500" aria-hidden="true"></span>
+      شكاواي
+      @if (!isLoading() && complaints().length) {
+        <span class="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-600">
+          {{ complaints().length }}
+        </span>
+      }
+    </h2>
+    <button
+      type="button"
+      (click)="loadComplaints()"
+      [disabled]="isLoading()"
+      class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-white text-slate-500 shadow-2xs disabled:cursor-wait disabled:opacity-60"
+      aria-label="تحديث"
+      title="تحديث"
+    >
+      <span class="material-symbols-sharp text-xl">refresh</span>
+    </button>
   </div>
 
-  <!-- Table Footer: Pagination & Count (Exact Match to Screenshot) -->
-  <div class="p-4 sm:p-5 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <!-- Count Text -->
-    <span class="text-xs font-medium text-slate-400">
-      عرض 1 إلى {{ complaints().length }} من أصل {{ complaints().length }} شكاوى
-    </span>
-
-    <!-- Pagination Buttons -->
-    <div class="flex items-center gap-2">
+  @if (isLoading()) {
+    <!-- Loading skeleton -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="space-y-3 rounded-2xl bg-white p-4 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <div class="h-6 w-20 animate-pulse rounded-lg bg-slate-100"></div>
+            <div class="h-6 w-24 animate-pulse rounded-full bg-slate-100"></div>
+          </div>
+          <div class="h-5 w-3/4 animate-pulse rounded bg-slate-100"></div>
+          <div class="h-4 w-full animate-pulse rounded bg-slate-100"></div>
+          <div class="h-4 w-1/2 animate-pulse rounded bg-slate-100"></div>
+        </div>
+      }
+    </div>
+  } @else if (errorMessage()) {
+    <!-- Error -->
+    <div class="space-y-3 rounded-2xl bg-white p-8 text-center shadow-2xs" role="alert">
+      <span class="material-symbols-sharp text-4xl text-red-400">error</span>
+      <p class="text-sm font-semibold text-red-600">{{ errorMessage() }}</p>
       <button
         type="button"
-        class="px-3.5 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-slate-400 cursor-not-allowed bg-white"
-        disabled
+        (click)="loadComplaints()"
+        class="cursor-pointer rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white"
       >
-        السابق
-      </button>
-      <span class="w-8 h-8 rounded-full bg-orange-500 text-white font-bold text-xs flex items-center justify-center select-none shadow-xs">
-        1
-      </span>
-      <button
-        type="button"
-        class="px-3.5 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-slate-400 cursor-not-allowed bg-white"
-        disabled
-      >
-        التالي
+        إعادة المحاولة
       </button>
     </div>
-  </div>
+  } @else {
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      @for (item of complaints(); track item.id) {
+        <article
+          [style.--i]="$index"
+          role="button"
+          tabindex="0"
+          (click)="openDetails(item)"
+          (keydown.enter)="openDetails(item)"
+          (keydown.space)="$event.preventDefault(); openDetails(item)"
+          [attr.aria-label]="'تفاصيل الشكوى ' + item.code"
+          class="motion-stagger flex cursor-pointer flex-col gap-3 rounded-2xl bg-white p-4 shadow-2xs outline-none focus-visible:ring-2 focus-visible:ring-orange-300"
+        >
+          <!-- Code + status -->
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-600"
+              dir="ltr"
+              >{{ item.code }}</span
+            >
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+              [class]="statusStyle(item).pill"
+            >
+              <span
+                class="h-1.5 w-1.5 shrink-0 rounded-full"
+                [class]="statusStyle(item).dot"
+              ></span>
+              {{ item.status }}
+            </span>
+          </div>
 
-</div>
+          <!-- Title + description -->
+          <div class="min-w-0 space-y-1">
+            <h3 class="truncate text-base font-semibold text-slate-900">
+              {{ item.title || 'شكوى بدون عنوان' }}
+            </h3>
+            @if (item.discription) {
+              <p class="line-clamp-2 text-sm leading-relaxed text-slate-500">
+                {{ item.discription }}
+              </p>
+            }
+          </div>
+
+          <!-- Phone + date -->
+          <div
+            class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500"
+          >
+            @if (item.phone) {
+              <span class="flex items-center gap-1" dir="ltr">
+                <span class="material-symbols-sharp text-base text-slate-400">call</span>
+                {{ item.phone }}
+              </span>
+            }
+            @if (item.date) {
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-sharp text-base text-slate-400">schedule</span>
+                {{ item.date }}
+              </span>
+            }
+            <span class="material-symbols-sharp ms-auto text-xl text-slate-300" aria-hidden="true"
+              >chevron_left</span
+            >
+          </div>
+        </article>
+      } @empty {
+        <div class="col-span-full space-y-2 rounded-2xl bg-white p-10 text-center shadow-2xs">
+          <span class="material-symbols-sharp text-4xl text-slate-300">inbox</span>
+          <p class="text-sm font-semibold text-slate-600">لا توجد شكاوى مسجلة حالياً</p>
+          <p class="text-sm text-slate-400">يمكنك تقديم شكوى جديدة وسيقوم فريق الدعم بمتابعتها</p>
+        </div>
+      }
+    </div>
+  }
+</section>
 
 <!-- Details Modal -->
 @if (isDetailsModalOpen() && selectedComplaint()) {
-  <div animate.enter="motion-fade-in" animate.leave="motion-backdrop-out"
+  <div
+    animate.enter="motion-fade-in"
+    animate.leave="motion-backdrop-out"
     class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
     (click)="closeDetails()"
   >
-    <div animate.enter="motion-modal-in" animate.leave="motion-modal-out"
+    <div
+      animate.enter="motion-modal-in"
+      animate.leave="motion-modal-out"
       class="bg-white rounded-3xl border border-gray-100 shadow-xl p-6 sm:p-8 w-full max-w-lg space-y-5 select-none"
       (click)="$event.stopPropagation()"
     >
@@ -166,7 +145,9 @@
         <div class="flex items-center gap-2.5">
           <span class="w-1.5 h-6 rounded-full bg-orange-500 inline-block"></span>
           <h3 class="text-lg font-bold text-slate-900">تفاصيل الشكوى</h3>
-          <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100">
+          <span
+            class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100"
+          >
             {{ selectedComplaint()?.code }}
           </span>
         </div>
@@ -188,7 +169,14 @@
             <span class="text-xs text-slate-400 block font-medium">عنوان المشكلة</span>
             <p class="text-sm font-bold text-slate-800 mt-0.5">{{ selectedComplaint()?.title }}</p>
           </div>
-          <span class="px-3 py-1 rounded-full text-xs font-bold bg-white border border-gray-200 text-slate-700 shadow-xs">
+          <span
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+            [class]="statusStyle(selectedComplaint()!).pill"
+          >
+            <span
+              class="h-1.5 w-1.5 rounded-full"
+              [class]="statusStyle(selectedComplaint()!).dot"
+            ></span>
             {{ selectedComplaint()?.status }}
           </span>
         </div>
@@ -196,7 +184,9 @@
         <!-- Description -->
         <div>
           <span class="text-xs font-bold text-slate-500 block mb-1.5">شرح وتفاصيل المشكلة:</span>
-          <p class="text-xs sm:text-sm text-slate-700 bg-slate-50/70 border border-gray-100 rounded-2xl p-4 leading-relaxed">
+          <p
+            class="text-xs sm:text-sm text-slate-700 bg-slate-50/70 border border-gray-100 rounded-2xl p-4 leading-relaxed"
+          >
             {{ selectedComplaint()?.discription }}
           </p>
         </div>
@@ -205,13 +195,75 @@
         <div class="grid grid-cols-2 gap-3 pt-1">
           <div class="bg-slate-50/70 rounded-xl p-3 text-right">
             <span class="text-[11px] text-slate-400 block font-medium">رقم الهاتف</span>
-            <p class="text-xs font-bold text-slate-800 mt-1" dir="ltr">{{ selectedComplaint()?.phone }}</p>
+            <p class="text-xs font-bold text-slate-800 mt-1" dir="ltr">
+              {{ selectedComplaint()?.phone }}
+            </p>
           </div>
           <div class="bg-slate-50/70 rounded-xl p-3 text-right">
             <span class="text-[11px] text-slate-400 block font-medium">تاريخ الإرسال</span>
             <p class="text-xs font-bold text-slate-800 mt-1">{{ selectedComplaint()?.date }}</p>
           </div>
         </div>
+
+        <!-- Email & last update (details endpoint) -->
+        @if (selectedComplaint()?.email || selectedComplaint()?.lastModified) {
+          <div class="grid grid-cols-2 gap-3">
+            @if (selectedComplaint()?.email) {
+              <div class="min-w-0 rounded-xl bg-slate-50/70 p-3 text-right">
+                <span class="block text-[11px] font-medium text-slate-400">البريد الإلكتروني</span>
+                <p class="mt-1 truncate text-xs font-bold text-slate-800" dir="ltr">
+                  {{ selectedComplaint()?.email }}
+                </p>
+              </div>
+            }
+            @if (selectedComplaint()?.lastModified) {
+              <div class="rounded-xl bg-slate-50/70 p-3 text-right">
+                <span class="block text-[11px] font-medium text-slate-400">آخر تحديث</span>
+                <p class="mt-1 text-xs font-bold text-slate-800">
+                  {{ selectedComplaint()?.lastModified }}
+                </p>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Images -->
+        @if (selectedComplaint()?.images?.length) {
+          <div>
+            <span class="mb-1.5 block text-xs font-bold text-slate-500">الصور المرفقة:</span>
+            <div class="grid grid-cols-3 gap-2">
+              @for (img of selectedComplaint()?.images; track img) {
+                <a
+                  [href]="img"
+                  target="_blank"
+                  rel="noopener"
+                  class="block aspect-square overflow-hidden rounded-xl border border-gray-100 bg-slate-50"
+                  aria-label="عرض الصورة بالحجم الكامل"
+                >
+                  <img
+                    [src]="img"
+                    alt="صورة مرفقة بالشكوى"
+                    class="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </a>
+              }
+            </div>
+          </div>
+        }
+
+        @if (isLoadingDetails()) {
+          <p class="flex items-center gap-2 text-xs text-slate-400" role="status">
+            <span
+              class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-orange-500 border-t-transparent"
+            ></span>
+            جاري تحميل تفاصيل الشكوى...
+          </p>
+        } @else if (detailsError()) {
+          <p class="text-xs text-red-500" role="status">
+            تعذر تحميل كل التفاصيل، المعروض من القائمة.
+          </p>
+        }
       </div>
 
       <!-- Modal Footer -->
@@ -224,8 +276,6 @@
           إغلاق
         </button>
       </div>
-
     </div>
   </div>
 }
-

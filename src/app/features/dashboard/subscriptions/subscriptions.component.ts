@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
+import { SubscriptionAudience } from './models/subscription-audience.model';
 import { SubscriptionPlan } from './models/subscription-plan.model';
 import { SubscriptionPlanCard } from './models/subscription-plan-card.model';
 import { SubscriptionsService } from './subscriptions.service';
@@ -12,8 +14,9 @@ const PLAN_MONTHS: Record<number, number> = { 1: 1, 2: 3, 3: 6, 4: 12 };
 const DATE = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /**
- * `/dashboard/subscriptions` — the owner's subscription status (free trial / pending request /
- * active plan) and the plans; choosing a plan sends POST /LicensePricing/SubscriptionRequest.
+ * `/dashboard/subscriptions` (owner) and `/delivery-company/subscriptions` (route data
+ * `subscriptionAudience: 'delivery'`) — the subscription status (free trial / pending request /
+ * active plan) and the plans; choosing a plan sends the audience's subscription request.
  */
 @Component({
   selector: 'app-subscriptions',
@@ -25,7 +28,15 @@ export class SubscriptionsComponent {
   private readonly _subscriptions = inject(SubscriptionsService);
   private readonly _toast = inject(ToastService);
 
-  readonly info = this._subscriptions.info;
+  /** Owner unless the route says `subscriptionAudience: 'delivery'`. */
+  readonly audience: SubscriptionAudience =
+    inject(ActivatedRoute).snapshot.data['subscriptionAudience'] === 'delivery'
+      ? 'delivery'
+      : 'owner';
+  readonly subtitle =
+    this.audience === 'delivery' ? 'اختر الباقة المناسبة لشركتك' : 'اختر الباقة المناسبة لمطعمك';
+
+  readonly info = this._subscriptions.infoOf(this.audience);
   readonly plans = signal<SubscriptionPlan[]>([]);
   readonly isLoading = signal(true);
   readonly hasError = signal(false);
@@ -84,7 +95,7 @@ export class SubscriptionsComponent {
     this.hasError.set(false);
     forkJoin({
       plans: this._subscriptions.getPlans(),
-      info: this._subscriptions.getInfo(),
+      info: this._subscriptions.getInfo(this.audience),
     }).subscribe({
       next: ({ plans }) => {
         this.plans.set(plans);
@@ -117,14 +128,14 @@ export class SubscriptionsComponent {
     if (!plan || this.isRequesting()) return;
     this.isRequesting.set(true);
     this._subscriptions
-      .requestSubscription({ licenseTypeId: plan.licenseTypeId, pricingId: plan.id })
+      .requestSubscription({ licenseTypeId: plan.licenseTypeId, pricingId: plan.id }, this.audience)
       .subscribe({
         next: (res) => {
           this.isRequesting.set(false);
           this.selectedPlan.set(null);
           const message = typeof res?.message === 'string' && res.message ? res.message : '';
           this._toast.success(message || 'تم إرسال طلب الاشتراك بنجاح');
-          this._subscriptions.getInfo().subscribe({ error: () => {} });
+          this._subscriptions.getInfo(this.audience).subscribe({ error: () => {} });
         },
         error: (err) => {
           console.error('Subscription request failed:', err);

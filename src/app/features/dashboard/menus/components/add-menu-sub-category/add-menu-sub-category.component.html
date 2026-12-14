@@ -1,0 +1,174 @@
+<form
+  class="space-y-4 rounded-2xl bg-white p-4 shadow-2xs"
+  (submit)="$event.preventDefault(); save()"
+>
+  <h3 class="flex items-center gap-2 text-base font-semibold text-slate-900">
+    <span class="material-symbols-sharp text-xl text-orange-500">add_circle</span>
+    قسم فرعي جديد
+  </h3>
+  <section class="space-y-4">
+    <!-- Main category (menuCategoryId) -->
+    <div>
+      <label for="sub-category-parent" class="mb-1.5 block text-sm font-semibold text-slate-700">
+        القسم الرئيسي <span class="text-red-500">*</span>
+      </label>
+      <select
+        id="sub-category-parent"
+        [value]="menuCategoryId()"
+        (change)="menuCategoryId.set(+$any($event.target).value)"
+        class="w-full cursor-pointer rounded-xl border border-gray-200 bg-slate-50 px-3.5 py-3 text-base text-slate-800 focus:border-orange-500 focus:outline-none"
+        required
+      >
+        <option [value]="0" disabled>اختر القسم الرئيسي</option>
+        @for (cat of mainCategories(); track cat.id) {
+          <option [value]="cat.id" [selected]="cat.id === menuCategoryId()">
+            {{ cat.menuMainCategoryName || cat.name || 'قسم ' + cat.id }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Arabic name -->
+    <div>
+      <label for="sub-category-name" class="mb-1.5 block text-sm font-semibold text-slate-700">
+        اسم القسم (بالعربية) <span class="text-red-500">*</span>
+      </label>
+      <input
+        id="sub-category-name"
+        type="text"
+        [value]="name()"
+        (input)="name.set($any($event.target).value)"
+        placeholder="مثال: سندوتشات، بيتزا، عصائر"
+        class="w-full rounded-xl border border-gray-200 bg-slate-50 px-3.5 py-3 text-base text-slate-800 focus:border-orange-500 focus:outline-none"
+        autocomplete="off"
+        required
+      />
+    </div>
+
+    <!-- English name -->
+    <div>
+      <label for="sub-category-name-en" class="mb-1.5 block text-sm font-semibold text-slate-700">
+        اسم القسم (بالإنجليزية - اختياري)
+      </label>
+      <input
+        id="sub-category-name-en"
+        type="text"
+        [value]="nameEn()"
+        (input)="nameEn.set($any($event.target).value)"
+        placeholder="e.g. Main Meals, Beverages"
+        class="w-full rounded-xl border border-gray-200 bg-slate-50 px-3.5 py-3 text-left text-base text-slate-800 focus:border-orange-500 focus:outline-none"
+        dir="ltr"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Description (optional) -->
+    <div>
+      <label
+        for="sub-category-description"
+        class="mb-1.5 block text-sm font-semibold text-slate-700"
+      >
+        الوصف (بالعربية - اختياري)
+      </label>
+      <textarea
+        id="sub-category-description"
+        rows="2"
+        [value]="description()"
+        (input)="description.set($any($event.target).value)"
+        placeholder="وصف قصير للقسم"
+        class="w-full resize-none rounded-xl border border-gray-200 bg-slate-50 px-3.5 py-3 text-base text-slate-800 focus:border-orange-500 focus:outline-none"
+      ></textarea>
+    </div>
+
+    <div>
+      <label
+        for="sub-category-description-en"
+        class="mb-1.5 block text-sm font-semibold text-slate-700"
+      >
+        الوصف (بالإنجليزية - اختياري)
+      </label>
+      <textarea
+        id="sub-category-description-en"
+        rows="2"
+        [value]="descriptionEn()"
+        (input)="descriptionEn.set($any($event.target).value)"
+        placeholder="Short description"
+        class="w-full resize-none rounded-xl border border-gray-200 bg-slate-50 px-3.5 py-3 text-left text-base text-slate-800 focus:border-orange-500 focus:outline-none"
+        dir="ltr"
+      ></textarea>
+    </div>
+
+    <!-- Display order (catOrder) -->
+    <div>
+      <label for="sub-category-order" class="mb-1.5 block text-sm font-semibold text-slate-700">
+        ترتيب العرض (اختياري)
+      </label>
+      <input
+        id="sub-category-order"
+        type="number"
+        min="0"
+        inputmode="numeric"
+        [value]="catOrder()"
+        (input)="catOrder.set(+$any($event.target).value || 0)"
+        class="w-full rounded-xl border border-gray-200 bg-slate-50 px-3.5 py-3 text-base text-slate-800 focus:border-orange-500 focus:outline-none"
+      />
+    </div>
+
+    <!-- Photo (optional) -->
+    <div>
+      <span class="mb-1.5 block text-sm font-semibold text-slate-700"
+        >صورة القسم الفرعي (اختياري)</span
+      >
+      @if (photo()) {
+        <div
+          animate.enter="motion-fade-in"
+          class="flex items-center gap-3 rounded-2xl border border-gray-200 bg-slate-50 p-2"
+        >
+          <img
+            [src]="photo()"
+            alt="صورة القسم الفرعي"
+            class="h-16 w-16 shrink-0 rounded-xl object-cover"
+          />
+          <span class="min-w-0 flex-1 truncate text-sm text-slate-500" dir="ltr">{{
+            photoName()
+          }}</span>
+          <button
+            type="button"
+            (click)="clearPhoto()"
+            class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-red-50 text-red-500"
+            aria-label="إزالة الصورة"
+          >
+            <span class="material-symbols-sharp text-xl">delete</span>
+          </button>
+        </div>
+      } @else {
+        <label
+          class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-gray-300 bg-slate-50 px-4 py-6 text-center"
+        >
+          <span class="material-symbols-sharp text-3xl text-orange-500">add_photo_alternate</span>
+          <span class="text-sm font-semibold text-slate-600">اختر صورة</span>
+          <span class="text-xs text-slate-400">PNG / JPG — حتى 3 ميجابايت</span>
+          <input type="file" accept="image/*" class="sr-only" (change)="onPhotoSelected($event)" />
+        </label>
+      }
+    </div>
+  </section>
+
+  <div class="flex items-center gap-3">
+    <button
+      type="submit"
+      [disabled]="!canSave()"
+      class="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-orange-500 text-base font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <span class="material-symbols-sharp text-xl">add</span>
+      {{ isSaving() ? 'جاري الإضافة...' : 'إضافة القسم' }}
+    </button>
+    <button
+      type="button"
+      (click)="cancel()"
+      class="h-11 cursor-pointer rounded-2xl border border-gray-200 bg-white px-5 text-base font-semibold text-slate-700"
+    >
+      إلغاء
+    </button>
+  </div>
+</form>

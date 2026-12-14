@@ -1,70 +1,113 @@
-<div class="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden select-none w-full max-w-sm">
-  <!-- Main (profile) photo with Status Pill; falls back to the cover when there is none -->
-  <div class="relative h-48 sm:h-52 w-full bg-slate-100 overflow-hidden">
-    @if (restaurant().profileUrl) {
-      <img
-        [src]="restaurant().profileUrl"
-        (error)="onPhotoError($event)"
-        [alt]="restaurant().name"
-        class="w-full h-full object-contain"
-      />
+<div
+  role="button"
+  tabindex="0"
+  (click)="onViewDetails.emit()"
+  (keydown.enter)="onViewDetails.emit()"
+  (keydown.space)="$event.preventDefault(); onViewDetails.emit()"
+  aria-label="إدارة المنيو والتفاصيل"
+  class="motion-fade-up w-full max-w-sm cursor-pointer select-none overflow-hidden rounded-2xl bg-white shadow-2xs"
+>
+  <!-- Photo: profile → cover → local banner -->
+  <div class="relative h-52 w-full overflow-hidden bg-linear-to-b from-slate-200 to-slate-400">
+    @if (restaurant().profileUrl || restaurant().coverUrl) {
+      @if (restaurant().profileUrl) {
+        <img
+          [src]="restaurant().profileUrl"
+          (error)="onPhotoError($event)"
+          [alt]="restaurant().name"
+          class="h-full w-full object-cover"
+        />
+      } @else {
+        <img
+          [src]="restaurant().coverUrl"
+          (error)="$any($event.target).src = '/images/banner-3.webp'"
+          [alt]="restaurant().name"
+          class="h-full w-full object-cover"
+        />
+      }
     } @else {
-      <img
-        [src]="restaurant().coverUrl"
-        (error)="$any($event.target).src = '/images/banner-3.webp'"
-        [alt]="restaurant().name"
-        class="w-full h-full object-cover"
-      />
+      <span
+        class="material-symbols-sharp icon-fill absolute inset-0 m-auto flex h-10 w-10 items-center justify-center text-4xl text-slate-500/70"
+        aria-hidden="true"
+        >hide_image</span
+      >
     }
 
-    <!-- Status Badge (نشط الآن / مغلق) -->
-    <div class="absolute top-3.5 right-3.5">
+    <!-- Status pill (نشط الآن / مغلق) -->
+    <div class="absolute top-4 right-4">
       @if (restaurant().isOpen) {
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white text-emerald-600 shadow-xs border border-gray-100">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-          <span>نشط الآن</span>
+        <span
+          animate.enter="motion-fade-in"
+          class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-emerald-600 shadow-xs"
+        >
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+          نشط الآن
         </span>
       } @else {
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-500 shadow-xs border border-gray-100">
-          <span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
-          <span>مغلق</span>
+        <span
+          animate.enter="motion-fade-in"
+          class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-500 shadow-xs"
+        >
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-slate-400"></span>
+          مغلق
         </span>
       }
     </div>
   </div>
 
-  <!-- Card Body -->
-  <div class="p-5 space-y-3.5 text-right">
-    <!-- Restaurant Name -->
-    <h2 class="text-lg font-semibold text-slate-900 leading-snug">
-      {{ restaurant().name }}
-    </h2>
-
-    <!-- Location & Visits Row (Matching mobile app layout) -->
-    <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400 gap-2">
-      <!-- Location -->
-      <div class="flex items-center gap-1.5 min-w-0">
-        <span class="material-symbols-sharp text-base text-slate-400 select-none shrink-0">location_on</span>
+  <!-- Name + location, stats -->
+  <div class="space-y-4 p-3 pb-5">
+    <div class="motion-stagger space-y-1 text-right" style="--i: 1">
+      <h2 class="truncate text-xl font-semibold text-main">{{ restaurant().name }}</h2>
+      <p class="flex items-center gap-1 font-semibold text-slate-500">
+        <span class="material-symbols-sharp shrink-0 text-lg text-slate-500">location_on</span>
         <span class="truncate">{{ restaurant().location }}</span>
-      </div>
-
-      <!-- Visits Count -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span class="material-symbols-sharp text-base text-slate-400 select-none">visibility</span>
-        <span>{{ restaurant().visitsCount }} زيارة</span>
-      </div>
+      </p>
     </div>
 
-    <!-- Divider & View Details Button -->
-    <div class="border-t border-gray-100 pt-3">
-      <button
-        type="button"
-        (click)="onViewDetails.emit()"
-        class="text-orange-500 font-semibold text-sm cursor-pointer flex items-center gap-1 w-fit"
+    <div class="grid grid-cols-3 gap-3">
+      <div
+        class="motion-stagger flex flex-col items-center gap-1 rounded-2xl bg-orange-50 px-2 py-3 text-center"
+        style="--i: 2"
       >
-        <span>عرض التفاصيل</span>
-        <span class="material-symbols-sharp text-base">chevron_left</span>
-      </button>
+        <span class="flex items-center gap-1 text-sm font-semibold text-slate-500">
+          <span class="material-symbols-sharp text-base leading-none text-orange-500"
+            >visibility</span
+          >
+          زيارة
+        </span>
+        <app-count-up
+          class="text-lg font-semibold text-slate-900"
+          [value]="restaurant().visitsCount"
+        />
+      </div>
+      <div
+        class="motion-stagger flex flex-col items-center gap-1 rounded-2xl bg-amber-50 px-2 py-3 text-center"
+        style="--i: 3"
+      >
+        <span class="flex items-center gap-1 text-sm font-semibold text-slate-500">
+          <span class="material-symbols-sharp icon-fill text-base leading-none text-amber-400"
+            >star</span
+          >
+          التقييم
+        </span>
+        <app-count-up class="text-lg font-semibold text-slate-900" [value]="rating()" />
+      </div>
+      <div
+        class="motion-stagger flex flex-col items-center gap-1 rounded-2xl bg-blue-50 px-2 py-3 text-center"
+        style="--i: 4"
+      >
+        <span class="flex items-center gap-1 text-sm font-semibold text-slate-500">
+          <span class="material-symbols-sharp icon-fill text-base leading-none text-blue-600"
+            >reviews</span
+          >
+          مراجعة
+        </span>
+        <app-count-up
+          class="text-lg font-semibold text-slate-900"
+          [value]="restaurant().reviewsCount"
+        />
+      </div>
     </div>
   </div>
 </div>

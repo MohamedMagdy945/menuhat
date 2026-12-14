@@ -1,4 +1,13 @@
-import { Component, ChangeDetectionStrategy, inject, OnInit, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  computed,
+} from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MostOrderedService } from './most-ordered.service';
@@ -17,9 +26,19 @@ import { MostOrderedCardComponent } from './components/most-ordered-card/most-or
 })
 export class MostOrderedComponent implements OnInit {
   protected readonly mostOrderedService = inject(MostOrderedService);
+  /** The request in flight — cancelled when the filter changes, so an old answer never wins. */
+  private _request?: Subscription;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this._request?.unsubscribe());
+  }
 
   readonly filterPeriod = signal<MostOrderedPeriodFilter>('all');
-  readonly selectedDate = signal<string>(new Date().toISOString().split('T')[0]);
+  /** yyyy-MM-dd of the date picker (local day, used when the period is `custom`). */
+  readonly selectedDate = signal<string>(localIsoDate(new Date()));
+  readonly errorMessage = this.mostOrderedService.errorMessage;
+  /** Latest day the picker allows (no orders exist in the future). */
+  readonly today = localIsoDate(new Date());
   readonly isLoading = this.mostOrderedService.isLoading;
   readonly searchQuery = signal<string>('');
   readonly selectedCategory = signal<string>('all');
@@ -27,8 +46,10 @@ export class MostOrderedComponent implements OnInit {
 
   // Formatted Date Label (e.g., "24 أكتوبر 2023")
   readonly formattedSelectedDate = computed(() => {
+    if (this.filterPeriod() !== 'custom') return 'اختر تاريخ';
     try {
-      const d = new Date(this.selectedDate());
+      const [y, m, day] = this.selectedDate().split('-').map(Number);
+      const d = new Date(y, (m || 1) - 1, day || 1);
       if (isNaN(d.getTime())) return 'جميع التواريخ';
       return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
         day: 'numeric',
@@ -40,18 +61,14 @@ export class MostOrderedComponent implements OnInit {
     }
   });
 
-  // Raw items from service with fallback
-  readonly items = computed<ProductStatItem[]>(() => {
-    const list = this.mostOrderedService.productStats();
-    if (list && list.length > 0) return list;
-    return this.mostOrderedService.getDefaultProductStatsResponse().items;
-  });
+  /** Items of the selected period, exactly as the server returned them. */
+  readonly items = computed<ProductStatItem[]>(() => this.mostOrderedService.productStats());
 
   // Summary Metrics
-  readonly totalProductsCount = computed(() => this.items().length || 67);
+  readonly totalProductsCount = computed(() => this.items().length);
 
   readonly totalOrdersSum = computed(() =>
-    this.items().reduce((sum, item) => sum + (item.productCount || 0), 0)
+    this.items().reduce((sum, item) => sum + (item.productCount || 0), 0),
   );
 
   readonly topProduct = computed(() => this.items()[0] || null);
@@ -60,10 +77,11 @@ export class MostOrderedComponent implements OnInit {
     const counts: Record<string, number> = {};
     for (const it of this.items()) {
       if (it.menuSubCategoryName) {
-        counts[it.menuSubCategoryName] = (counts[it.menuSubCategoryName] || 0) + (it.productCount || 1);
+        counts[it.menuSubCategoryName] =
+          (counts[it.menuSubCategoryName] || 0) + (it.productCount || 1);
       }
     }
-    let bestCat = 'سندوتشات';
+    let bestCat = '—';
     let max = 0;
     for (const [cat, sum] of Object.entries(counts)) {
       if (sum > max) {
@@ -87,7 +105,8 @@ export class MostOrderedComponent implements OnInit {
     const cat = this.selectedCategory();
 
     const result = this.items().filter((it) => {
-      const matchCat = cat === 'all' || (it.menuSubCategoryName && it.menuSubCategoryName.trim() === cat);
+      const matchCat =
+        cat === 'all' || (it.menuSubCategoryName && it.menuSubCategoryName.trim() === cat);
       const matchSearch =
         !q ||
         it.name.toLowerCase().includes(q) ||
@@ -111,22 +130,43 @@ export class MostOrderedComponent implements OnInit {
     this.fetchData();
   }
 
+  /**
+   * Opens the native calendar. A transparent date input only opens on its tiny calendar icon in
+   * desktop browsers, so the button calls showPicker() (focus + click as a fallback).
+   */
+  openDatePicker(input: HTMLInputElement): void {
+    try {
+      if (typeof input.showPicker === 'function') {
+        input.showPicker();
+        return;
+      }
+    } catch {
+      // showPicker throws outside a user gesture or in some embedded contexts; fall back below.
+    }
+    input.focus();
+    input.click();
+  }
+
+  /** A day picked in the date picker replaces the period buttons (`custom`). */
   onDateChange(newDate: string): void {
     if (!newDate) return;
     this.selectedDate.set(newDate);
-    this.fetchData(newDate);
+    this.filterPeriod.set('custom');
+    this.fetchData();
   }
 
-  fetchData(customDate?: string): void {
+  fetchData(): void {
     const period = this.filterPeriod();
+    // A sub-category picked for another period may not exist in the new results.
+    this.selectedCategory.set('all');
     let dateFilter: DateFilterType = 'None';
     let startDate: string | undefined;
     let endDate: string | undefined;
 
-    if (customDate) {
-      dateFilter = 'None';
-      startDate = `${customDate}T00:00:00`;
-      endDate = `${customDate}T23:59:59`;
+    if (period === 'custom') {
+      const day = this.selectedDate();
+      startDate = `${day}T00:00:00`;
+      endDate = `${day}T23:59:59`;
     } else {
       switch (period) {
         case 'today':
@@ -145,7 +185,8 @@ export class MostOrderedComponent implements OnInit {
       }
     }
 
-    this.mostOrderedService
+    this._request?.unsubscribe();
+    this._request = this.mostOrderedService
       .getProductStats({
         SortField: 'id',
         DateFilter: dateFilter,
@@ -164,3 +205,8 @@ export class MostOrderedComponent implements OnInit {
   }
 }
 
+/** yyyy-MM-dd in the user's local time zone (toISOString would give the UTC day). */
+function localIsoDate(d: Date): string {
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}

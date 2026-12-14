@@ -8,6 +8,8 @@ import { OrderCardData } from '../orders/models/order-card-data.model';
 import { OwnerOrderDetails } from '../orders/models/owner-order-details.model';
 import { OrderItemDetail } from '../orders/models/order-item-detail.model';
 import { DashboardResponse } from './models/dashboard-response.model';
+import { DashboardRestaurant } from './models/dashboard-restaurant.model';
+import { ToastService } from '../../../core/services/toast.service';
 import { CancelOrderRequest } from '../orders/models/cancel-order-request.model';
 import { formatRelativeDate } from '../../../shared/utils/relative-date';
 
@@ -17,6 +19,7 @@ import { formatRelativeDate } from '../../../shared/utils/relative-date';
 export class DashboardService {
   private readonly _http = inject(HttpClient);
   private readonly _userDataService = inject(UserDataService);
+  private readonly _toast = inject(ToastService);
 
   readonly dashboardData = signal<DashboardResponse | null>(null);
   readonly isLoadingDashboard = signal<boolean>(false);
@@ -35,16 +38,24 @@ export class DashboardService {
     const list = data?.currentOrders ?? [];
     const mapped: OrderCardData[] = list.map((order: any, index: number): OrderCardData => {
       // 1. Order ID (orderId from API: e.g. 25952, 23956)
-      const id = order.orderId ?? order.id ?? order.menuOrdersId ?? (index + 1);
+      const id = order.orderId ?? order.id ?? order.menuOrdersId ?? index + 1;
 
       // 2. Order Number / Code (orderNumber from API: e.g. "axttu5521" -> "axttu5521#")
-      let code = (order.orderNumber ?? order.serialOrder ?? order.serial ?? order.number ?? id).toString().trim();
+      let code = (order.orderNumber ?? order.serialOrder ?? order.serial ?? order.number ?? id)
+        .toString()
+        .trim();
       if (code && !code.endsWith('#') && !code.startsWith('#')) {
         code = `${code}#`;
       }
 
       // 3. Customer Name (customerName from API: e.g. "Abd-Elrahman", "Abdo ")
-      let rawName = (order.customerName ?? order.clientName ?? order.fullName ?? order.name ?? 'عميل').trim();
+      let rawName = (
+        order.customerName ??
+        order.clientName ??
+        order.fullName ??
+        order.name ??
+        'عميل'
+      ).trim();
 
       // Clean customer name if it still has code prefixed
       const match = rawName.match(/^([a-zA-Z0-9_\-]+)\s+(.+)$/);
@@ -73,7 +84,8 @@ export class DashboardService {
       const formattedPrice = numPrice % 1 === 0 ? `${numPrice}.0` : numPrice.toString();
 
       // 6. Status Label & Color (orderStatusId & orderStatusName from API)
-      const rawStatus = order.orderStatusName ?? order.orderStatusName_Ar ?? order.statusLabel ?? order.status;
+      const rawStatus =
+        order.orderStatusName ?? order.orderStatusName_Ar ?? order.statusLabel ?? order.status;
       const statusInfo = this.resolveOrderStatus(order.orderStatusId, rawStatus);
 
       return {
@@ -103,13 +115,19 @@ export class DashboardService {
     const list = data?.currentOrders ?? [];
     const mapped: OrderCardData[] = list.map((order: any, index: number): OrderCardData => {
       // 1. Order ID (orderId from API: e.g. 25952, 23956)
-      const id = order.orderId ?? order.id ?? order.menuOrdersId ?? (index + 1);
+      const id = order.orderId ?? order.id ?? order.menuOrdersId ?? index + 1;
 
       // 2. Order Code on Orders Page: "#25952"
       const code = `#${order.orderId ?? id}`;
 
       // 3. Customer Name
-      let rawName = (order.customerName ?? order.clientName ?? order.fullName ?? order.name ?? 'عميل').trim();
+      let rawName = (
+        order.customerName ??
+        order.clientName ??
+        order.fullName ??
+        order.name ??
+        'عميل'
+      ).trim();
       const match = rawName.match(/^([a-zA-Z0-9_\-]+)\s+(.+)$/);
       if (match && code.includes(match[1])) {
         rawName = match[2].trim();
@@ -132,7 +150,8 @@ export class DashboardService {
 
       // 6. Status on Orders Page (قيد الانتظار in green badge, etc.)
       const statusId = Number(order.orderStatusId ?? order.statusId ?? 1);
-      const rawStatus = order.orderStatusName ?? order.orderStatusName_Ar ?? order.statusLabel ?? '';
+      const rawStatus =
+        order.orderStatusName ?? order.orderStatusName_Ar ?? order.statusLabel ?? '';
       const statusInfo = this.resolveOrdersPageStatus(statusId, rawStatus);
 
       return {
@@ -181,7 +200,10 @@ export class DashboardService {
     return formatRelativeDate(raw);
   }
 
-  private resolveOrdersPageStatus(statusId?: number, statusName?: string): { label: string; color: string } {
+  private resolveOrdersPageStatus(
+    statusId?: number,
+    statusName?: string,
+  ): { label: string; color: string } {
     const nameLower = (statusName || '').toLowerCase().trim();
 
     // 1. Pending approval ("قيد الانتظار" with green badge)
@@ -193,7 +215,12 @@ export class DashboardService {
     }
 
     // On the road / Out for delivery ("في الطريق" with blue badge)
-    if (nameLower.includes('road') || nameLower.includes('way') || nameLower.includes('طريق') || nameLower.includes('توصيل')) {
+    if (
+      nameLower.includes('road') ||
+      nameLower.includes('way') ||
+      nameLower.includes('طريق') ||
+      nameLower.includes('توصيل')
+    ) {
       return {
         label: 'في الطريق',
         color: 'bg-sky-50 text-sky-600 border border-sky-100/70',
@@ -215,7 +242,12 @@ export class DashboardService {
     }
 
     // 5. Rejected ("مرفوض")
-    if (statusId === 5 || nameLower.includes('reject') || nameLower.includes('مرفوض') || nameLower.includes('ملغي')) {
+    if (
+      statusId === 5 ||
+      nameLower.includes('reject') ||
+      nameLower.includes('مرفوض') ||
+      nameLower.includes('ملغي')
+    ) {
       return {
         label: 'مرفوض',
         color: 'bg-rose-50 text-rose-500 border border-rose-100/70',
@@ -246,7 +278,10 @@ export class DashboardService {
     return formatRelativeDate(raw);
   }
 
-  private resolveOrderStatus(statusId?: number, statusName?: string): { label: string; color: string } {
+  private resolveOrderStatus(
+    statusId?: number,
+    statusName?: string,
+  ): { label: string; color: string } {
     const nameLower = (statusName || '').toLowerCase().trim();
 
     // 1. Pending approval (orderStatusId: 1)
@@ -333,11 +368,17 @@ export class DashboardService {
           if (data?.restaurant?.isOpen !== undefined) {
             this.isRestaurantOpen.set(data.restaurant.isOpen);
           }
+          const visible = data?.restaurant?.isVisible ?? data?.restaurant?.isVisable;
+          if (typeof visible === 'boolean') {
+            this.isMenuVisible.set(visible);
+          }
         },
         error: (err) => {
-          this.dashboardError.set(err?.error?.message || err?.message || 'فشل في تحميل بيانات لوحة التحكم');
+          this.dashboardError.set(
+            err?.error?.message || err?.message || 'فشل في تحميل بيانات لوحة التحكم',
+          );
         },
-      })
+      }),
     );
   }
 
@@ -405,7 +446,7 @@ export class DashboardService {
       catchError((err) => {
         console.warn('Could not fetch GetOrdersOfMenusByUId:', err);
         return of(null);
-      })
+      }),
     );
   }
 
@@ -442,7 +483,7 @@ export class DashboardService {
       catchError(() => {
         this.isLoadingOrder.set(false);
         return of(null);
-      })
+      }),
     );
   }
 
@@ -457,7 +498,14 @@ export class DashboardService {
           this.orderActionInProgress.set(false);
           // 1. Update currentOrder if open in details
           this.currentOrder.update((curr) =>
-            curr ? { ...curr, statusId: 2, statusLabel: 'تم القبول وجاري التجهيز', statusVariant: 'info' } : curr
+            curr
+              ? {
+                  ...curr,
+                  statusId: 2,
+                  statusLabel: 'تم القبول وجاري التجهيز',
+                  statusVariant: 'info',
+                }
+              : curr,
           );
           // 2. Optimistically update dashboardData orders
           this.dashboardData.update((prev) => {
@@ -481,7 +529,7 @@ export class DashboardService {
         error: () => {
           this.orderActionInProgress.set(false);
         },
-      })
+      }),
     );
   }
 
@@ -497,7 +545,7 @@ export class DashboardService {
           this.orderActionInProgress.set(false);
           // 1. Update currentOrder if open in details
           this.currentOrder.update((curr) =>
-            curr ? { ...curr, statusId: 5, statusLabel: 'مرفوض', statusVariant: 'danger' } : curr
+            curr ? { ...curr, statusId: 5, statusLabel: 'مرفوض', statusVariant: 'danger' } : curr,
           );
           // 2. Optimistically update dashboardData orders
           this.dashboardData.update((prev) => {
@@ -521,7 +569,7 @@ export class DashboardService {
         error: () => {
           this.orderActionInProgress.set(false);
         },
-      })
+      }),
     );
   }
 
@@ -568,26 +616,12 @@ export class DashboardService {
       raw?.customer?.name ??
       'عميل';
 
-    const address =
-      raw?.address ??
-      raw?.customerAddress ??
-      raw?.clientAddress ??
-      '';
+    const address = raw?.address ?? raw?.customerAddress ?? raw?.clientAddress ?? '';
 
-    const phone =
-      raw?.phone ??
-      raw?.mobile ??
-      raw?.customerPhone ??
-      raw?.clientPhone ??
-      '';
+    const phone = raw?.phone ?? raw?.mobile ?? raw?.customerPhone ?? raw?.clientPhone ?? '';
 
     const total = Number(
-      raw?.orderTotal ??
-      raw?.totalPrice ??
-      raw?.total ??
-      raw?.price ??
-      raw?.amount ??
-      0
+      raw?.orderTotal ?? raw?.totalPrice ?? raw?.total ?? raw?.price ?? raw?.amount ?? 0,
     );
 
     return {
@@ -609,11 +643,19 @@ export class DashboardService {
   }
 
   private resolveStatusLabel(statusId: number): string {
-    const map: Record<number, string> = { 1: 'مكتمل', 2: 'ملغي', 3: 'تم التحضير', 4: 'تم التوصيل', 5: 'جاري التوصيل' };
+    const map: Record<number, string> = {
+      1: 'مكتمل',
+      2: 'ملغي',
+      3: 'تم التحضير',
+      4: 'تم التوصيل',
+      5: 'جاري التوصيل',
+    };
     return map[statusId] ?? 'جديد';
   }
 
-  private resolveStatusVariant(statusId: number): 'warning' | 'success' | 'info' | 'danger' | 'default' {
+  private resolveStatusVariant(
+    statusId: number,
+  ): 'warning' | 'success' | 'info' | 'danger' | 'default' {
     if (statusId === 1 || statusId === 4) return 'success';
     if (statusId === 2) return 'danger';
     if (statusId === 3) return 'warning';
@@ -684,7 +726,60 @@ export class DashboardService {
     this.isMobileOpen.set(false);
   }
 
+  /** Shown to customers (إخفاء المنيو off). */
+  readonly isMenuVisible = signal<boolean>(true);
+  readonly isUpdatingOpenStatus = signal<boolean>(false);
+  readonly isUpdatingVisibility = signal<boolean>(false);
+
+  /** إغلاق / فتح المنيو — PUT /ClientsMenus/SetOpen | SetClose (owner's menu from the token). */
   toggleRestaurantStatus(): void {
-    this.isRestaurantOpen.update((val) => !val);
+    if (this.isUpdatingOpenStatus()) return;
+    const open = !this.isRestaurantOpen();
+    this.isRestaurantOpen.set(open);
+    this.isUpdatingOpenStatus.set(true);
+
+    const url = open ? DASHBOARD_API_ENDPOINTS.menuSetOpen : DASHBOARD_API_ENDPOINTS.menuSetClose;
+    this._http.put(url, null).subscribe({
+      next: () => {
+        this.isUpdatingOpenStatus.set(false);
+        this.patchRestaurant({ isOpen: open });
+        this._toast.success(open ? 'تم فتح المنيو' : 'تم إغلاق المنيو');
+      },
+      error: (err) => {
+        this.isUpdatingOpenStatus.set(false);
+        this.isRestaurantOpen.set(!open);
+        this._toast.error(err?.error?.message || 'تعذر تغيير حالة المنيو، حاول مرة أخرى');
+      },
+    });
+  }
+
+  /** إخفاء / إظهار المنيو — PUT /ClientsMenus/SetVisable | SetUnVisable (owner's menu from the token). */
+  toggleMenuVisibility(): void {
+    if (this.isUpdatingVisibility()) return;
+    const visible = !this.isMenuVisible();
+    this.isMenuVisible.set(visible);
+    this.isUpdatingVisibility.set(true);
+
+    const url = visible
+      ? DASHBOARD_API_ENDPOINTS.menuSetVisible
+      : DASHBOARD_API_ENDPOINTS.menuSetHidden;
+    this._http.put(url, null).subscribe({
+      next: () => {
+        this.isUpdatingVisibility.set(false);
+        this.patchRestaurant({ isVisible: visible });
+        this._toast.success(visible ? 'تم إظهار المنيو للعملاء' : 'تم إخفاء المنيو عن العملاء');
+      },
+      error: (err) => {
+        this.isUpdatingVisibility.set(false);
+        this.isMenuVisible.set(!visible);
+        this._toast.error(err?.error?.message || 'تعذر تغيير ظهور المنيو، حاول مرة أخرى');
+      },
+    });
+  }
+
+  private patchRestaurant(changes: Partial<DashboardRestaurant>): void {
+    this.dashboardData.update((data) =>
+      data?.restaurant ? { ...data, restaurant: { ...data.restaurant, ...changes } } : data,
+    );
   }
 }

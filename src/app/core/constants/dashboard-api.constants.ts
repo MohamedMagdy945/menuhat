@@ -18,7 +18,7 @@ export const DASHBOARD_API_ENDPOINTS = {
   cancelOwnerOrder: `${environment.apiUrl}/MenusOrders/Cancel`,
   /** + `/{id}` — "تم الشحن": status 2 (preparing) → 3 (on the way). No body. */
   shipOwnerOrder: `${environment.apiUrl}/MenusOrders/Deliver`,
-  /** + `/{id}` — "مكتمل": takeaway order handed over, status 2 (preparing) → 4 (completed). No body. */
+  /** + `/{id}` — "مكتمل": takeaway / dine-in order handed over, status 2 (preparing) → 4 (completed). No body. */
   completeOwnerOrder: `${environment.apiUrl}/MenusOrders/Complete`,
 
   // Restaurant & delivery Endpoints
@@ -27,18 +27,27 @@ export const DASHBOARD_API_ENDPOINTS = {
    * PUT update (ClientsMenusDTO).
    */
   clientsMenus: `${environment.apiUrl}/ClientsMenus`,
+  /** PUT, no body — the logged-in owner's menu (from the token): open / closed for orders. */
+  menuSetOpen: `${environment.apiUrl}/ClientsMenus/SetOpen`,
+  menuSetClose: `${environment.apiUrl}/ClientsMenus/SetClose`,
+  /** PUT, no body — the logged-in owner's menu: shown to / hidden from customers. */
+  menuSetVisible: `${environment.apiUrl}/ClientsMenus/SetVisable`,
+  menuSetHidden: `${environment.apiUrl}/ClientsMenus/SetUnVisable`,
   /** Every delivery company the owner can link: `[{ id, nameAr }]`. */
   allDeliveryCompanies: `${environment.apiUrl}/CommonData/GetAllDeliveryCompanies`,
   /** 1 restaurant delivery, 2 delivery company, 3 both. */
   deliveryMethods: `${environment.apiUrl}/EMHome/getAllDeliveryMthods`,
 
   // Categories Endpoints
+  /** + `/{id}` GET / PUT / DELETE; + `/{restaurantSerial}` POST = «إضافة قسم رئيسي». */
   menuMainCategories: `${environment.apiUrl}/MenuMainCategories`,
   menuMainCategoriesGetAll: `${environment.apiUrl}/MenuMainCategories/GetAll`,
   menuSubCategories: `${environment.apiUrl}/MenuSubCategories`,
   menuSubCategoriesGetAll: `${environment.apiUrl}/MenuSubCategories/GetAll`,
   menuProducts: `${environment.apiUrl}/MenuProducts`,
   addMenuProduct: `${environment.apiUrl}/MenuProducts/AddMenuProduct`,
+  /** + `/{restaurantSerial}`: POST { productId, discount (%), fromTime, toTime } — «خصم». */
+  addMenuProductOffer: `${environment.apiUrl}/MenuProductsOffers/AddMenuProductOffer`,
   products: `${environment.apiUrl}/Products`,
   suggestSystemImages: `${environment.apiUrl}/Products/SuggestSystemImages`,
 
@@ -62,9 +71,15 @@ export const DASHBOARD_API_ENDPOINTS = {
   subscriptionInfo: `${environment.apiUrl}/LicensePricing/GetRequestInfo`,
   /** POST `{ licenseTypeId, pricingId }`. */
   subscriptionRequest: `${environment.apiUrl}/LicensePricing/SubscriptionRequest`,
+  /** Delivery company status (same shape as GetRequestInfo). */
+  deliverySubscriptionInfo: `${environment.apiUrl}/LicensePricing/GetDeliveryCompanyRequestInfo`,
+  /** Delivery company POST `{ licenseTypeId, pricingId }`. */
+  deliverySubscriptionRequest: `${environment.apiUrl}/LicensePricing/SubscriptionDeliveryCompanyRequest`,
 
   // Support & Complaints Endpoints
   /** POST { id, title, discription, phone, email, menuId, base64Images } — new complaint */
+  /** POST = new complaint; GET ?SortField=id = the owner's complaints («الشكاوى»). */
   complaints: `${environment.apiUrl}/SupportComplaints`,
-  complaintsGetAll: `${environment.apiUrl}/Complaints/GetAll`,
+  /** + `/{id}` — one complaint with `images` (details modal). */
+  complaintDetails: `${environment.apiUrl}/SupportComplaints/GetSupportComplaint`,
 } as const;

@@ -23,9 +23,7 @@
     <!-- ===== Header: banner + profile strip in one card ===== -->
     <section class="md:rounded-2xl overflow-hidden">
       <!-- Banner -->
-      <div
-        class="relative h-44 md:h-55 overflow-hidden bg-linear-to-l from-[#FFA330] to-[#F57A1A]"
-      >
+      <div class="relative h-44 md:h-55 overflow-hidden bg-linear-to-l from-[#FFA330] to-[#F57A1A]">
         <!-- Illustration (left in RTL). banner-3.webp is a wide canvas with the cart in the middle:
              a square box + object-cover crops the empty sides. Size with h-* / w-* (keep equal). -->
         <div class="absolute left-2 md:left-14 bottom-0 h-full flex items-end pointer-events-none">
@@ -47,12 +45,8 @@
             <span class="material-symbols-sharp text-[15px]">restaurant_menu</span>
             <span>حساب العميل</span>
           </span>
-          <h1 class="text-lg sm:text-2xl md:text-3xl font-semibold ">
-            أهلاً بك في حسابك
-          </h1>
-          <p class="  mt-1 leading-relaxed">
-            إدارة بياناتك وعناوين التوصيل بكل سهولة
-          </p>
+          <h1 class="text-lg sm:text-2xl md:text-3xl font-semibold">أهلاً بك في حسابك</h1>
+          <p class="mt-1 leading-relaxed">إدارة بياناتك وعناوين التوصيل بكل سهولة</p>
         </div>
       </div>
 
@@ -401,43 +395,24 @@
             </div>
             <h2 class="text-base font-semibold text-gray-900">تواصل معنا</h2>
           </div>
-          <div class="flex items-center gap-2.5">
-            <a
-              href="https://wa.me/201208434909"
-              target="_blank"
-              rel="noopener"
-              class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center"
-              title="واتساب"
-            >
-              <span class="material-symbols-sharp text-[20px]">chat</span>
-            </a>
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noopener"
-              class="w-10 h-10 rounded-full bg-sky-50 text-sky-500 flex items-center justify-center"
-              title="منصة إكس"
-            >
-              <span class="material-symbols-sharp text-[20px]">share</span>
-            </a>
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener"
-              class="w-10 h-10 rounded-full bg-pink-50 text-pink-600 flex items-center justify-center"
-              title="إنستغرام"
-            >
-              <span class="material-symbols-sharp text-[20px]">photo_camera</span>
-            </a>
-            <a
-              href="/"
-              class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"
-              title="الموقع الإلكتروني"
-            >
-              <span class="material-symbols-sharp text-[20px]">language</span>
-            </a>
-          </div>
-          @for (phone of supportPhones; track phone) {
+          @if (socialLinks().length) {
+            <div class="flex flex-wrap items-center gap-1.5">
+              @for (link of socialLinks(); track link.url) {
+                <a
+                  [href]="link.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-10 h-10 rounded-full flex items-center justify-center"
+                  [class]="link.classes"
+                  [title]="link.title"
+                  [attr.aria-label]="link.title"
+                >
+                  <span class="material-symbols-sharp text-[20px]">{{ link.icon }}</span>
+                </a>
+              }
+            </div>
+          }
+          @for (phone of supportPhones(); track phone) {
             <a
               [href]="'tel:' + phone"
               class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm"
@@ -446,6 +421,9 @@
               <span class="flex-1 text-slate-500">رقم الدعم</span>
               <span class="font-semibold text-slate-800" dir="ltr">{{ phone }}</span>
             </a>
+          }
+          @if (aboutUs()) {
+            <p class="text-center text-xs font-medium text-slate-400" dir="auto">{{ aboutUs() }}</p>
           }
         </section>
 

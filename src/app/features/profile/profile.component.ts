@@ -17,6 +17,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ProfileService } from './services/profile.service';
 import { UserDataService } from '../../core/services/userData.service';
 import { ToastService } from '../../core/services/toast.service';
+import { MenuhatSettingsService } from '../../core/services/menuhat-settings.service';
 import { FormInputComponent } from '../../shared/components/form-input/form-input.component';
 import { FaqItem } from './models/faq-item.model';
 import { CheckoutContactService } from '../cart/checkout-contact.service';
@@ -44,6 +45,7 @@ export class ProfileComponent implements OnInit {
   protected readonly userDataService = inject(UserDataService);
   private readonly _contactService = inject(CheckoutContactService);
   private readonly _toast = inject(ToastService);
+  private readonly _settings = inject(MenuhatSettingsService);
   private readonly _router = inject(Router);
   private readonly _fb = inject(FormBuilder);
 
@@ -101,8 +103,10 @@ export class ProfileComponent implements OnInit {
     },
   ]);
 
-  // Support numbers (placeholder until the real numbers are provided)
-  readonly supportPhones = ['01070298059', '01070460274', '01070249173'];
+  // ---------- Contact (GET /MenuhatSettings/GetCurrentSettings) ----------
+  readonly supportPhones = this._settings.supportPhones;
+  readonly socialLinks = this._settings.socialLinks;
+  readonly aboutUs = this._settings.aboutUs;
 
   // ---------- Profile data ----------
   readonly profile = this.profileService.profile;
@@ -129,6 +133,7 @@ export class ProfileComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this._settings.load();
     if (!this.userDataService.getToken()) return;
 
     this.profileService.loadProfile().subscribe();

@@ -22,15 +22,17 @@ export class OrderDetailsComponent {
   readonly onCancel = output<void>();
   /** "تم الشحن" (status 2 only). */
   readonly onShip = output<void>();
-  /** "مكتمل" (takeaway, status 2 only) — POST /MenusOrders/Complete/{id}. */
+  /** "مكتمل" (takeaway / dine-in, status 2 only) — POST /MenusOrders/Complete/{id}. */
   readonly onComplete = output<void>();
   readonly onPrint = output<void>();
 
   readonly isPending = computed(() => this.order().statusId === 1);
-  /** Takeaway (type 3) has nothing to ship: at status 2 it is completed instead. */
-  private readonly isTakeaway = computed(() => this.order().orderTypeId === 3);
-  readonly canShip = computed(() => this.order().statusId === 2 && !this.isTakeaway());
-  readonly canComplete = computed(() => this.order().statusId === 2 && this.isTakeaway());
+  /** Takeaway (3) and dine-in (4) have nothing to ship: at status 2 they are completed instead. */
+  private readonly isCompletedInPlace = computed(() =>
+    [3, 4].includes(this.order().orderTypeId ?? 0),
+  );
+  readonly canShip = computed(() => this.order().statusId === 2 && !this.isCompletedInPlace());
+  readonly canComplete = computed(() => this.order().statusId === 2 && this.isCompletedInPlace());
 
   /** Sum of the product lines. */
   readonly subtotal = computed(() =>

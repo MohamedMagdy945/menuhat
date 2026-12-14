@@ -74,6 +74,15 @@
               {{ group.items.length }} {{ group.items.length === 1 ? 'وجبة' : 'وجبات' }}
             </span>
           </div>
+          @if (!group.isOpen) {
+            <p
+              class="flex items-center gap-1.5 px-4 py-2 bg-red-50 text-red-600 text-xs font-semibold border-b border-red-100"
+              role="status"
+            >
+              <span class="material-symbols-sharp text-base leading-none">schedule</span>
+              المطعم مغلق حالياً، لا يمكن الطلب منه الآن
+            </p>
+          }
 
           <!-- Restaurant Items -->
           <div>
@@ -194,10 +203,13 @@
               <button
                 type="button"
                 (click)="checkoutRestaurant(group)"
-                class="inline-flex items-center gap-1.5 bg-white border border-orange-200 text-orange-600 font-semibold text-xs px-3 py-1.5 rounded-xl cursor-pointer"
+                [disabled]="!group.isOpen"
+                class="inline-flex items-center gap-1.5 bg-white border border-orange-200 text-orange-600 font-semibold text-xs px-3 py-1.5 rounded-xl cursor-pointer disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400"
               >
-                <span class="material-symbols-sharp text-base leading-none">shopping_bag</span>
-                <span>اطلب من هذا المطعم فقط</span>
+                <span class="material-symbols-sharp text-base leading-none">{{
+                  group.isOpen ? 'shopping_bag' : 'lock_clock'
+                }}</span>
+                <span>{{ group.isOpen ? 'اطلب من هذا المطعم فقط' : 'المطعم مغلق حالياً' }}</span>
               </button>
             </div>
           }
@@ -219,10 +231,16 @@
       <button
         type="button"
         (click)="checkoutAll()"
-        class="px-4 py-2.5 rounded-xl bg-orange-500 text-white font-semibold text-sm flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0"
+        [disabled]="hasClosedRestaurant()"
+        class="px-4 py-2.5 rounded-xl bg-orange-500 text-white font-semibold text-sm flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0 disabled:cursor-not-allowed disabled:bg-slate-300"
       >
-        <span>{{ groupedItems().length > 1 ? 'اطلب من كل المطاعم' : 'إتمام الطلب' }}</span>
-        <span class="material-symbols-sharp text-sm leading-none">arrow_back</span>
+        @if (hasClosedRestaurant()) {
+          <span class="material-symbols-sharp text-base leading-none">lock_clock</span>
+          <span>{{ groupedItems().length > 1 ? 'يوجد مطعم مغلق' : 'المطعم مغلق حالياً' }}</span>
+        } @else {
+          <span>{{ groupedItems().length > 1 ? 'اطلب من كل المطاعم' : 'إتمام الطلب' }}</span>
+          <span class="material-symbols-sharp text-sm leading-none">arrow_back</span>
+        }
       </button>
     </div>
   }

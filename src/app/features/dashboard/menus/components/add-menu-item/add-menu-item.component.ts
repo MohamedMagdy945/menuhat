@@ -1,10 +1,18 @@
-import { Component, ChangeDetectionStrategy, signal, computed, inject, OnInit } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  computed,
+  inject,
+  OnInit,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MenuItemSize } from '../../models/menu-item-size.model';
+import { MenuItemAddition } from '../../models/menu-item-addition.model';
 import { SystemImageSuggestion } from '../../models/system-image-suggestion.model';
 import { AddMenuProductPayload } from '../../models/add-menu-product-payload.model';
 import { AddMenuItemService } from './add-menu-item.service';
@@ -49,14 +57,14 @@ export class AddMenuItemComponent implements OnInit {
     this.mainCategories().map((cat) => ({
       value: cat.id,
       label: cat.menuMainCategoryName || cat.name,
-    }))
+    })),
   );
 
   readonly subCategoryOptions = computed(() =>
     this.subCategories().map((sub) => ({
       value: sub.id,
       label: sub.menuSubCategoryName || sub.name,
-    }))
+    })),
   );
 
   // Form Fields - Basic Info
@@ -80,6 +88,9 @@ export class AddMenuItemComponent implements OnInit {
 
   // Search Debounce Subject to avoid sending too many requests on each keystroke
   private readonly searchSubject = new Subject<string>();
+
+  /** Optional additions (إضافات) the owner adds to the new product; empty by default. */
+  readonly additions = signal<MenuItemAddition[]>([]);
 
   // Pricing Mode: 'single' | 'multiple'
   readonly pricingMode = signal<'single' | 'multiple'>('multiple');
@@ -112,7 +123,7 @@ export class AddMenuItemComponent implements OnInit {
         debounceTime(350),
         distinctUntilChanged(),
         switchMap((keyword) => this.addMenuItemService.suggestSystemImages(keyword)),
-        takeUntilDestroyed()
+        takeUntilDestroyed(),
       )
       .subscribe();
   }
@@ -252,9 +263,25 @@ export class AddMenuItemComponent implements OnInit {
   }
 
   updateSizeField(id: string, field: 'nameAr' | 'nameEn' | 'price', value: any): void {
-    this.sizes.update((list) =>
-      list.map((s) => (s.id === id ? { ...s, [field]: value } : s))
-    );
+    this.sizes.update((list) => list.map((s) => (s.id === id ? { ...s, [field]: value } : s)));
+  }
+
+  // =========================================================================
+  // Additions (إضافات)
+  // =========================================================================
+  addAddition(): void {
+    this.additions.update((list) => [
+      ...list,
+      { id: `${Date.now()}-${list.length}`, nameAr: '', nameEn: '', price: null },
+    ]);
+  }
+
+  removeAddition(id: string): void {
+    this.additions.update((list) => list.filter((a) => a.id !== id));
+  }
+
+  updateAdditionField(id: string, field: 'nameAr' | 'nameEn' | 'price', value: any): void {
+    this.additions.update((list) => list.map((a) => (a.id === id ? { ...a, [field]: value } : a)));
   }
 
   getSizeOrdinalArabic(index: number): string {
@@ -284,6 +311,18 @@ export class AddMenuItemComponent implements OnInit {
       }
     }
 
+    // Fully empty addition rows are ignored; a started row needs a name and a price (0 = free).
+    const additions = this.additions().filter(
+      (a) => a.nameAr.trim() || a.nameEn.trim() || a.price !== null,
+    );
+    const invalidAddition = additions.some(
+      (a) => !a.nameAr.trim() || a.price === null || !Number.isFinite(a.price) || a.price < 0,
+    );
+    if (invalidAddition) {
+      this.toast.error('يرجى ملء اسم وسعر كل إضافة بشكل صحيح');
+      return;
+    }
+
     let base64Photo: string | undefined;
     const file = this.selectedFile();
     if (file) {
@@ -291,9 +330,7 @@ export class AddMenuItemComponent implements OnInit {
     }
 
     const haveMoreInfo = this.pricingMode() === 'multiple';
-    const basePrice = haveMoreInfo
-      ? (this.sizes()[0]?.price || 0)
-      : (this.singlePrice() || 0);
+    const basePrice = haveMoreInfo ? this.sizes()[0]?.price || 0 : this.singlePrice() || 0;
 
     const details = haveMoreInfo
       ? this.sizes().map((s) => ({
@@ -318,15 +355,35 @@ export class AddMenuItemComponent implements OnInit {
       photoURL: base64Photo ? { base64String: base64Photo } : null,
       details,
       selectedSystemImageId: Number(this.selectedSystemImageId() || 0),
+      additions: additions.map((a) => ({
+        id: 0,
+        name: a.nameAr.trim(),
+        name_En: (a.nameEn || a.nameAr).trim(),
+        price: Number(a.price),
+      })),
     };
 
     this.addMenuItemService.addMenuProduct(payload).subscribe({
       next: () => {
         this.toast.success('تمت إضافة الصنف بنجاح!');
-        this.router.navigate(['/dashboard/menu']);
+        this.openSubCategoryProducts(payload.menuCategoryId, payload.menuSubCategoryId);
       },
       error: (err) => {
         this.toast.error(err?.error?.message || 'حدث خطأ أثناء إضافة الصنف');
+      },
+    });
+  }
+
+  /** After a successful add: the products of the sub-category the product was added to. */
+  private openSubCategoryProducts(menuCategoryId: number, menuSubCategoryId: number): void {
+    const sub = this.subCategories().find((s) => s.id === menuSubCategoryId);
+    const cat = this.mainCategories().find((c) => c.id === menuCategoryId);
+    this.router.navigate(['/dashboard/menu/products'], {
+      queryParams: {
+        menuCategoryId,
+        menuSubCategoryId,
+        subCategoryName: sub?.menuSubCategoryName || sub?.name || null,
+        categoryName: cat?.menuMainCategoryName || cat?.name || null,
       },
     });
   }

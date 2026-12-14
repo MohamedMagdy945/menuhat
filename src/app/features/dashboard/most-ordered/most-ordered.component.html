@@ -1,10 +1,10 @@
 <div class="space-y-6 w-full">
-
   <!-- ======================================================== -->
   <!-- 1. TOP FILTER BAR (الكل / اليوم / أمس / آخر 7 أيام)      -->
   <!-- ======================================================== -->
-  <div class="bg-white rounded-2xl border border-gray-100 p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-
+  <div
+    class="bg-white rounded-2xl border border-gray-100 p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+  >
     <!-- Right Side in RTL: Segmented Tabs (الكل / اليوم / أمس / آخر 7 أيام) -->
     <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
       <!-- الكل -->
@@ -62,33 +62,55 @@
 
     <!-- Left Side in RTL: Date Picker Dropdown Button -->
     <div class="relative w-fit">
-      <label class="bg-white border border-gray-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-2 cursor-pointer">
-        <span class="material-symbols-sharp text-base text-orange-500 select-none">calendar_month</span>
+      <button
+        type="button"
+        (click)="openDatePicker(dateInput)"
+        class="border rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer"
+        [class.bg-orange-50]="filterPeriod() === 'custom'"
+        [class.border-orange-300]="filterPeriod() === 'custom'"
+        [class.text-orange-600]="filterPeriod() === 'custom'"
+        [class.bg-white]="filterPeriod() !== 'custom'"
+        [class.border-gray-200]="filterPeriod() !== 'custom'"
+        [class.text-slate-700]="filterPeriod() !== 'custom'"
+        aria-label="اختيار تاريخ"
+      >
+        <span class="material-symbols-sharp text-base text-orange-500 select-none"
+          >calendar_month</span
+        >
         <span>{{ formattedSelectedDate() }}</span>
-        <span class="material-symbols-sharp text-base text-slate-400 select-none">keyboard_arrow_down</span>
-        <input
-          type="date"
-          [value]="selectedDate()"
-          (change)="onDateChange($any($event.target).value)"
-          class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-        />
-      </label>
+        <span class="material-symbols-sharp text-base text-slate-400 select-none"
+          >keyboard_arrow_down</span
+        >
+      </button>
+      <!-- Invisible native picker anchored under the button; opened with showPicker() -->
+      <input
+        #dateInput
+        type="date"
+        [value]="selectedDate()"
+        [max]="today"
+        (change)="onDateChange($any($event.target).value)"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-px w-full opacity-0"
+        tabindex="-1"
+        aria-hidden="true"
+      />
     </div>
-
   </div>
 
   <!-- ======================================================== -->
   <!-- 2. FOUR KPI STAT CARDS ROW (Exact match to Reports Page) -->
   <!-- ======================================================== -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-
     <!-- Card 1: إجمالي الطلبات -->
-    <div class="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col justify-between gap-1 select-none">
+    <div
+      class="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col justify-between gap-1 select-none"
+    >
       <div class="flex items-center justify-between">
         <div class="w-11 h-11 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
           <span class="material-symbols-sharp text-xl text-orange-500">shopping_bag</span>
         </div>
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600">
+        <span
+          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600"
+        >
           <span class="material-symbols-sharp text-xs">trending_up</span>
           <span>+12%</span>
         </span>
@@ -103,12 +125,16 @@
     </div>
 
     <!-- Card 2: الصنف المتصدر (#1) -->
-    <div class="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col justify-between gap-1 select-none">
+    <div
+      class="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col justify-between gap-1 select-none"
+    >
       <div class="flex items-center justify-between">
         <div class="w-11 h-11 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
           <span class="material-symbols-sharp text-xl text-orange-500">military_tech</span>
         </div>
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-600">
+        <span
+          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-600"
+        >
           <span>المركز الأول</span>
         </span>
       </div>
@@ -116,18 +142,22 @@
       <div class="text-right space-y-1">
         <span class="text-sm text-slate-400 font-medium block">الوجبة الأكثر طلباً</span>
         <p class="text-2xl text-slate-900 tracking-tight truncate" [title]="topProduct()?.name">
-          {{ topProduct()?.name || 'فتة شاورما فراخ' }}
+          {{ topProduct()?.name || '—' }}
         </p>
       </div>
     </div>
 
     <!-- Card 3: القسم الأكثر طلباً -->
-    <div class="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col justify-between gap-1 select-none">
+    <div
+      class="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col justify-between gap-1 select-none"
+    >
       <div class="flex items-center justify-between">
         <div class="w-11 h-11 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
           <span class="material-symbols-sharp text-xl text-orange-500">category</span>
         </div>
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600">
+        <span
+          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600"
+        >
           <span class="material-symbols-sharp text-xs">trending_up</span>
           <span>الأعلى إقبالاً</span>
         </span>
@@ -142,12 +172,16 @@
     </div>
 
     <!-- Card 4: إجمالي الأصناف المنافسة -->
-    <div class="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col justify-between gap-1 select-none">
+    <div
+      class="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col justify-between gap-1 select-none"
+    >
       <div class="flex items-center justify-between">
         <div class="w-11 h-11 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
           <span class="material-symbols-sharp text-xl text-orange-500">restaurant_menu</span>
         </div>
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">
+        <span
+          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500"
+        >
           <span>قائمة الطعام</span>
         </span>
       </div>
@@ -159,19 +193,18 @@
         </p>
       </div>
     </div>
-
   </div>
 
   <!-- ======================================================== -->
   <!-- 3. SECTION: الوجبات الأكثر طلباً (Cards Grid)               -->
   <!-- ======================================================== -->
   <div class="rounded-2xl mt-5 space-y-5">
-
     <!-- Section Header (Exact Header Design from Report Page) -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 ">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
         <div
-          class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs">
+          class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+        >
           <span class="material-symbols-sharp text-2xl text-orange-500">local_fire_department</span>
         </div>
         <div>
@@ -180,7 +213,8 @@
               الوجبات الأكثر طلباً
             </h2>
             <span
-              class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-100 shrink-0">
+              class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-100 shrink-0"
+            >
               إحصائيات المبيعات
             </span>
           </div>
@@ -206,29 +240,54 @@
     <!-- Loading State -->
     @if (isLoading()) {
       <div class="py-12 text-center space-y-3">
-        <div class="w-9 h-9 border-[3px] border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-        <p class="text-xs font-semibold text-slate-400">جاري تحميل إحصائيات الوجبات من السيرفر...</p>
+        <div
+          class="w-9 h-9 border-[3px] border-orange-500 border-t-transparent rounded-full animate-spin mx-auto"
+        ></div>
+        <p class="text-xs font-semibold text-slate-400">
+          جاري تحميل إحصائيات الوجبات من السيرفر...
+        </p>
       </div>
     }
 
     <!-- 3-Column Grid of Most Ordered Cards (Matching Report Item Card Design) -->
     @if (!isLoading()) {
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        @for (product of filteredItems(); track product.id + '-' + (product.title || '') + '-' + product.rowNo) {
-          <app-most-ordered-card class="motion-stagger" [style.--i]="$index"
+        @for (
+          product of filteredItems();
+          track product.id + '-' + (product.title || '') + '-' + product.rowNo
+        ) {
+          <app-most-ordered-card
+            class="motion-stagger"
+            [style.--i]="$index"
             [product]="product"
-            [maxCount]="topProduct()?.productCount || 146"
+            [maxCount]="topProduct()?.productCount || 1"
           />
         } @empty {
-          <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-gray-100 shadow-xs space-y-2">
+          <div
+            class="col-span-full py-12 text-center bg-white rounded-2xl border border-gray-100 shadow-xs space-y-2"
+          >
             <span class="material-symbols-sharp text-4xl text-slate-300">receipt_long</span>
-            <p class="text-sm font-semibold text-slate-700">لا توجد وجبات تطابق البحث أو القسم المحدد</p>
-            <p class="text-xs text-slate-400">جرب البحث بكلمة أخرى أو اختيار قسم آخر</p>
+            @if (errorMessage()) {
+              <p class="text-sm font-semibold text-red-600">{{ errorMessage() }}</p>
+              <button
+                type="button"
+                (click)="fetchData()"
+                class="mt-1 rounded-xl bg-orange-500 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+              >
+                إعادة المحاولة
+              </button>
+            } @else if (items().length === 0) {
+              <p class="text-sm font-semibold text-slate-700">لا توجد طلبات في هذه الفترة</p>
+              <p class="text-xs text-slate-400">جرب فترة أو تاريخاً آخر</p>
+            } @else {
+              <p class="text-sm font-semibold text-slate-700">
+                لا توجد وجبات تطابق البحث أو القسم المحدد
+              </p>
+              <p class="text-xs text-slate-400">جرب البحث بكلمة أخرى أو اختيار قسم آخر</p>
+            }
           </div>
         }
       </div>
     }
-
   </div>
-
 </div>

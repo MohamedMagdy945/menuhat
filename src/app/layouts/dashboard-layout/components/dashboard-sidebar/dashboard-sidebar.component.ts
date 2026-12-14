@@ -1,8 +1,20 @@
-import { Component, inject, ChangeDetectionStrategy, computed } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, ChangeDetectionStrategy, computed, signal } from '@angular/core';
+import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { DashboardService } from '../../../../features/dashboard/dashboard/dashboard.service';
 import { SidebarNavItem } from '../../models/sidebar-nav-item.model';
 import { SubscriptionsService } from '../../../../features/dashboard/subscriptions/subscriptions.service';
+import { UserDataService } from '../../../../core/services/userData.service';
+
+/** الدعم الفني and الشكاوى share /dashboard/support; the `tab` query param tells them apart. */
+const MATCH_WITH_QUERY: IsActiveMatchOptions = {
+  paths: 'exact',
+  queryParams: 'exact',
+  matrixParams: 'ignored',
+  fragment: 'ignored',
+};
+const MATCH_PATH_EXACT: IsActiveMatchOptions = { ...MATCH_WITH_QUERY, queryParams: 'ignored' };
+const MATCH_PATH_SUBSET: IsActiveMatchOptions = { ...MATCH_PATH_EXACT, paths: 'subset' };
+
 @Component({
   selector: 'app-dashboard-sidebar',
   standalone: true,
@@ -14,60 +26,58 @@ import { SubscriptionsService } from '../../../../features/dashboard/subscriptio
 export class DashboardSidebarComponent {
   protected readonly dashboardService = inject(DashboardService);
   private readonly _subscriptions = inject(SubscriptionsService);
+  private readonly _userData = inject(UserDataService);
+  private readonly _router = inject(Router);
 
   readonly isMobileOpen = this.dashboardService.isMobileOpen;
   readonly isCollapsed = this.dashboardService.isCollapsed;
+
   readonly restaurantName = computed(
     () => this.dashboardService.dashboardData()?.restaurant?.name || 'مطعمي',
   );
+  /** Header: the owner's name (falls back to the restaurant name) and email from the session. */
+  readonly ownerName = computed(() => {
+    const user = this._userData.currentUser();
+    return user?.fullName?.trim() || user?.username?.trim() || this.restaurantName();
+  });
+  readonly ownerEmail = computed(() => this._userData.currentUser()?.email?.trim() || '');
+  readonly avatarError = signal(false);
+  readonly avatarUrl = computed(() => {
+    if (this.avatarError()) return '';
+    const url = this.dashboardService.dashboardData()?.restaurant?.profileUrl;
+    return url ? this.dashboardService.resolveImageUrl(url) : '';
+  });
+  readonly avatarInitial = computed(() => this.ownerName().trim().charAt(0) || '؟');
 
-  readonly userProfile = {
-    name: 'أحمد المحمد',
-    email: 'ahmed.m@beitmandi.com',
-    role: 'مدير المطعم',
-    restaurant: 'مطعم بيت المندي',
-  };
-
-  /**
-   * Only active pages with existing components in the dashboard
-   */
   private readonly baseNavItems: SidebarNavItem[] = [
-    {
-      id: 'home',
-      label: 'الرئيسية',
-      icon: 'space_dashboard',
-      route: '/dashboard',
-      exact: true,
-    },
-    {
-      id: 'orders',
-      label: 'الطلبات',
-      icon: 'receipt_long',
-      route: '/dashboard/orders',
-    },
-    {
-      id: 'menu',
-      label: 'المنيو',
-      icon: 'restaurant_menu',
-      route: '/dashboard/menu',
-    },
-    {
-      id: 'most-ordered',
-      label: 'الأكثر طلباً',
-      icon: 'stars',
-      route: '/dashboard/most-ordered',
-    },
+    { id: 'home', label: 'الرئيسية', icon: 'home', route: '/dashboard', exact: true },
+    { id: 'orders', label: 'الطلبات', icon: 'receipt_long', route: '/dashboard/orders' },
+    { id: 'menu', label: 'المنيو', icon: 'menu_book', route: '/dashboard/menu' },
     {
       id: 'reports',
-      label: 'التقارير اليومية والشهرية',
+      label: 'التقارير (اليومية/الشهرية)',
       icon: 'bar_chart',
       route: '/dashboard/reports',
     },
     {
+      id: 'most-ordered',
+      label: 'المنتجات الأكثر طلباً',
+      icon: 'star',
+      route: '/dashboard/most-ordered',
+    },
+    {
       id: 'support',
       label: 'الدعم الفني',
-      icon: 'headset_mic',
+      icon: 'support_agent',
       route: '/dashboard/support',
+      queryParams: {},
+    },
+    {
+      id: 'complaints',
+      label: 'الشكاوى',
+      icon: 'warning',
+      route: '/dashboard/support',
+      queryParams: { tab: 'tracking' },
     },
   ];
 
@@ -98,8 +108,9 @@ export class DashboardSidebarComponent {
       route: '/dashboard/subscriptions',
       ...(daysLeft != null ? { badge: `${daysLeft} يوم`, badgeVariant: 'warning' as const } : {}),
     };
-    // Before الدعم الفني (last item).
-    return [...base.slice(0, -1), subscriptions, ...base.slice(-1)];
+    // Before الدعم الفني.
+    const supportIndex = base.findIndex((item) => item.id === 'support');
+    return [...base.slice(0, supportIndex), subscriptions, ...base.slice(supportIndex)];
   });
 
   constructor() {
@@ -108,7 +119,18 @@ export class DashboardSidebarComponent {
     this._subscriptions.loadInfo();
   }
 
+  matchOptions(item: SidebarNavItem): IsActiveMatchOptions {
+    if (item.queryParams) return MATCH_WITH_QUERY;
+    return item.exact ? MATCH_PATH_EXACT : MATCH_PATH_SUBSET;
+  }
+
   closeMobile(): void {
     this.dashboardService.closeMobile();
+  }
+
+  logout(): void {
+    this.closeMobile();
+    this._userData.clearUserData();
+    this._router.navigate(['/login']);
   }
 }

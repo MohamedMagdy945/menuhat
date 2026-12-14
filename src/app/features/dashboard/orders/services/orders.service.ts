@@ -327,7 +327,7 @@ export class OrdersService {
   }
 
   // =========================================================================
-  // 3c. POST /MenusOrders/Complete/{id} — "مكتمل" for takeaway: status 2 (preparing) → 4
+  // 3c. POST /MenusOrders/Complete/{id} — "مكتمل" for takeaway / dine-in: status 2 (preparing) → 4
   // =========================================================================
   completeOrder(orderId: number | string): Observable<unknown> {
     this.actionInProgress.set(true);

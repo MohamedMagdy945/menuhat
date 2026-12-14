@@ -1,21 +1,20 @@
-<div class="space-y-6 w-full max-w-4xl pb-10       ">
-
+<div class="space-y-6 w-full max-w-4xl pb-10">
   <!-- ======================================================== -->
   <!-- 0. PAGE HEADER (Standard Dashboard Header)               -->
   <!-- ======================================================== -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1 ">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
     <div class="flex items-center gap-3.5">
       <div
-        class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0">
+        class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0"
+      >
         <span class="material-symbols-sharp text-2xl text-orange-500">restaurant_menu</span>
       </div>
       <div>
         <div class="flex items-center gap-2.5">
-          <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
-            إضافة صنف جديد
-          </h1>
+          <h1 class="text-2xl font-semibold tracking-tight text-slate-900">إضافة صنف جديد</h1>
           <span
-            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-100 shrink-0">
+            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-100 shrink-0"
+          >
             قائمة الطعام
           </span>
         </div>
@@ -25,8 +24,11 @@
       </div>
     </div>
 
-    <button type="button" (click)="cancel()"
-      class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 w-fit">
+    <button
+      type="button"
+      (click)="cancel()"
+      class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 w-fit"
+    >
       <span class="material-symbols-sharp text-base text-slate-500">arrow_forward</span>
       <span>العودة للمنيو</span>
     </button>
@@ -36,7 +38,6 @@
   <!-- 1. CARD 1: البيانات الأساسية                                 -->
   <!-- ======================================================== -->
   <div class="bg-white rounded-2xl border border-gray-100 p-6 space-y-5">
-
     <!-- Card Top Header -->
     <div class="flex items-center justify-between pb-2 border-b border-gray-100/80">
       <!-- Right Side: Cutlery Icon + Section Title -->
@@ -61,7 +62,6 @@
 
     <!-- Main Content: Image Dropzone on Left, Inputs on Right -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
       <!-- Right in RTL (8 cols): Name & Arabic Description -->
       <div class="lg:col-span-8 order-1 lg:order-1 space-y-4">
         <!-- Categories Row (القسم الرئيسي والقسم الفرعي) using shared FormSelectComponent -->
@@ -130,9 +130,13 @@
             <span>وصف الصنف (بالعربية)</span>
             <span class="text-orange-500 mr-1">*</span>
           </label>
-          <textarea [value]="descriptionAr()" (input)="descriptionAr.set($any($event.target).value)" rows="3"
+          <textarea
+            [value]="descriptionAr()"
+            (input)="descriptionAr.set($any($event.target).value)"
+            rows="3"
             placeholder="أدخل وصفاً تفصيلياً للمكونات وطريقة الطهي والمحتويات المرفقة..."
-            class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:bg-white resize-none"></textarea>
+            class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:bg-white resize-none"
+          ></textarea>
         </div>
       </div>
 
@@ -140,37 +144,54 @@
       <div class="lg:col-span-4 order-2 lg:order-2">
         <div class="relative">
           @if (!imagePreview()) {
-          <label
-            class="border-2 border-dashed border-sky-200 bg-sky-50/20 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer min-h-55">
-            <!-- Cloud Upload Icon in circular badge -->
-            <div class="w-12 h-12 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center">
-              <span class="material-symbols-sharp text-2xl">cloud_upload</span>
-            </div>
+            <label
+              class="border-2 border-dashed border-sky-200 bg-sky-50/20 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer min-h-55"
+            >
+              <!-- Cloud Upload Icon in circular badge -->
+              <div
+                class="w-12 h-12 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center"
+              >
+                <span class="material-symbols-sharp text-2xl">cloud_upload</span>
+              </div>
 
-            <span class="font-semibold text-xs sm:text-sm text-slate-800 mt-3 block">
-              إضافة صورة للصنف
-            </span>
-            <span class="text-[11px] text-slate-400 mt-1 max-w-42.5 leading-relaxed block">
-              اسحب الصورة إلى هنا أو تصفح ملفاتك
-            </span>
+              <span class="font-semibold text-xs sm:text-sm text-slate-800 mt-3 block">
+                إضافة صورة للصنف
+              </span>
+              <span class="text-[11px] text-slate-400 mt-1 max-w-42.5 leading-relaxed block">
+                اسحب الصورة إلى هنا أو تصفح ملفاتك
+              </span>
 
-            <input type="file" accept="image/*" (change)="onFileSelected($event)" class="hidden" />
-          </label>
+              <input
+                type="file"
+                accept="image/*"
+                (change)="onFileSelected($event)"
+                class="hidden"
+              />
+            </label>
           } @else {
-          <div class="relative rounded-2xl overflow-hidden border border-gray-100 h-55 bg-slate-50">
-            <img [src]="imagePreview()" alt="Preview" class="w-full h-full object-cover" />
-            <button type="button" (click)="removeImage()"
-              class="absolute top-2 left-2 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center cursor-pointer"
-              title="إزالة الصورة">
-              <span class="material-symbols-sharp text-base">close</span>
-            </button>
-            @if (selectedSystemImageUrl()) {
-            <div class="absolute bottom-2 right-2 left-2 bg-black/65 backdrop-blur-xs text-white text-[11px] font-semibold py-1 px-2.5 rounded-lg truncate flex items-center gap-1.5">
-              <span class="material-symbols-sharp text-xs text-orange-400">check_circle</span>
-              <span class="truncate">صورة النظام: {{ selectedSystemImageName() || selectedSystemImageUrl() }}</span>
+            <div
+              class="relative rounded-2xl overflow-hidden border border-gray-100 h-55 bg-slate-50"
+            >
+              <img [src]="imagePreview()" alt="Preview" class="w-full h-full object-cover" />
+              <button
+                type="button"
+                (click)="removeImage()"
+                class="absolute top-2 left-2 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center cursor-pointer"
+                title="إزالة الصورة"
+              >
+                <span class="material-symbols-sharp text-base">close</span>
+              </button>
+              @if (selectedSystemImageUrl()) {
+                <div
+                  class="absolute bottom-2 right-2 left-2 bg-black/65 backdrop-blur-xs text-white text-[11px] font-semibold py-1 px-2.5 rounded-lg truncate flex items-center gap-1.5"
+                >
+                  <span class="material-symbols-sharp text-xs text-orange-400">check_circle</span>
+                  <span class="truncate"
+                    >صورة النظام: {{ selectedSystemImageName() || selectedSystemImageUrl() }}</span
+                  >
+                </div>
+              }
             </div>
-            }
-          </div>
           }
         </div>
 
@@ -184,7 +205,6 @@
           <span>اختيار من صور النظام الجاهزة</span>
         </button>
       </div>
-
     </div>
 
     <!-- Bottom Full Width: Description (English) -->
@@ -193,20 +213,25 @@
         <span>Item Description (English)</span>
         <span class="text-orange-500 ml-1">*</span>
       </label>
-      <textarea [value]="descriptionEn()" (input)="descriptionEn.set($any($event.target).value)" rows="3" dir="ltr"
+      <textarea
+        [value]="descriptionEn()"
+        (input)="descriptionEn.set($any($event.target).value)"
+        rows="3"
+        dir="ltr"
         placeholder="Enter detailed ingredients, preparation style, and sides..."
-        class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:bg-white text-left resize-none"></textarea>
+        class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:bg-white text-left resize-none"
+      ></textarea>
     </div>
-
   </div>
 
   <!-- ======================================================== -->
   <!-- 2. CARD 2: التسعير والأحجام                                 -->
   <!-- ======================================================== -->
   <div class="bg-white rounded-2xl border border-gray-100 p-6 space-y-5">
-
     <!-- Card Top Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-100/80">
+    <div
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-100/80"
+    >
       <!-- Right Side: Pricing Icon + Section Title -->
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
@@ -218,25 +243,34 @@
       <!-- Left Side: Radio Options Pill -->
       <div class="bg-slate-100 rounded-full px-3.5 py-1.5 flex items-center gap-4">
         <!-- أكثر من سعر -->
-        <label (click)="setPricingMode('multiple')"
-          class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer select-none">
-          <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center"
+        <label
+          (click)="setPricingMode('multiple')"
+          class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer select-none"
+        >
+          <span
+            class="w-4 h-4 rounded-full border-2 flex items-center justify-center"
             [class.border-blue-600]="pricingMode() === 'multiple'"
-            [class.border-slate-400]="pricingMode() !== 'multiple'">
+            [class.border-slate-400]="pricingMode() !== 'multiple'"
+          >
             @if (pricingMode() === 'multiple') {
-            <span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>
+              <span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>
             }
           </span>
           <span>أكثر من سعر</span>
         </label>
 
         <!-- سعر واحد -->
-        <label (click)="setPricingMode('single')"
-          class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 cursor-pointer select-none">
-          <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center"
-            [class.border-blue-600]="pricingMode() === 'single'" [class.border-slate-400]="pricingMode() !== 'single'">
+        <label
+          (click)="setPricingMode('single')"
+          class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 cursor-pointer select-none"
+        >
+          <span
+            class="w-4 h-4 rounded-full border-2 flex items-center justify-center"
+            [class.border-blue-600]="pricingMode() === 'single'"
+            [class.border-slate-400]="pricingMode() !== 'single'"
+          >
             @if (pricingMode() === 'single') {
-            <span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>
+              <span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>
             }
           </span>
           <span>سعر واحد</span>
@@ -250,102 +284,211 @@
         {{ pricingMode() === 'multiple' ? 'الأحجام والأسعار' : 'تحديد السعر' }}
       </h3>
       @if (pricingMode() === 'multiple') {
-      <span class="text-xs font-semibold text-slate-500">
-        أحجام نشطة حالياً: <strong class="text-slate-800">{{ sizes().length }}</strong>
-      </span>
+        <span class="text-xs font-semibold text-slate-500">
+          أحجام نشطة حالياً: <strong class="text-slate-800">{{ sizes().length }}</strong>
+        </span>
       }
     </div>
 
     <!-- SECTION: When Multiple Sizes is Active -->
     @if (pricingMode() === 'multiple') {
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-      @for (size of sizes(); track size.id; let i = $index) {
-      <!-- Size Card -->
-      <div class="bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 space-y-4 relative">
-        <!-- Top Row: Badge + Delete Button -->
-        <div class="flex items-center justify-between">
-          <!-- Orange Size Badge -->
-          <span
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-100">
-            <span class="material-symbols-sharp text-sm">straighten</span>
-            <span>الحجم {{ getSizeOrdinalArabic(i) }}</span>
-          </span>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        @for (size of sizes(); track size.id; let i = $index) {
+          <!-- Size Card -->
+          <div class="bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 space-y-4 relative">
+            <!-- Top Row: Badge + Delete Button -->
+            <div class="flex items-center justify-between">
+              <!-- Orange Size Badge -->
+              <span
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-100"
+              >
+                <span class="material-symbols-sharp text-sm">straighten</span>
+                <span>الحجم {{ getSizeOrdinalArabic(i) }}</span>
+              </span>
 
-          <!-- Red Delete Button -->
-          @if (sizes().length > 1) {
-          <button type="button" (click)="removeSize(size.id)"
-            class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center cursor-pointer"
-            title="حذف هذا الحجم">
-            <span class="material-symbols-sharp text-base">delete</span>
-          </button>
-          }
-        </div>
+              <!-- Red Delete Button -->
+              @if (sizes().length > 1) {
+                <button
+                  type="button"
+                  (click)="removeSize(size.id)"
+                  class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center cursor-pointer"
+                  title="حذف هذا الحجم"
+                >
+                  <span class="material-symbols-sharp text-base">delete</span>
+                </button>
+              }
+            </div>
 
-        <!-- Size Names (Arabic & English using shared FormInputComponent) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- الحجم (بالعربية) -->
-          <div>
-            <app-form-input
-              label="الحجم (بالعربية)"
-              placeholder="مثال: صغير، وسط"
-              [ngModel]="size.nameAr"
-              (ngModelChange)="updateSizeField(size.id, 'nameAr', $event)"
-            />
+            <!-- Size Names (Arabic & English using shared FormInputComponent) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- الحجم (بالعربية) -->
+              <div>
+                <app-form-input
+                  label="الحجم (بالعربية)"
+                  placeholder="مثال: صغير، وسط"
+                  [ngModel]="size.nameAr"
+                  (ngModelChange)="updateSizeField(size.id, 'nameAr', $event)"
+                />
+              </div>
+
+              <!-- الحجم (بالإنجليزية) -->
+              <div dir="ltr">
+                <app-form-input
+                  label="Size Name (English)"
+                  placeholder="Small, Medium"
+                  [ngModel]="size.nameEn"
+                  (ngModelChange)="updateSizeField(size.id, 'nameEn', $event)"
+                />
+              </div>
+            </div>
+
+            <!-- Price Input with Suffix (ج.م using shared FormInputComponent) -->
+            <div>
+              <app-form-input
+                label="السعر"
+                placeholder="0.0"
+                type="number"
+                [ngModel]="size.price"
+                (ngModelChange)="updateSizeField(size.id, 'price', +$event)"
+              >
+                <span input-icon class="text-xs font-bold text-slate-400">ج.م</span>
+              </app-form-input>
+            </div>
           </div>
-
-          <!-- الحجم (بالإنجليزية) -->
-          <div dir="ltr">
-            <app-form-input
-              label="Size Name (English)"
-              placeholder="Small, Medium"
-              [ngModel]="size.nameEn"
-              (ngModelChange)="updateSizeField(size.id, 'nameEn', $event)"
-            />
-          </div>
-        </div>
-
-        <!-- Price Input with Suffix (ج.م using shared FormInputComponent) -->
-        <div>
-          <app-form-input
-            label="السعر"
-            placeholder="0.0"
-            type="number"
-            [ngModel]="size.price"
-            (ngModelChange)="updateSizeField(size.id, 'price', +$event)"
-          >
-            <span input-icon class="text-xs font-bold text-slate-400">ج.م</span>
-          </app-form-input>
-        </div>
+        }
       </div>
-      }
-    </div>
 
-    <!-- Add Size Button (+ إضافة حجم إضافي) -->
-    <div class="pt-2 text-center">
-      <button type="button" (click)="addSize()"
-        class="inline-flex items-center gap-1.5 text-slate-700 font-semibold text-sm cursor-pointer">
-        <span class="material-symbols-sharp text-lg text-slate-500">add_circle</span>
-        <span>إضافة حجم إضافي</span>
-      </button>
-    </div>
+      <!-- Add Size Button (+ إضافة حجم إضافي) -->
+      <div class="pt-2 text-center">
+        <button
+          type="button"
+          (click)="addSize()"
+          class="inline-flex items-center gap-1.5 text-slate-700 font-semibold text-sm cursor-pointer"
+        >
+          <span class="material-symbols-sharp text-lg text-slate-500">add_circle</span>
+          <span>إضافة حجم إضافي</span>
+        </button>
+      </div>
     }
 
     <!-- SECTION: When Single Price is Active -->
     @if (pricingMode() === 'single') {
-    <div class="max-w-xs">
-      <app-form-input
-        label="سعر الصنف"
-        placeholder="مثال: 85"
-        type="number"
-        [ngModel]="singlePrice()"
-        (ngModelChange)="singlePrice.set(+$event)"
-      >
-        <span label-extra class="text-orange-500 mr-1 font-bold">*</span>
-        <span input-icon class="text-xs font-bold text-slate-400">ج.م</span>
-      </app-form-input>
+      <div class="max-w-xs">
+        <app-form-input
+          label="سعر الصنف"
+          placeholder="مثال: 85"
+          type="number"
+          [ngModel]="singlePrice()"
+          (ngModelChange)="singlePrice.set(+$event)"
+        >
+          <span label-extra class="text-orange-500 mr-1 font-bold">*</span>
+          <span input-icon class="text-xs font-bold text-slate-400">ج.م</span>
+        </app-form-input>
+      </div>
+    }
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 2b. CARD: الإضافات (optional add-ons)                       -->
+  <!-- ======================================================== -->
+  <div class="bg-white rounded-2xl border border-gray-100 p-6 space-y-5">
+    <div class="flex items-center justify-between gap-4 pb-2 border-b border-gray-100/80">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
+          <span class="material-symbols-sharp text-lg text-orange-500">add_box</span>
+        </div>
+        <div>
+          <h2 class="font-semibold text-slate-800">الإضافات</h2>
+          <p class="text-xs text-slate-400">اختياري — يختار العميل منها مع الصنف</p>
+        </div>
+      </div>
+      @if (additions().length) {
+        <span class="text-xs font-semibold text-slate-500">
+          عدد الإضافات: <strong class="text-slate-800">{{ additions().length }}</strong>
+        </span>
+      }
     </div>
+
+    @if (additions().length) {
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        @for (addition of additions(); track addition.id; let i = $index) {
+          <div
+            class="motion-fade-up bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-100"
+              >
+                <span class="material-symbols-sharp text-sm">add</span>
+                <span>إضافة {{ i + 1 }}</span>
+              </span>
+              <button
+                type="button"
+                (click)="removeAddition(addition.id)"
+                class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center cursor-pointer"
+                title="حذف هذه الإضافة"
+              >
+                <span class="material-symbols-sharp text-base">delete</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <app-form-input
+                  label="اسم الإضافة (بالعربية)"
+                  placeholder="مثال: جبنة إضافية"
+                  [ngModel]="addition.nameAr"
+                  (ngModelChange)="updateAdditionField(addition.id, 'nameAr', $event)"
+                />
+              </div>
+              <div dir="ltr">
+                <app-form-input
+                  label="Addition Name (English)"
+                  placeholder="Extra cheese"
+                  [ngModel]="addition.nameEn"
+                  (ngModelChange)="updateAdditionField(addition.id, 'nameEn', $event)"
+                />
+              </div>
+            </div>
+
+            <div>
+              <app-form-input
+                label="السعر"
+                placeholder="0.0"
+                type="number"
+                [ngModel]="addition.price"
+                (ngModelChange)="
+                  updateAdditionField(
+                    addition.id,
+                    'price',
+                    $event === '' || $event === null ? null : +$event
+                  )
+                "
+              >
+                <span input-icon class="text-xs font-bold text-slate-400">ج.م</span>
+              </app-form-input>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <p
+        class="rounded-2xl border border-dashed border-gray-200 py-6 text-center text-sm text-slate-400"
+      >
+        لا توجد إضافات لهذا الصنف
+      </p>
     }
 
+    <div class="pt-1 text-center">
+      <button
+        type="button"
+        (click)="addAddition()"
+        class="inline-flex items-center gap-1.5 text-slate-700 font-semibold text-sm cursor-pointer"
+      >
+        <span class="material-symbols-sharp text-lg text-slate-500">add_circle</span>
+        <span>إضافة إضافة جديدة</span>
+      </button>
+    </div>
   </div>
 
   <!-- ======================================================== -->
@@ -366,8 +509,11 @@
     </div>
 
     <!-- إلغاء Button -->
-    <button type="button" (click)="cancel()"
-      class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-8 py-3 rounded-2xl cursor-pointer">
+    <button
+      type="button"
+      (click)="cancel()"
+      class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-8 py-3 rounded-2xl cursor-pointer"
+    >
       إلغاء
     </button>
   </div>
@@ -382,5 +528,4 @@
     (close)="closeSystemImagesPicker()"
     (imageSelected)="selectSystemImage($event)"
   />
-
 </div>

@@ -9,71 +9,109 @@
   ></div>
 }
 
-<!-- Full Dashboard Sidebar Container (Full Height inset-y-0) -->
 <aside
-  class="motion-sidebar fixed inset-y-0 border bolder-l border-gray-100 right-0 z-40 flex flex-col w-70 bg-white select-none max-lg:shadow-xl"
+  class="motion-sidebar fixed inset-y-0 right-0 z-40 flex w-80 select-none flex-col overflow-hidden bg-white max-lg:shadow-xl lg:w-70 lg:border-l lg:border-gray-100"
   [class.is-open]="isMobileOpen()"
   aria-label="Main Navigation"
 >
-  <!-- Sidebar Brand Header -->
-  <div class="h-18 px-4 border-b border-gray-100 flex items-center justify-between shrink-0">
-    <a routerLink="/dashboard" class="flex items-center gap-2.5">
-      <div
-        class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shadow-xs"
-      >
-        <span class="material-symbols-sharp text-2xl" aria-hidden="true">restaurant</span>
-      </div>
-      <div class="flex flex-col min-w-0">
-        <div class="flex items-center gap-1.5">
-          <span class="font-bold text-base text-slate-900 tracking-tight">مِنيوهات</span>
-          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700">لوحة الإدارة</span>
-        </div>
-        <span class="text-xs text-slate-400 font-medium truncate">{{ restaurantName() }}</span>
-      </div>
-    </a>
+  <!-- Header: owner avatar, name, email · back (mobile) -->
+  <header
+    class="flex shrink-0 items-center gap-4  bg-linear-to-br from-[#0d3b8a] to-[#05204d] px-4 pt-4 pb-3"
+  >
+    <div
+      class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white"
+    >
+      @if (avatarUrl()) {
+        <img
+          [src]="avatarUrl()"
+          [alt]="ownerName()"
+          class="h-full w-full object-cover rounded-full "
+          (error)="avatarError.set(true)"
+        />
+      } @else {
+        <span class="text-2xl font-bold text-orange-500">{{ avatarInitial() }}</span>
+      }
+    </div>
 
-    <!-- Mobile Close Button -->
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-lg font-semibold text-white" dir="auto">{{ ownerName() }}</p>
+      @if (ownerEmail()) {
+        <p class="truncate text-sm text-white/75" dir="ltr">{{ ownerEmail() }}</p>
+      }
+    </div>
+
     <button
       type="button"
       (click)="closeMobile()"
-      class="lg:hidden p-1.5 rounded-lg text-slate-400 cursor-pointer"
+      class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-white lg:hidden"
       aria-label="إغلاق القائمة"
     >
-      <span class="material-symbols-sharp text-xl">close</span>
+      <span class="material-symbols-sharp text-2xl">chevron_left</span>
     </button>
-  </div>
- 
-  <!-- Scrollable Navigation (Flat List without Grouping) -->
-  <nav class="flex-1 overflow-y-auto overflow-x-hidden p-3 custom-scroll" aria-label="Dashboard Menu">
-    <ul class="flex flex-col gap-1 p-0 m-0 list-none" role="list">
+  </header>
+
+  <!-- Navigation -->
+  <nav
+    class="custom-scroll flex-1 overflow-y-auto overflow-x-hidden px-2 py-3"
+    aria-label="Dashboard Menu"
+  >
+    <ul class="m-0 flex list-none flex-col gap-2 p-0" role="list">
       @for (item of navItems(); track item.id) {
-        <li class="motion-sidebar-item" [style.--i]="$index">
+        <li class="motion-sidebar-item px-1.5" [style.--i]="$index">
           <a
             [routerLink]="item.route"
-            routerLinkActive="is-active"
-            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            [queryParams]="item.queryParams"
+            routerLinkActive
+            #rla="routerLinkActive"
+            [routerLinkActiveOptions]="matchOptions(item)"
             (click)="closeMobile()"
-            class="main-nav-item"
+            class="flex items-center gap-2 rounded-xl p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-orange-300"
+            [class.bg-orange-50]="rla.isActive"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
           >
-            <span class="material-symbols-sharp main-nav-icon" aria-hidden="true">
-              {{ item.icon }}
+            <span
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+              [class.bg-slate-100]="!rla.isActive"
+              [class.text-slate-600]="!rla.isActive"
+              [class.bg-orange-100]="rla.isActive"
+              [class.text-orange-500]="rla.isActive"
+            >
+              <span
+                class="material-symbols-sharp text-[20px]"
+                [class.icon-fill]="rla.isActive"
+                aria-hidden="true"
+                >{{ item.icon }}</span
+              >
             </span>
-            <span class="main-nav-label">{{ item.label }}</span>
 
-            @if (item.hasLiveIndicator) {
-              <span class="live-indicator" title="حالة حية"></span>
-            }
+            <span
+              class="min-w-0 flex-1 truncate"
+              [class.font-medium]="!rla.isActive"
+              [class.text-slate-900]="!rla.isActive"
+              [class.text-orange-500]="rla.isActive"
+              >{{ item.label }}</span
+            >
 
             @if (item.badge) {
               <span
-                class="main-nav-badge"
-                [class.badge-warning]="item.badgeVariant === 'warning'"
-                [class.badge-info]="item.badgeVariant === 'info'"
-                [class.badge-danger]="item.badgeVariant === 'danger'"
-                [class.badge-success]="item.badgeVariant === 'success'"
+                class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold leading-4 text-white"
+                [class.bg-orange-500]="
+                  !item.badgeVariant ||
+                  item.badgeVariant === 'primary' ||
+                  item.badgeVariant === 'warning'
+                "
+                [class.bg-emerald-500]="item.badgeVariant === 'success'"
+                [class.bg-sky-500]="item.badgeVariant === 'info'"
+                [class.bg-red-500]="item.badgeVariant === 'danger'"
+                >{{ item.badge }}</span
               >
-                {{ item.badge }}
-              </span>
+            }
+
+            @if (rla.isActive) {
+              <span
+                class="me-2 h-2 w-2 shrink-0 rounded-full bg-orange-500"
+                aria-hidden="true"
+              ></span>
             }
           </a>
         </li>
@@ -81,34 +119,21 @@
     </ul>
   </nav>
 
-  <!-- User Profile & Quick Info Footer -->
-  <footer class="p-3 border-t border-gray-100 bg-slate-50/70 shrink-0">
-    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-gray-100 shadow-xs">
-      <!-- User Avatar -->
-      <div class="relative shrink-0">
-        <div
-          class="w-10 h-10 rounded-full bg-orange-500 text-white font-bold text-sm flex items-center justify-center shadow-xs"
-        >
-          AM
-        </div>
-        <span class="absolute bottom-0 left-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
-      </div>
-
-      <!-- User Text Details -->
-      <div class="flex flex-col min-w-0 flex-1">
-        <span class="text-sm font-semibold text-slate-800 truncate">{{ userProfile.name }}</span>
-        <span class="text-xs text-slate-400 truncate">{{ restaurantName() }}</span>
-      </div>
-
-      <!-- Quick Logout Button -->
-      <a
-        routerLink="/login"
-        class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 shrink-0 cursor-pointer"
-        aria-label="تسجيل الخروج"
-        title="تسجيل الخروج"
+  <!-- Logout -->
+  <footer class="shrink-0 px-3 pb-3 mb-2">
+    <div class=" border-slate-200"></div>
+    <button
+      type="button"
+      (click)="logout()"
+      class="flex w-full cursor-pointer items-center gap-4 rounded-xl bg-red-50 p-1 text-start outline-none  focus-visible:ring-red-300"
+    >
+      <span
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-500"
       >
-        <span class="material-symbols-sharp text-[20px]">logout</span>
-      </a>
-    </div>
+        <span class="material-symbols-sharp text-[20px]" aria-hidden="true">logout</span>
+      </span>
+      <span class="flex-1 text-base font-semibold text-red-500">تسجيل الخروج</span>
+      <span class="me-2 h-2 w-2 shrink-0 rounded-full bg-red-500" aria-hidden="true"></span>
+    </button>
   </footer>
 </aside>

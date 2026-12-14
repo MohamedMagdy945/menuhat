@@ -1,10 +1,4 @@
-import {
-  Component,
-  ChangeDetectionStrategy,
-  computed,
-  inject,
-  OnInit,
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { MenuCardComponent } from './components/menu-card/menu-card.component';
@@ -37,16 +31,12 @@ export class MenusComponent implements OnInit {
       coverUrl: rest?.coverUrl
         ? this.dashboardService.resolveImageUrl(rest.coverUrl)
         : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop&q=80',
-      profileUrl: rest?.profileUrl
-        ? this.dashboardService.resolveImageUrl(rest.profileUrl)
-        : '',
-      pdfUrl: rest?.pdfUrl
-        ? this.dashboardService.resolveImageUrl(rest.pdfUrl)
-        : '',
-      qrCodeUrl: rest?.qrCodeUrl
-        ? this.dashboardService.resolveImageUrl(rest.qrCodeUrl)
-        : '',
+      profileUrl: rest?.profileUrl ? this.dashboardService.resolveImageUrl(rest.profileUrl) : '',
+      pdfUrl: rest?.pdfUrl ? this.dashboardService.resolveImageUrl(rest.pdfUrl) : '',
+      qrCodeUrl: rest?.qrCodeUrl ? this.dashboardService.resolveImageUrl(rest.qrCodeUrl) : '',
       visitsCount: rest?.visitsCount || 6714,
+      rating: Number(rest?.rating) || 0,
+      reviewsCount: Number(rest?.reviewsCount) || 0,
     };
   });
 

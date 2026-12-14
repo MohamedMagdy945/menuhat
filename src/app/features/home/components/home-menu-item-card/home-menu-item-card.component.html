@@ -37,27 +37,30 @@
 
       <!-- Meal Content -->
       <div class="px-3 pt-1 bg-white">
-        <!-- Meal Name -->
-        <h3 class="truncate text-base font-semibold text-gray-900 transition-color">
-          {{ menuItem().productName }}
-        </h3>
+        <!-- Row 1: Meal Name & Price -->
+        <div class="flex items-baseline gap-2">
+          <h3 class="min-w-0 truncate text-base font-semibold text-gray-900">
+            {{ menuItem().productName }}
+          </h3>
 
-        <!-- Restaurant Name -->
-        <p class="mt-0.5 truncate text-sm font-semibold text-gray-400">
-          {{ menuItem().clientName }}
-        </p>
+          <div
+            class="ms-auto flex shrink-0 items-baseline gap-1 text-base font-bold text-orange-500"
+          >
+            <span>{{ menuItem().price ?? 0 }}</span>
+            <span class="text-xs">ج.م</span>
+          </div>
+        </div>
       </div>
     </a>
 
-    <!-- Add to Cart & Price (outside the link: a button cannot be inside <a>) -->
+    <!-- Row 2: Restaurant Name & Add to Cart (outside the link: a button cannot be inside <a>) -->
     <div class="flex items-center gap-2 bg-white px-3 pb-2 pt-1">
-      <!-- Add to Cart -->
-      <app-add-to-cart-button [product]="cartProduct()" />
+      <p class="min-w-0 truncate text-sm font-semibold text-gray-400">
+        {{ menuItem().clientName }}
+      </p>
 
-      <!-- Price -->
-      <div class="ms-auto flex min-w-0 items-baseline gap-1 text-base font-bold text-orange-500">
-        <span class="truncate">{{ menuItem().price ?? 0 }}</span>
-        <span class="shrink-0 text-xs">ج.م</span>
+      <div class="ms-auto shrink-0">
+        <app-add-to-cart-button [product]="cartProduct()" />
       </div>
     </div>
 

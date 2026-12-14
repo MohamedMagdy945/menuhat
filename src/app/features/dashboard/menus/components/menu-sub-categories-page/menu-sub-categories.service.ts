@@ -1,21 +1,25 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, catchError, map, of, tap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../../../core/environments/environment';
 import { DASHBOARD_API_ENDPOINTS } from '../../../../../core/constants/dashboard-api.constants';
 import { MenuSubCategory } from '../../models/menu-sub-category.model';
 import { CreateSubCategoryDto } from '../../models/create-sub-category-dto.model';
+import { CreateMenuSubCategoryRequest } from '../../models/create-menu-sub-category-request.model';
+import { MenusService } from '../../menus.service';
 import { FILES_ORIGIN } from '../../../../../core/constants/files.constants';
 @Injectable({
   providedIn: 'root',
 })
 export class MenuSubCategoriesService {
   private readonly http = inject(HttpClient);
+  private readonly _menus = inject(MenusService);
 
   readonly subCategories = signal<MenuSubCategory[]>([]);
   readonly isLoading = signal<boolean>(false);
   readonly isSaving = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+  /** Main category whose sub-categories are loaded (GetAll always needs one). */
   readonly selectedCategoryId = signal<number | null>(null);
 
   // =========================================================================
@@ -41,12 +45,16 @@ export class MenuSubCategoriesService {
   // =========================================================================
   // GET: /api/MenuSubCategories/GetAll?menuCategoryId=1
   // =========================================================================
-  getAllSubCategories(menuCategoryId?: number | null): Observable<MenuSubCategory[]> {
-    this.isLoading.set(true);
+  getAllSubCategories(menuCategoryId: number | null): Observable<MenuSubCategory[]> {
+    const targetId = Number(menuCategoryId) || 0;
+    this.selectedCategoryId.set(targetId || null);
     this.errorMessage.set(null);
-
-    const targetId = Number(menuCategoryId || 1);
-    this.selectedCategoryId.set(targetId);
+    if (!targetId) {
+      this.subCategories.set([]);
+      this.isLoading.set(false);
+      return of([]);
+    }
+    this.isLoading.set(true);
 
     const params = new HttpParams()
       .set('menuCategoryId', targetId.toString())
@@ -83,54 +91,62 @@ export class MenuSubCategoriesService {
         },
         error: (err) => {
           this.isLoading.set(false);
-          this.errorMessage.set(err?.error?.message || err?.message || 'فشل في تحميل الأقسام الفرعية');
+          this.errorMessage.set(
+            err?.error?.message || err?.message || 'فشل في تحميل الأقسام الفرعية',
+          );
         },
       }),
       catchError(() => {
         this.isLoading.set(false);
         return of([]);
-      })
+      }),
     );
   }
 
   // =========================================================================
-  // POST: /api/MenuSubCategories
+  // POST: /api/MenuSubCategories/{restaurantSerial}
   // =========================================================================
+  /**
+   * «إضافة قسم فرعي» — POST /MenuSubCategories/{restaurantSerial} (MenuSubCategoryDTO):
+   * { id: 0, name, name_En, menuCategoryId, description, description_En, catOrder, photoURL }.
+   */
   createSubCategory(payload: CreateSubCategoryDto): Observable<any> {
     this.isSaving.set(true);
     this.errorMessage.set(null);
 
-    const body: Record<string, any> = {
+    const name = payload.name.trim();
+    const photo = payload.photoBase64 || payload.photoURL?.base64String || null;
+    const body: CreateMenuSubCategoryRequest = {
       id: 0,
-      name: payload.name.trim(),
-      name_En: payload.name_En?.trim() || '',
+      name,
+      name_En: payload.name_En?.trim() || name,
       menuCategoryId: Number(payload.menuCategoryId),
-      description: payload.description || '',
-      description_En: payload.description_En || '',
+      description: payload.description?.trim() ?? '',
+      description_En: payload.description_En?.trim() ?? '',
       catOrder: payload.catOrder ?? 0,
+      photoURL: photo ? { base64String: photo } : null,
     };
 
-    if (payload.photoBase64) {
-      body['photoURL'] = {
-        base64String: payload.photoBase64,
-      };
-    } else if (payload.photoURL) {
-      body['photoURL'] = payload.photoURL;
-    } else {
-      body['photoURL'] = null;
-    }
-
-    return this.http.post<any>(DASHBOARD_API_ENDPOINTS.menuSubCategories, body).pipe(
+    return this._menus.resolveRestaurantSerial().pipe(
+      switchMap((serial) =>
+        serial
+          ? this.http.post<any>(
+              `${DASHBOARD_API_ENDPOINTS.menuSubCategories}/${encodeURIComponent(serial)}`,
+              body,
+            )
+          : throwError(() => ({ error: { message: 'تعذر تحديد المطعم، أعد تحميل الصفحة' } })),
+      ),
       tap({
         next: () => {
           this.isSaving.set(false);
-          this.getAllSubCategories(this.selectedCategoryId()).subscribe();
+          // Show the main category the new sub-category was added to.
+          this.getAllSubCategories(body.menuCategoryId).subscribe();
         },
         error: (err) => {
           this.isSaving.set(false);
           this.errorMessage.set(err?.error?.message || err?.message || 'فشل في إضافة القسم الفرعي');
         },
-      })
+      }),
     );
   }
 
@@ -169,7 +185,7 @@ export class MenuSubCategoriesService {
           this.isSaving.set(false);
           this.errorMessage.set(err?.error?.message || err?.message || 'فشل في تعديل القسم الفرعي');
         },
-      })
+      }),
     );
   }
 
@@ -190,7 +206,7 @@ export class MenuSubCategoriesService {
           this.isSaving.set(false);
           this.errorMessage.set(err?.error?.message || err?.message || 'فشل في حذف القسم الفرعي');
         },
-      })
+      }),
     );
   }
 }

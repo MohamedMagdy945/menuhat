@@ -87,15 +87,19 @@
       <div class="flex h-5 items-center mt-1">
         <!-- Rating -->
         <div class="flex items-center gap-1">
-          <span
-            class="material-symbols-sharp icon-fill select-none text-[15px] leading-none text-amber-400"
-          >
-            star
-          </span>
+          @if (restaurant().rate) {
+            <span
+              class="material-symbols-sharp icon-fill select-none text-[15px] leading-none text-amber-400"
+            >
+              star
+            </span>
 
-          <span class="text-sm font-bold text-slate-700">
-            {{ restaurant().rate ?? '4.6' }}
-          </span>
+            <span class="text-sm font-bold text-slate-700">
+              {{ restaurant().rate | number: '1.0-1' }}
+            </span>
+          } @else {
+            <span class="text-sm font-semibold text-slate-400">لا يوجد تقييم</span>
+          }
         </div>
 
         <!-- Reviews -->

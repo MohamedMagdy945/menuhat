@@ -9,4 +9,6 @@ export interface MenuRestaurantCardData {
   pdfUrl: string;
   qrCodeUrl: string;
   visitsCount: number;
+  rating: number;
+  reviewsCount: number;
 }

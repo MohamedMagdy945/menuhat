@@ -16,6 +16,7 @@ import { MenuSubCategory } from '../../models/menu-sub-category.model';
 import { MenuMainCategory } from '../../models/menu-main-category.model';
 import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
 import { LoadingButtonComponent } from '../../../../../shared/components/loading-button/loading-button.component';
+import { AddMenuSubCategoryComponent } from '../add-menu-sub-category/add-menu-sub-category.component';
 
 @Component({
   selector: 'app-menu-sub-categories-page',
@@ -25,6 +26,7 @@ import { LoadingButtonComponent } from '../../../../../shared/components/loading
     FormsModule,
     FormInputComponent,
     LoadingButtonComponent,
+    AddMenuSubCategoryComponent,
   ],
   templateUrl: './menu-sub-categories-page.component.html',
   styleUrl: './menu-sub-categories-page.component.css',
@@ -44,11 +46,12 @@ export class MenuSubCategoriesPageComponent implements OnInit {
   readonly isSaving = this.subCategoriesService.isSaving;
   readonly errorMessage = this.subCategoriesService.errorMessage;
 
-  // Selected filter (null means All)
-  readonly activeCategoryFilter = signal<number | null>(null);
+  /** Main category being shown (route id, else the first main category); also the add form default. */
+  readonly activeCategoryFilter = this.subCategoriesService.selectedCategoryId;
 
   // Modals state
-  readonly showAddModal = signal<boolean>(false);
+  /** Inline «إضافة قسم فرعي» form (replaces the filters and list while open). */
+  readonly isAddOpen = signal<boolean>(false);
   readonly showEditModal = signal<boolean>(false);
   readonly showDeleteModal = signal<boolean>(false);
 
@@ -56,7 +59,7 @@ export class MenuSubCategoriesPageComponent implements OnInit {
   readonly selectedSubCategory = signal<MenuSubCategory | null>(null);
   readonly formName = signal<string>('');
   readonly formNameEn = signal<string>('');
-  readonly formMenuCategoryId = signal<number>(1);
+  readonly formMenuCategoryId = signal<number>(0);
   readonly formDescription = signal<string>('');
   readonly formPhotoBase64 = signal<string | null>(null);
   readonly formPhotoPreview = signal<string | null>(null);
@@ -81,32 +84,30 @@ export class MenuSubCategoriesPageComponent implements OnInit {
       this.dashboardService.loadDashboard();
     }
 
-    // Determine target category ID from route query or param
-    const qParam = this.route.snapshot.queryParamMap.get('menuCategoryId') ||
-                   this.route.snapshot.queryParamMap.get('MenuCategoryId');
+    // Main category from /subcategories/:id (or ?menuCategoryId=); 0 = none given.
+    const qParam =
+      this.route.snapshot.queryParamMap.get('menuCategoryId') ||
+      this.route.snapshot.queryParamMap.get('MenuCategoryId');
     const routeParam = this.route.snapshot.paramMap.get('id');
-    const initialCatId = Number(qParam || routeParam || 1);
-    this.activeCategoryFilter.set(initialCatId === 1 ? null : initialCatId);
+    const initialCatId = Number(qParam || routeParam) || 0;
 
-    // Load main categories for dropdown
+    // Clears the previous visit's list, then loads the route's main category right away.
+    this.loadSubCategories(initialCatId);
+
+    // Main categories feed the filter chips and the add form; without a route id, show the first.
     this.menusService.getAllMainCategories().subscribe({
       next: (cats) => {
-        if (cats.length > 0 && !this.formMenuCategoryId()) {
-          this.formMenuCategoryId.set(cats[0].id);
-        }
+        if (!initialCatId && cats.length > 0) this.loadSubCategories(cats[0].id);
       },
     });
-
-    // Load subcategories with initial category ID
-    this.loadSubCategories(initialCatId);
   }
 
-  loadSubCategories(catId: number = 1): void {
+  loadSubCategories(catId: number | null): void {
     this.subCategoriesService.getAllSubCategories(catId).subscribe();
   }
 
   openProducts(sub: MenuSubCategory): void {
-    const catId = sub.menuCategoryId ?? sub.menuMainCategoryId ?? 1;
+    const catId = sub.menuCategoryId || sub.menuMainCategoryId || this.activeCategoryFilter();
     this.router.navigate(['/dashboard/menu/products'], {
       queryParams: {
         menuCategoryId: catId,
@@ -125,9 +126,9 @@ export class MenuSubCategoriesPageComponent implements OnInit {
     this.router.navigate(['/dashboard/menu/details']);
   }
 
-  setCategoryFilter(catId: number | null): void {
-    this.activeCategoryFilter.set(catId);
-    this.subCategoriesService.getAllSubCategories(catId || 1).subscribe();
+  setCategoryFilter(catId: number): void {
+    if (catId === this.activeCategoryFilter()) return;
+    this.loadSubCategories(catId);
   }
 
   // =========================================================================
@@ -157,40 +158,8 @@ export class MenuSubCategoriesPageComponent implements OnInit {
   // =========================================================================
   // Add Modal Actions
   // =========================================================================
-  openAddModal(): void {
-    const cats = this.mainCategories();
-    this.formName.set('');
-    this.formNameEn.set('');
-    this.formDescription.set('');
-    this.formPhotoBase64.set(null);
-    this.formPhotoPreview.set(null);
-    this.formMenuCategoryId.set(this.activeCategoryFilter() ?? (cats[0]?.id ?? 1));
-    this.selectedSubCategory.set(null);
-    this.showAddModal.set(true);
-  }
-
-  closeAddModal(): void {
-    this.showAddModal.set(false);
-  }
-
-  createSubCategory(): void {
-    const name = this.formName().trim();
-    const catId = this.formMenuCategoryId();
-    if (!name || !catId) return;
-
-    this.subCategoriesService
-      .createSubCategory({
-        name,
-        name_En: this.formNameEn().trim() || undefined,
-        menuCategoryId: catId,
-        description: this.formDescription().trim() || undefined,
-        photoBase64: this.formPhotoBase64(),
-      })
-      .subscribe({
-        next: () => {
-          this.closeAddModal();
-        },
-      });
+  toggleAddForm(): void {
+    this.isAddOpen.update((open) => !open);
   }
 
   // =========================================================================
@@ -200,7 +169,9 @@ export class MenuSubCategoriesPageComponent implements OnInit {
     this.selectedSubCategory.set(sub);
     this.formName.set(sub.menuSubCategoryName || sub.name || '');
     this.formNameEn.set(sub.menuSubCategoryName_En || sub.name_En || '');
-    this.formMenuCategoryId.set(sub.menuCategoryId ?? sub.menuMainCategoryId ?? 1);
+    this.formMenuCategoryId.set(
+      sub.menuCategoryId || sub.menuMainCategoryId || this.activeCategoryFilter() || 0,
+    );
     this.formDescription.set(sub.description || '');
     this.formPhotoBase64.set(null);
     this.formPhotoPreview.set(sub.photoURL ? this.resolveImageUrl(sub.photoURL) : null);

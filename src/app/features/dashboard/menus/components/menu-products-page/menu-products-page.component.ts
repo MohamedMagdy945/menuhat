@@ -12,11 +12,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MenuProductsService } from './menu-products.service';
 import { DashboardService } from '../../../dashboard/dashboard.service';
 import { MenuProduct } from '../../models/menu-product.model';
+import { ProductOfferModalComponent } from '../product-offer-modal/product-offer-modal.component';
 
 @Component({
   selector: 'app-menu-products-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ProductOfferModalComponent],
   templateUrl: './menu-products-page.component.html',
   styleUrl: './menu-products-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +39,9 @@ export class MenuProductsPageComponent implements OnInit {
   readonly menuSubCategoryId = signal<number>(1);
   readonly subCategoryTitle = signal<string>('الأقسام الفرعية');
   readonly categoryTitle = signal<string>('جميع الأقسام');
+
+  /** Product in the «خصم» dialog (null = closed). */
+  readonly offerProduct = signal<MenuProduct | null>(null);
 
   // Filter & Search
   readonly searchQuery = signal<string>('');
@@ -61,7 +65,7 @@ export class MenuProductsPageComponent implements OnInit {
           (p.productName && p.productName.toLowerCase().includes(query)) ||
           (p.productName_En && p.productName_En.toLowerCase().includes(query)) ||
           (p.serial && p.serial.toLowerCase().includes(query)) ||
-          (p.description && p.description.toLowerCase().includes(query))
+          (p.description && p.description.toLowerCase().includes(query)),
       );
     }
 
@@ -89,7 +93,7 @@ export class MenuProductsPageComponent implements OnInit {
         qParams.get('menuSubCategoryId') ||
           qParams.get('MenuSubCategoryId') ||
           this.route.snapshot.paramMap.get('id') ||
-          1
+          1,
       );
       const subName = qParams.get('subCategoryName') || qParams.get('name');
       const catName = qParams.get('categoryName');
@@ -109,21 +113,19 @@ export class MenuProductsPageComponent implements OnInit {
   }
 
   loadProducts(): void {
-    this.productsService
-      .getProducts(this.menuCategoryId(), this.menuSubCategoryId())
-      .subscribe({
-        next: (items) => {
-          if (items.length > 0) {
-            const first = items[0];
-            if (first.menuSubCategoryName) {
-              this.subCategoryTitle.set(first.menuSubCategoryName);
-            }
-            if (first.menuCategoryName) {
-              this.categoryTitle.set(first.menuCategoryName);
-            }
+    this.productsService.getProducts(this.menuCategoryId(), this.menuSubCategoryId()).subscribe({
+      next: (items) => {
+        if (items.length > 0) {
+          const first = items[0];
+          if (first.menuSubCategoryName) {
+            this.subCategoryTitle.set(first.menuSubCategoryName);
           }
-        },
-      });
+          if (first.menuCategoryName) {
+            this.categoryTitle.set(first.menuCategoryName);
+          }
+        }
+      },
+    });
   }
 
   resolveImageUrl(url: string | null | undefined): string {

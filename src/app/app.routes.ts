@@ -260,7 +260,9 @@ export const routes: Routes = [
   {
     path: '',
     component: MainLayoutComponent,
+    // Child guard too: leaving a public restaurant page (open to every role) re-checks the role.
     canActivate: [roleRedirectGuard],
+    canActivateChild: [roleRedirectGuard],
 
     children: [
       // =================================================
@@ -848,6 +850,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/delivery-company/delivery/components/delivery-form/delivery-form.component').then(
             (m) => m.DeliveryFormComponent,
+          ),
+      },
+      {
+        // Shared with /dashboard/subscriptions; the data switches it to the delivery endpoints.
+        path: 'subscriptions',
+        data: { title: 'الاشتراكات', subscriptionAudience: 'delivery' },
+        canActivate: [deliveryKindGuard('company')],
+        loadComponent: () =>
+          import('./features/dashboard/subscriptions/subscriptions.component').then(
+            (m) => m.SubscriptionsComponent,
           ),
       },
       {

@@ -55,8 +55,12 @@ export class CartPanelComponent implements OnInit {
       serial: items[0].serial || '',
       items,
       subtotal: items.reduce((acc, item) => acc + (item.total ?? 0), 0),
+      isOpen: items[0].isOpen !== false,
     }));
   });
+
+  /** «اطلب من كل المطاعم» is blocked while any restaurant in the cart is closed. */
+  readonly hasClosedRestaurant = computed(() => this.groupedItems().some((g) => !g.isOpen));
 
   readonly grandTotal = computed<number>(() =>
     this.cartItems().reduce((acc, item) => acc + (item.total ?? 0), 0),
@@ -72,11 +76,20 @@ export class CartPanelComponent implements OnInit {
 
   checkoutAll(): void {
     if (this.cartItems().length === 0) return;
+    const closed = this.groupedItems().find((g) => !g.isOpen);
+    if (closed) {
+      this._toastService.error(`${closed.clientName}: المطعم مغلق حالياً`);
+      return;
+    }
     this.checkout.emit(null);
   }
 
   checkoutRestaurant(group: RestaurantCartGroup): void {
     if (!group.menuId || group.items.length === 0) return;
+    if (!group.isOpen) {
+      this._toastService.error('المطعم مغلق حالياً');
+      return;
+    }
     this.checkout.emit(group);
   }
 

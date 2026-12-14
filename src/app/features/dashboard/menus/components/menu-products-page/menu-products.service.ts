@@ -1,17 +1,23 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, catchError, map, of, tap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../../../core/environments/environment';
 import { DASHBOARD_API_ENDPOINTS } from '../../../../../core/constants/dashboard-api.constants';
 import { MenuProduct } from '../../models/menu-product.model';
 import { MenuProductsResponse } from '../../models/menu-products-response.model';
 import { FILES_ORIGIN } from '../../../../../core/constants/files.constants';
+import { AddMenuProductOfferRequest } from '../../models/add-menu-product-offer-request.model';
+import { MenusService } from '../../menus.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MenuProductsService {
   private readonly http = inject(HttpClient);
+  private readonly _menus = inject(MenusService);
+
+  /** True while an offer (خصم) is being saved. */
+  readonly isSavingOffer = signal<boolean>(false);
 
   readonly products = signal<MenuProduct[]>([]);
   readonly itemsCount = signal<number>(0);
@@ -21,6 +27,34 @@ export class MenuProductsService {
 
   readonly currentMenuCategoryId = signal<number>(1);
   readonly currentMenuSubCategoryId = signal<number>(1);
+
+  // =========================================================================
+  // POST: /api/MenuProductsOffers/AddMenuProductOffer/{restaurantSerial}
+  // =========================================================================
+  /** «خصم» on a product; reloads the current product list on success. */
+  addProductOffer(body: AddMenuProductOfferRequest): Observable<any> {
+    this.isSavingOffer.set(true);
+    return this._menus.resolveRestaurantSerial().pipe(
+      switchMap((serial) =>
+        serial
+          ? this.http.post<any>(
+              `${DASHBOARD_API_ENDPOINTS.addMenuProductOffer}/${encodeURIComponent(serial)}`,
+              body,
+            )
+          : throwError(() => ({ error: { message: 'تعذر تحديد المطعم، أعد تحميل الصفحة' } })),
+      ),
+      tap({
+        next: () => {
+          this.isSavingOffer.set(false);
+          this.getProducts(
+            this.currentMenuCategoryId(),
+            this.currentMenuSubCategoryId(),
+          ).subscribe();
+        },
+        error: () => this.isSavingOffer.set(false),
+      }),
+    );
+  }
 
   // =========================================================================
   // Image URL Resolver
@@ -48,7 +82,7 @@ export class MenuProductsService {
   getProducts(
     menuCategoryId: number = 1,
     menuSubCategoryId: number = 1,
-    sortField: string = 'RowNo'
+    sortField: string = 'RowNo',
   ): Observable<MenuProduct[]> {
     this.isLoading.set(true);
     this.errorMessage.set(null);
@@ -80,7 +114,8 @@ export class MenuProductsService {
           menuCategoryName: (item.menuCategoryName ?? '').trim(),
           menuSubCategoryName: (item.menuSubCategoryName ?? '').trim(),
           price: Number(item.price ?? 0),
-          oldPrice: item.oldPrice !== null && item.oldPrice !== undefined ? Number(item.oldPrice) : null,
+          oldPrice:
+            item.oldPrice !== null && item.oldPrice !== undefined ? Number(item.oldPrice) : null,
           details: Array.isArray(item.details)
             ? item.details.map((d: any) => ({
                 ...d,
@@ -89,7 +124,8 @@ export class MenuProductsService {
                 title: (d.title ?? '').trim(),
                 title_En: d.title_En ? String(d.title_En).trim() : null,
                 price: Number(d.price ?? 0),
-                oldPrice: d.oldPrice !== null && d.oldPrice !== undefined ? Number(d.oldPrice) : null,
+                oldPrice:
+                  d.oldPrice !== null && d.oldPrice !== undefined ? Number(d.oldPrice) : null,
                 isOffer: Boolean(d.isOffer),
                 discountPercentage: Number(d.discountPercentage ?? 0),
               }))
@@ -103,15 +139,13 @@ export class MenuProductsService {
         },
         error: (err) => {
           this.isLoading.set(false);
-          this.errorMessage.set(
-            err?.error?.message || err?.message || 'فشل في تحميل المنتجات'
-          );
+          this.errorMessage.set(err?.error?.message || err?.message || 'فشل في تحميل المنتجات');
         },
       }),
       catchError(() => {
         this.isLoading.set(false);
         return of([]);
-      })
+      }),
     );
   }
 }

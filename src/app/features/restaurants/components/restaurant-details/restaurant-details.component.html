@@ -28,7 +28,7 @@
       <div class="relative pb-4 sm:px-6">
         <!-- Restaurant Identity -->
         <div
-          class="relative z-10 flex flex-col items-center gap-0 text-center sm:flex-row sm:items-start sm:justify-between  sm:text-start"
+          class="relative z-10 flex flex-col items-center gap-0 text-center sm:flex-row sm:items-start sm:justify-between sm:text-start"
         >
           <!-- Right Side (in RTL): Logo + Restaurant Info -->
           <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -53,7 +53,7 @@
             </div>
 
             <!-- Restaurant Details (Name, Category, Description) -->
-            <div class="flex min-w-0 flex-col items-center gap-1.5  sm:items-start sm:pt-3">
+            <div class="flex min-w-0 flex-col items-center gap-1.5 sm:items-start sm:pt-3">
               <!-- Restaurant Name + Category on one line (wraps only when the name is too long) -->
               <div
                 class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start"
@@ -140,8 +140,12 @@
               class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700"
             >
               <span class="text-[11px] text-gray-500">(تقييم)</span>
-              <span class="font-bold text-gray-900">{{ data.main.rate ?? '4.8' }}</span>
-              <span class="text-sm text-amber-500">★</span>
+              @if (data.main.rate) {
+                <span class="font-bold text-gray-900">{{ data.main.rate | number: '1.0-1' }}</span>
+                <span class="text-sm text-amber-500">★</span>
+              } @else {
+                <span class="font-bold text-gray-500">لا يوجد</span>
+              }
             </span>
           </div>
         </div>

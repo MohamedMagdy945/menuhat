@@ -42,37 +42,33 @@ export class AddMenuItemService {
     this.isLoadingSuggestions.set(true);
     const params = new HttpParams().set('keyword', term);
 
-    return this.http
-      .get<any>(DASHBOARD_API_ENDPOINTS.suggestSystemImages, { params })
-      .pipe(
-        map((res) => {
-          const raw = res?.data ?? res?.result ?? (Array.isArray(res) ? res : []);
-          const list = Array.isArray(raw) ? raw : [];
-          return list.map((item: any): SystemImageSuggestion => ({
-            id: Number(item.id ?? 0),
-            imageUrl: String(item.imageUrl ?? ''),
-            nameAr: String(item.nameAr ?? item.name ?? '').trim(),
-            nameEn: String(item.nameEn ?? item.name_En ?? '').trim(),
-            score: item.score !== undefined ? Number(item.score) : undefined,
-          }));
-        }),
-        tap({
-          next: (items) => {
-            this.suggestedImages.set(items);
-            this.isLoadingSuggestions.set(false);
-          },
-          error: (err) => {
-            this.isLoadingSuggestions.set(false);
-            this.errorMessage.set(
-              err?.error?.message || err?.message || 'فشل في جلب الصور المقترحة'
-            );
-          },
-        }),
-        catchError(() => {
+    return this.http.get<any>(DASHBOARD_API_ENDPOINTS.suggestSystemImages, { params }).pipe(
+      map((res) => {
+        const raw = res?.data ?? res?.result ?? (Array.isArray(res) ? res : []);
+        const list = Array.isArray(raw) ? raw : [];
+        return list.map((item: any): SystemImageSuggestion => ({
+          id: Number(item.id ?? 0),
+          imageUrl: String(item.imageUrl ?? ''),
+          nameAr: String(item.nameAr ?? item.name ?? '').trim(),
+          nameEn: String(item.nameEn ?? item.name_En ?? '').trim(),
+          score: item.score !== undefined ? Number(item.score) : undefined,
+        }));
+      }),
+      tap({
+        next: (items) => {
+          this.suggestedImages.set(items);
           this.isLoadingSuggestions.set(false);
-          return of([]);
-        })
-      );
+        },
+        error: (err) => {
+          this.isLoadingSuggestions.set(false);
+          this.errorMessage.set(err?.error?.message || err?.message || 'فشل في جلب الصور المقترحة');
+        },
+      }),
+      catchError(() => {
+        this.isLoadingSuggestions.set(false);
+        return of([]);
+      }),
+    );
   }
 
   /**
@@ -92,11 +88,9 @@ export class AddMenuItemService {
           },
           error: (err) => {
             this.isSubmitting.set(false);
-            this.errorMessage.set(
-              err?.error?.message || err?.message || 'حدث خطأ أثناء حفظ الصنف'
-            );
+            this.errorMessage.set(err?.error?.message || err?.message || 'حدث خطأ أثناء حفظ الصنف');
           },
-        })
+        }),
       );
   }
 

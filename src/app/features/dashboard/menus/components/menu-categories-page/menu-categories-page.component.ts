@@ -13,11 +13,12 @@ import { Router } from '@angular/router';
 import { DashboardService } from '../../../dashboard/dashboard.service';
 import { MenusService } from '../../menus.service';
 import { MenuMainCategory } from '../../models/menu-main-category.model';
+import { AddMenuCategoryComponent } from '../add-menu-category/add-menu-category.component';
 
 @Component({
   selector: 'app-menu-categories-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AddMenuCategoryComponent],
   templateUrl: './menu-categories-page.component.html',
   styleUrl: './menu-categories-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,7 +34,8 @@ export class MenuCategoriesPageComponent implements OnInit {
   readonly isSaving = this.menusService.isSaving;
 
   // Modals state
-  readonly showAddModal = signal<boolean>(false);
+  /** Inline «إضافة قسم رئيسي» form above the list. */
+  readonly isAddOpen = signal<boolean>(false);
   readonly showEditModal = signal<boolean>(false);
   readonly showDeleteModal = signal<boolean>(false);
 
@@ -62,35 +64,13 @@ export class MenuCategoriesPageComponent implements OnInit {
     this.router.navigate(['/dashboard/menu/details']);
   }
 
-  openAddModal(): void {
-    this.categoryName.set('');
-    this.categoryNameEn.set('');
-    this.selectedCategory.set(null);
-    this.showAddModal.set(true);
+  /** Card click → that category's sub-categories (/dashboard/menu/subcategories/:id). */
+  openSubCategories(cat: MenuMainCategory): void {
+    this.router.navigate(['/dashboard/menu/subcategories', cat.id]);
   }
 
-  closeAddModal(): void {
-    this.showAddModal.set(false);
-  }
-
-  createCategory(): void {
-    const name = this.categoryName().trim();
-    if (!name) return;
-
-    this.menusService
-      .createMainCategory({
-        menuMainCategoryName: name,
-        menuMainCategoryName_En: this.categoryNameEn().trim() || undefined,
-        name,
-        name_En: this.categoryNameEn().trim() || undefined,
-      })
-      .subscribe({
-        next: () => {
-          this.categoryName.set('');
-          this.categoryNameEn.set('');
-          this.showAddModal.set(false);
-        },
-      });
+  toggleAddForm(): void {
+    this.isAddOpen.update((open) => !open);
   }
 
   openEditModal(cat: MenuMainCategory): void {

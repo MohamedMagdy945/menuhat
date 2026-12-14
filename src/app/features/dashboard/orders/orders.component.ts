@@ -76,7 +76,7 @@ export class OrdersComponent implements OnInit {
   /** Order waiting for the "تم الشحن" confirmation. */
   readonly shipOrderId = signal<string | number | null>(null);
   readonly shipOrderLabel = computed(() => this.orderLabel(this.shipOrderId()));
-  /** Takeaway order waiting for the "مكتمل" confirmation. */
+  /** Takeaway / dine-in order waiting for the "مكتمل" confirmation. */
   readonly completeOrderId = signal<string | number | null>(null);
   readonly completeOrderLabel = computed(() => this.orderLabel(this.completeOrderId()));
   /** Delivery orders (type 1, or unknown type) need a delivery cost or company on accept. */
