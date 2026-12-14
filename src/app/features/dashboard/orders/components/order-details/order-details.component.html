@@ -1,10 +1,13 @@
 @let o = order();
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start motion-reveal">
-  <!-- ======================= Main column ======================= -->
-  <section class="lg:col-span-2 space-y-5">
-    <!-- Summary -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-4">
+<!-- Three cards: summary + actions, customer details, products + totals. -->
+<div class="space-y-5 motion-reveal">
+  <!-- Cards 1 + 2 share a row on lg (summary 2/3, customer 1/3); stacked below lg. -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <!-- ======================= 1. Summary + actions ======================= -->
+    <section
+      class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-2xs p-5 space-y-4"
+    >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <span
@@ -42,7 +45,7 @@
               type="button"
               (click)="onReceive.emit()"
               [disabled]="actionInProgress()"
-              class="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-emerald-500 text-white text-sm font-bold shadow-xs cursor-pointer disabled:opacity-50"
+              class="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-emerald-500 text-white text-sm font-bold shadow-2xs cursor-pointer disabled:opacity-50"
             >
               <span class="material-symbols-sharp text-[18px]">check_circle</span>
               قبول
@@ -66,6 +69,17 @@
             >
               <span class="material-symbols-sharp text-[18px]">local_shipping</span>
               تم الشحن
+            </button>
+          }
+          @if (canComplete()) {
+            <button
+              type="button"
+              (click)="onComplete.emit()"
+              [disabled]="actionInProgress()"
+              class="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-emerald-500 text-white text-sm font-bold shadow-2xs cursor-pointer disabled:opacity-50"
+            >
+              <span class="material-symbols-sharp text-[18px]">task_alt</span>
+              مكتمل
             </button>
           }
           <button
@@ -111,23 +125,131 @@
           </dd>
         </div>
       </dl>
-    </div>
 
-    <!-- Reject reason -->
-    @if (o.refuseReason) {
-      <div class="flex items-start gap-3 rounded-2xl border border-rose-100 bg-rose-50 p-4">
-        <span class="material-symbols-sharp text-rose-500">info</span>
-        <div class="space-y-0.5">
-          <p class="text-sm font-bold text-rose-600">سبب الرفض</p>
-          <p class="text-sm text-rose-500">{{ o.refuseReason }}</p>
+      <!-- Reject reason -->
+      @if (o.refuseReason) {
+        <div class="flex items-start gap-3 rounded-xl border border-rose-100 bg-rose-50 p-4">
+          <span class="material-symbols-sharp text-rose-500">info</span>
+          <div class="space-y-0.5">
+            <p class="text-sm font-bold text-rose-600">سبب الرفض</p>
+            <p class="text-sm text-rose-500">{{ o.refuseReason }}</p>
+          </div>
         </div>
-      </div>
-    }
+      }
+    </section>
 
-    <!-- Products -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-slate-900">المنتجات</h3>
+    <!-- ======================= 2. Customer / pick-up / notes ======================= -->
+    <section
+      class="bg-white rounded-2xl border border-gray-100 shadow-2xs p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 content-start gap-5"
+    >
+      <!-- Customer -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-3">
+          <span
+            class="w-10 h-10 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
+          >
+            <span class="material-symbols-sharp">person</span>
+          </span>
+          <div class="min-w-0">
+            <p class="text-xs text-slate-400">العميل</p>
+            <h3 class="font-semibold text-slate-800 truncate">{{ o.customerName }}</h3>
+          </div>
+        </div>
+
+        <ul class="space-y-3 text-sm">
+          @if (o.customerPhone) {
+            <li class="flex items-center gap-2">
+              <span class="material-symbols-sharp text-[18px] text-slate-400">call</span>
+              <a [href]="'tel:' + o.customerPhone" class="font-semibold text-slate-700" dir="ltr">
+                {{ o.customerPhone }}
+              </a>
+            </li>
+          }
+          @if (o.customerPhone2 && o.customerPhone2 !== o.customerPhone) {
+            <li class="flex items-center gap-2">
+              <span class="material-symbols-sharp text-[18px] text-slate-400">phone_iphone</span>
+              <a [href]="'tel:' + o.customerPhone2" class="font-semibold text-slate-700" dir="ltr">
+                {{ o.customerPhone2 }}
+              </a>
+            </li>
+          }
+          @if (fullAddress()) {
+            <li class="flex items-start gap-2">
+              <span class="material-symbols-sharp text-[18px] text-slate-400">location_on</span>
+              <span class="text-slate-600 leading-relaxed">{{ fullAddress() }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Car / table / hall -->
+      @if (hasPlaceInfo()) {
+        <div class="space-y-3">
+          <h3 class="font-bold text-slate-900">بيانات الاستلام</h3>
+          <dl class="space-y-2 text-sm">
+            @if (o.tableNumber) {
+              <div class="flex justify-between gap-3">
+                <dt class="text-slate-400">رقم الطاولة</dt>
+                <dd class="font-semibold text-slate-800">{{ o.tableNumber }}</dd>
+              </div>
+            }
+            @if (o.hallNumber) {
+              <div class="flex justify-between gap-3">
+                <dt class="text-slate-400">رقم الصالة</dt>
+                <dd class="font-semibold text-slate-800">{{ o.hallNumber }}</dd>
+              </div>
+            }
+            @if (o.carType) {
+              <div class="flex justify-between gap-3">
+                <dt class="text-slate-400">نوع السيارة</dt>
+                <dd class="font-semibold text-slate-800">{{ o.carType }}</dd>
+              </div>
+            }
+            @if (o.carColor) {
+              <div class="flex justify-between gap-3">
+                <dt class="text-slate-400">لون السيارة</dt>
+                <dd class="font-semibold text-slate-800">{{ o.carColor }}</dd>
+              </div>
+            }
+            @if (o.carNo) {
+              <div class="flex justify-between gap-3">
+                <dt class="text-slate-400">رقم السيارة</dt>
+                <dd class="font-semibold text-slate-800">{{ o.carNo }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
+
+      <!-- Notes -->
+      @if (o.notes) {
+        <div class="space-y-2">
+          <h3 class="flex items-center gap-1.5 font-bold text-slate-900">
+            <span class="material-symbols-sharp text-[18px] text-slate-400">sticky_note_2</span>
+            ملاحظات العميل
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed">{{ o.notes }}</p>
+        </div>
+      }
+    </section>
+  </div>
+
+  <!-- ======================= 3. Products ======================= -->
+  <section class="bg-white rounded-2xl border border-gray-100 shadow-2xs">
+    <div class="p-5 space-y-3">
+      <!-- Same header style as the customer card (icon circle + label + title) -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span
+            class="w-10 h-10 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
+          >
+            <span class="material-symbols-sharp">restaurant_menu</span>
+          </span>
+          <div class="min-w-0">
+            <p class="text-xs text-slate-400">الطلب</p>
+            <h3 class="font-semibold text-slate-800">المنتجات</h3>
+          </div>
+        </div>
         <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">
           {{ o.items.length }} صنف
         </span>
@@ -202,100 +324,20 @@
     </div>
   </section>
 
-  <!-- ======================= Side column ======================= -->
-  <aside class="space-y-5">
-    <!-- Customer -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-4">
-      <div class="flex items-center gap-3">
-        <span
-          class="w-10 h-10 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
-        >
-          <span class="material-symbols-sharp">person</span>
-        </span>
-        <div class="min-w-0">
-          <p class="text-xs text-slate-400">العميل</p>
-          <h3 class="font-semibold text-slate-800 truncate">{{ o.customerName }}</h3>
-        </div>
+  <!-- ======================= 4. Totals ======================= -->
+  <section class="bg-white rounded-2xl border border-gray-100 shadow-2xs p-5 space-y-4 text-sm">
+    <div class="flex items-center gap-3">
+      <span
+        class="w-10 h-10 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"
+      >
+        <span class="material-symbols-sharp">payments</span>
+      </span>
+      <div class="min-w-0">
+        <p class="text-xs text-slate-400">الدفع</p>
+        <h3 class="text-base font-semibold text-slate-800">الإجمالي</h3>
       </div>
-
-      <ul class="space-y-3 text-sm">
-        @if (o.customerPhone) {
-          <li class="flex items-center gap-2">
-            <span class="material-symbols-sharp text-[18px] text-slate-400">call</span>
-            <a [href]="'tel:' + o.customerPhone" class="font-semibold text-slate-700" dir="ltr">
-              {{ o.customerPhone }}
-            </a>
-          </li>
-        }
-        @if (o.customerPhone2 && o.customerPhone2 !== o.customerPhone) {
-          <li class="flex items-center gap-2">
-            <span class="material-symbols-sharp text-[18px] text-slate-400">phone_iphone</span>
-            <a [href]="'tel:' + o.customerPhone2" class="font-semibold text-slate-700" dir="ltr">
-              {{ o.customerPhone2 }}
-            </a>
-          </li>
-        }
-        @if (fullAddress()) {
-          <li class="flex items-start gap-2">
-            <span class="material-symbols-sharp text-[18px] text-slate-400">location_on</span>
-            <span class="text-slate-600 leading-relaxed">{{ fullAddress() }}</span>
-          </li>
-        }
-      </ul>
     </div>
-
-    <!-- Car / table / hall -->
-    @if (hasPlaceInfo()) {
-      <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-3">
-        <h3 class="font-bold text-slate-900">بيانات الاستلام</h3>
-        <dl class="space-y-2 text-sm">
-          @if (o.tableNumber) {
-            <div class="flex justify-between gap-3">
-              <dt class="text-slate-400">رقم الطاولة</dt>
-              <dd class="font-semibold text-slate-800">{{ o.tableNumber }}</dd>
-            </div>
-          }
-          @if (o.hallNumber) {
-            <div class="flex justify-between gap-3">
-              <dt class="text-slate-400">رقم الصالة</dt>
-              <dd class="font-semibold text-slate-800">{{ o.hallNumber }}</dd>
-            </div>
-          }
-          @if (o.carType) {
-            <div class="flex justify-between gap-3">
-              <dt class="text-slate-400">نوع السيارة</dt>
-              <dd class="font-semibold text-slate-800">{{ o.carType }}</dd>
-            </div>
-          }
-          @if (o.carColor) {
-            <div class="flex justify-between gap-3">
-              <dt class="text-slate-400">لون السيارة</dt>
-              <dd class="font-semibold text-slate-800">{{ o.carColor }}</dd>
-            </div>
-          }
-          @if (o.carNo) {
-            <div class="flex justify-between gap-3">
-              <dt class="text-slate-400">رقم السيارة</dt>
-              <dd class="font-semibold text-slate-800">{{ o.carNo }}</dd>
-            </div>
-          }
-        </dl>
-      </div>
-    }
-
-    <!-- Notes -->
-    @if (o.notes) {
-      <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-2">
-        <h3 class="flex items-center gap-1.5 font-bold text-slate-900">
-          <span class="material-symbols-sharp text-[18px] text-slate-400">sticky_note_2</span>
-          ملاحظات العميل
-        </h3>
-        <p class="text-sm text-slate-600 leading-relaxed">{{ o.notes }}</p>
-      </div>
-    }
-
-    <!-- Totals -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 space-y-3 text-sm">
+    <div class="space-y-3">
       <div class="flex justify-between gap-3">
         <span class="text-slate-400">إجمالي المنتجات</span>
         <span class="font-semibold text-slate-700">
@@ -318,5 +360,5 @@
         </span>
       </div>
     </div>
-  </aside>
+  </section>
 </div>

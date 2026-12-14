@@ -2,7 +2,6 @@ import { Component, inject, ChangeDetectionStrategy, computed } from '@angular/c
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { DashboardService } from '../../../../features/dashboard/dashboard/dashboard.service';
 import { SidebarNavItem } from '../../models/sidebar-nav-item.model';
-import { UserDataService } from '../../../../core/services/userData.service';
 import { SubscriptionsService } from '../../../../features/dashboard/subscriptions/subscriptions.service';
 @Component({
   selector: 'app-dashboard-sidebar',
@@ -14,17 +13,7 @@ import { SubscriptionsService } from '../../../../features/dashboard/subscriptio
 })
 export class DashboardSidebarComponent {
   protected readonly dashboardService = inject(DashboardService);
-  private readonly _userData = inject(UserDataService);
   private readonly _subscriptions = inject(SubscriptionsService);
-
-  /**
-   * Owners who are not subscribed (free trial or expired) get the الاشتراكات page.
-   * Login sends `isSubscriber`; GetRequestInfo (once loaded) is the fresher source.
-   */
-  readonly showSubscriptions = computed(() => {
-    const info = this._subscriptions.info();
-    return info ? !info.isSubscriber : this._userData.currentUser()?.isSubscriber !== true;
-  });
 
   readonly isMobileOpen = this.dashboardService.isMobileOpen;
   readonly isCollapsed = this.dashboardService.isCollapsed;
@@ -55,8 +44,6 @@ export class DashboardSidebarComponent {
       label: 'الطلبات',
       icon: 'receipt_long',
       route: '/dashboard/orders',
-      badge: '18',
-      badgeVariant: 'primary',
     },
     {
       id: 'menu',
@@ -84,8 +71,24 @@ export class DashboardSidebarComponent {
     },
   ];
 
+  /** New orders waiting for acceptance (GET /Dashboard `statistics.newOrders`); hidden at 0. */
+  readonly newOrdersCount = computed(
+    () => Number(this.dashboardService.dashboardData()?.statistics?.newOrders) || 0,
+  );
+
+  private readonly itemsWithCounts = computed<SidebarNavItem[]>(() => {
+    const count = this.newOrdersCount();
+    return this.baseNavItems.map((item) =>
+      item.id === 'orders' && count > 0
+        ? { ...item, badge: count > 99 ? '99+' : String(count), badgeVariant: 'primary' as const }
+        : item,
+    );
+  });
+
   readonly navItems = computed<SidebarNavItem[]>(() => {
-    if (!this.showSubscriptions()) return this.baseNavItems;
+    const base = this.itemsWithCounts();
+    // الاشتراكات is shown to every owner (the page shows the current plan to subscribers);
+    // the days-left badge appears only during the free trial.
     const info = this._subscriptions.info();
     const daysLeft = info?.isFreeTrail ? info.freeTrialDaysLeft : null;
     const subscriptions: SidebarNavItem = {
@@ -96,11 +99,13 @@ export class DashboardSidebarComponent {
       ...(daysLeft != null ? { badge: `${daysLeft} يوم`, badgeVariant: 'warning' as const } : {}),
     };
     // Before الدعم الفني (last item).
-    return [...this.baseNavItems.slice(0, -1), subscriptions, ...this.baseNavItems.slice(-1)];
+    return [...base.slice(0, -1), subscriptions, ...base.slice(-1)];
   });
 
   constructor() {
-    if (this.showSubscriptions()) this._subscriptions.loadInfo();
+    // The orders badge needs GET /Dashboard even when the owner lands on another page.
+    if (!this.dashboardService.dashboardData()) this.dashboardService.refreshDashboard();
+    this._subscriptions.loadInfo();
   }
 
   closeMobile(): void {

@@ -75,13 +75,10 @@ export class OrdersComponent implements OnInit {
   readonly selectedOrderForReject = signal<OrderCardData | null>(null);
   /** Order waiting for the "تم الشحن" confirmation. */
   readonly shipOrderId = signal<string | number | null>(null);
-  readonly shipOrderLabel = computed(() => {
-    const id = this.shipOrderId();
-    if (id === null) return '';
-    const card = this.allOrders().find((o) => o.id.toString() === id.toString());
-    const code = card?.orderNumber ?? this.currentOrder()?.orderCode ?? '#' + id;
-    return 'طلب ' + code;
-  });
+  readonly shipOrderLabel = computed(() => this.orderLabel(this.shipOrderId()));
+  /** Takeaway order waiting for the "مكتمل" confirmation. */
+  readonly completeOrderId = signal<string | number | null>(null);
+  readonly completeOrderLabel = computed(() => this.orderLabel(this.completeOrderId()));
   /** Delivery orders (type 1, or unknown type) need a delivery cost or company on accept. */
   readonly acceptIsDelivery = computed(() => {
     const typeId = this.selectedOrderForAccept()?.orderTypeId;
@@ -233,15 +230,26 @@ export class OrdersComponent implements OnInit {
     if (target) {
       this.selectedOrderForReject.set(target);
     } else {
-      this.ordersService.cancelOrder(orderId, 'تم الرفض بواسطة المطعم').subscribe();
+      this.ordersService.cancelOrder(orderId, 'تم الرفض بواسطة المطعم').subscribe({
+        next: () => this.toast.success('تم رفض الطلب'),
+        error: (err) => this.toast.error(err?.error?.message || 'تعذر رفض الطلب، حاول مرة أخرى'),
+      });
     }
   }
 
   confirmReject(reason: string): void {
     const order = this.selectedOrderForReject();
-    if (!order) return;
-    this.ordersService.cancelOrder(order.id, reason).subscribe();
-    this.selectedOrderForReject.set(null);
+    if (!order || this.actionInProgress()) return;
+    this.ordersService.cancelOrder(order.id, reason).subscribe({
+      next: () => {
+        this.selectedOrderForReject.set(null);
+        this.toast.success('تم رفض الطلب');
+      },
+      error: (err) => {
+        console.error('[Orders] Cancel failed:', err);
+        this.toast.error(err?.error?.message || 'تعذر رفض الطلب، حاول مرة أخرى');
+      },
+    });
   }
 
   askShip(orderId: string | number): void {
@@ -265,6 +273,36 @@ export class OrdersComponent implements OnInit {
         this.toast.error(err?.error?.message || 'تعذر تحديث حالة الطلب، حاول مرة أخرى');
       },
     });
+  }
+
+  askComplete(orderId: string | number): void {
+    if (!this.actionInProgress()) this.completeOrderId.set(orderId);
+  }
+
+  closeComplete(): void {
+    if (!this.actionInProgress()) this.completeOrderId.set(null);
+  }
+
+  confirmComplete(): void {
+    const id = this.completeOrderId();
+    if (id === null || this.actionInProgress()) return;
+    this.ordersService.completeOrder(id).subscribe({
+      next: () => {
+        this.completeOrderId.set(null);
+        this.toast.success('تم إكمال الطلب');
+      },
+      error: (err) => {
+        console.error('[Orders] Complete failed:', err);
+        this.toast.error(err?.error?.message || 'تعذر تحديث حالة الطلب، حاول مرة أخرى');
+      },
+    });
+  }
+
+  private orderLabel(id: string | number | null): string {
+    if (id === null) return '';
+    const card = this.allOrders().find((o) => o.id.toString() === id.toString());
+    const code = card?.orderNumber ?? this.currentOrder()?.orderCode ?? '#' + id;
+    return 'طلب ' + code;
   }
 
   closeRejectModal(): void {

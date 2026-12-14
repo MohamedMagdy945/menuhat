@@ -8,6 +8,7 @@ import { OrderCardData } from '../orders/models/order-card-data.model';
 import { OwnerOrderDetails } from '../orders/models/owner-order-details.model';
 import { OrderItemDetail } from '../orders/models/order-item-detail.model';
 import { DashboardResponse } from './models/dashboard-response.model';
+import { CancelOrderRequest } from '../orders/models/cancel-order-request.model';
 import { formatRelativeDate } from '../../../shared/utils/relative-date';
 
 @Injectable({
@@ -349,6 +350,11 @@ export class DashboardService {
     );
   }
 
+  /** Reloads GET /Dashboard without the page loading state (sidebar badge, after order actions). */
+  refreshDashboard(): void {
+    this.getDashboard().subscribe({ error: () => undefined });
+  }
+
   loadDashboard(): void {
     this.isLoadingDashboard.set(true);
     this.dashboardError.set(null);
@@ -482,9 +488,10 @@ export class DashboardService {
   cancelOrder(orderId: number | string, reason = 'تم الإلغاء بواسطة مدير المطعم'): Observable<any> {
     this.orderActionInProgress.set(true);
     const cleanId = orderId.toString().replace(/^#/, '').trim();
-    const body = { id: cleanId, menuOrderId: cleanId, orderId: cleanId, reason };
+    const body: CancelOrderRequest = { refuseReason: reason.trim() || null };
+    const url = `${DASHBOARD_API_ENDPOINTS.cancelOwnerOrder}/${encodeURIComponent(cleanId)}`;
 
-    return this._http.post<any>(DASHBOARD_API_ENDPOINTS.cancelOwnerOrder, body).pipe(
+    return this._http.post<any>(url, body).pipe(
       tap({
         next: () => {
           this.orderActionInProgress.set(false);

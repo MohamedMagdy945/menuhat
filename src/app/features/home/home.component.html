@@ -20,33 +20,41 @@
 }
 
 <!-- Trending Restaurants -->
-@if (restaurantsService.trends().length > 0) {
+@if (homeTopService.trends().length > 0) {
 <div class="mt-3 px-4">
   <app-home-restaurants title="رائج الآن" viewAllLink="/trending"
-    [restaurants]="restaurantsService.trends()" />
+    [restaurants]="homeTopService.trends()" />
 </div>
 }
 
 <!-- restaurants section -->
-@if (restaurantsService.topVisits().length > 0) {
+@if (homeTopService.visits().length > 0) {
 <div class="mt-3 px-4">
   <app-home-restaurants title="الأكثر زيارة" viewAllLink="/most-visited"
-    [restaurants]="restaurantsService.topVisits()" />
+    [restaurants]="homeTopService.visits()" />
 </div>
 }
 
 <!-- Nearest Restaurants -->
-@if (restaurantsService.nearestRestaurants().length > 0) {
+@if (homeTopService.nearest().length > 0) {
 <div class="mt-3 px-4">
   <app-home-restaurants title="الأقرب إلى منطقتك" viewAllLink="/nearest"
-    [restaurants]="restaurantsService.nearestRestaurants()" />
+    [restaurants]="homeTopService.nearest()" />
 </div>
 }
 
 <!-- Top Rated Restaurants -->
-@if (restaurantsService.topRates().length > 0) {
+@if (homeTopService.rates().length > 0) {
 <div class="mt-3 px-4">
   <app-home-restaurants title="الأعلى تقييماً" viewAllLink="/top-rated"
-    [restaurants]="restaurantsService.topRates()" />
+    [restaurants]="homeTopService.rates()" />
+</div>
+}
+
+<!-- Restaurants by government & city -->
+@if (homeTopService.govAndCity().length > 0) {
+<div class="mt-3 px-4">
+  <app-home-restaurants title="عرض حسب المدن" viewAllLink="/my-city"
+    [restaurants]="homeTopService.govAndCity()" />
 </div>
 }

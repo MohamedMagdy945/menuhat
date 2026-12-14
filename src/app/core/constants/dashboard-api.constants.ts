@@ -14,9 +14,12 @@ export const DASHBOARD_API_ENDPOINTS = {
   ownerGetOrderAndDetails: `${environment.apiUrl}/MenusOrders/GetOrderAndDetails`,
   /** + `/{id}`, query `DeliveryService` (own delivery cost) or `deliveryCompanyId`. */
   receiveOwnerOrder: `${environment.apiUrl}/MenusOrders/Receive`,
+  /** + `/{id}`, body `{ refuseReason }` — reject an order. */
   cancelOwnerOrder: `${environment.apiUrl}/MenusOrders/Cancel`,
   /** + `/{id}` — "تم الشحن": status 2 (preparing) → 3 (on the way). No body. */
   shipOwnerOrder: `${environment.apiUrl}/MenusOrders/Deliver`,
+  /** + `/{id}` — "مكتمل": takeaway order handed over, status 2 (preparing) → 4 (completed). No body. */
+  completeOwnerOrder: `${environment.apiUrl}/MenusOrders/Complete`,
 
   // Restaurant & delivery Endpoints
   /**
@@ -65,5 +68,3 @@ export const DASHBOARD_API_ENDPOINTS = {
   complaints: `${environment.apiUrl}/SupportComplaints`,
   complaintsGetAll: `${environment.apiUrl}/Complaints/GetAll`,
 } as const;
-
-

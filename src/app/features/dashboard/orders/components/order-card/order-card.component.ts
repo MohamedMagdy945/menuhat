@@ -17,8 +17,8 @@ const STATUS_ACCENTS: Record<number, string> = {
  * One order in the owner's order list.
  * One grid, each piece rendered once: a stacked 2-column card below lg,
  * one row of fixed columns on lg+ (so all cards line up like a table).
- * Clicking the card opens the order; قبول / رفض (pending orders) and تم الشحن
- * (accepted, status 2) don't.
+ * Clicking the card opens the order; قبول / رفض (pending orders), تم الشحن
+ * (accepted, status 2) and مكتمل (accepted takeaway) don't.
  */
 @Component({
   selector: 'app-order-card',
@@ -34,9 +34,16 @@ export class OrderCardComponent {
   readonly onReject = output<string | number>();
   /** "تم الشحن" — POST /MenusOrders/Deliver/{id}. */
   readonly onShip = output<string | number>();
+  /** "مكتمل" (takeaway) — POST /MenusOrders/Complete/{id}. */
+  readonly onComplete = output<string | number>();
 
   /** Accepted and being prepared (status 2): can be marked as shipped. */
-  readonly canShip = computed(() => !this.order().isPending && this.order().statusId === 2);
+  private readonly isPreparing = computed(
+    () => !this.order().isPending && this.order().statusId === 2,
+  );
+  /** Takeaway (type 3) has nothing to ship: at status 2 it is completed instead. */
+  readonly canShip = computed(() => this.isPreparing() && this.order().orderTypeId !== 3);
+  readonly canComplete = computed(() => this.isPreparing() && this.order().orderTypeId === 3);
 
   readonly accentClass = computed(() => {
     const o = this.order();
@@ -55,6 +62,12 @@ export class OrderCardComponent {
     event.stopPropagation();
     event.preventDefault();
     this.onReject.emit(this.order().id);
+  }
+
+  handleComplete(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    this.onComplete.emit(this.order().id);
   }
 
   handleShip(event: Event): void {

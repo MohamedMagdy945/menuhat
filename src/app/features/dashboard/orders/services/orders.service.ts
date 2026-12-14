@@ -10,10 +10,12 @@ import { OrderItemAddition } from '../models/order-item-addition.model';
 import { FILES_ORIGIN } from '../../../../core/constants/files.constants';
 import { OrdersQuery } from '../models/orders-query.model';
 import { ReceiveOrderRequest } from '../models/receive-order-request.model';
+import { CancelOrderRequest } from '../models/cancel-order-request.model';
 import { DropdownItem } from '../../../../core/models/dropdown-item.model';
 import { CommonDateService } from '../../../../core/common-data/common-date';
 import { UserDataService } from '../../../../core/services/userData.service';
 import { formatRelativeDate } from '../../../../shared/utils/relative-date';
+import { DashboardService } from '../../dashboard/dashboard.service';
 
 /** Order types of the order list (`orderTypeId`), same as the admin orders table. */
 const ORDER_TYPES: Record<number, { label: string; icon: string; classes: string }> = {
@@ -31,6 +33,8 @@ export class OrdersService {
   private readonly filesUrl = environment.filesUrl;
   private readonly commonData = inject(CommonDateService);
   private readonly userData = inject(UserDataService);
+  /** Refreshed after accept / reject so the sidebar's new-orders badge stays right. */
+  private readonly dashboard = inject(DashboardService);
 
   /** The owner's restaurant serial (path part of GetAllOrder{serial}), resolved once. */
   private serial: string | null = null;
@@ -249,6 +253,7 @@ export class OrdersService {
       tap({
         next: () => {
           this.actionInProgress.set(false);
+          this.dashboard.refreshDashboard();
 
           // 1. Update currentOrder if open
           this.currentOrder.update((curr) =>
@@ -322,17 +327,63 @@ export class OrdersService {
   }
 
   // =========================================================================
-  // 4. POST /MenusOrders/Cancel
+  // 3c. POST /MenusOrders/Complete/{id} — "مكتمل" for takeaway: status 2 (preparing) → 4
+  // =========================================================================
+  completeOrder(orderId: number | string): Observable<unknown> {
+    this.actionInProgress.set(true);
+    const cleanId = orderId.toString().replace(/^#/, '').trim();
+    const completed = this.resolveOrderStatus(4);
+
+    return this.http
+      .post(`${DASHBOARD_API_ENDPOINTS.completeOwnerOrder}/${encodeURIComponent(cleanId)}`, null)
+      .pipe(
+        tap({
+          next: () => {
+            this.actionInProgress.set(false);
+            this.dashboard.refreshDashboard();
+            this.currentOrder.update((curr) =>
+              curr && curr.id.toString() === cleanId
+                ? {
+                    ...curr,
+                    statusId: 4,
+                    statusLabel: completed.label,
+                    statusVariant: 'success',
+                    statusColor: completed.color,
+                  }
+                : curr,
+            );
+            this.orders.update((list) =>
+              list.map((o) =>
+                o.id.toString() === cleanId
+                  ? {
+                      ...o,
+                      statusId: 4,
+                      statusLabel: completed.label,
+                      statusColor: completed.color,
+                    }
+                  : o,
+              ),
+            );
+          },
+          error: () => this.actionInProgress.set(false),
+        }),
+      );
+  }
+
+  // =========================================================================
+  // 4. POST /MenusOrders/Cancel/{id} { refuseReason } — reject a pending order
   // =========================================================================
   cancelOrder(orderId: number | string, reason = 'تم الرفض بواسطة المطعم'): Observable<any> {
     this.actionInProgress.set(true);
     const cleanId = orderId.toString().replace(/^#/, '').trim();
-    const body = { id: cleanId, menuOrderId: cleanId, orderId: cleanId, reason };
+    const body: CancelOrderRequest = { refuseReason: reason.trim() || null };
+    const url = `${DASHBOARD_API_ENDPOINTS.cancelOwnerOrder}/${encodeURIComponent(cleanId)}`;
 
-    return this.http.post<any>(DASHBOARD_API_ENDPOINTS.cancelOwnerOrder, body).pipe(
+    return this.http.post<any>(url, body).pipe(
       tap({
         next: () => {
           this.actionInProgress.set(false);
+          this.dashboard.refreshDashboard();
 
           // 1. Update currentOrder if open
           this.currentOrder.update((curr) =>

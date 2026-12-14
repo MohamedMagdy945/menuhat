@@ -1,12 +1,21 @@
-<div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden select-none w-full max-w-sm">
-  <!-- Cover Photo with Status Pill -->
+<div class="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden select-none w-full max-w-sm">
+  <!-- Main (profile) photo with Status Pill; falls back to the cover when there is none -->
   <div class="relative h-48 sm:h-52 w-full bg-slate-100 overflow-hidden">
-    <img
-      [src]="restaurant().coverUrl"
-      (error)="$any($event.target).src = '/images/banner-3.webp'"
-      [alt]="restaurant().name"
-      class="w-full h-full object-cover"
-    />
+    @if (restaurant().profileUrl) {
+      <img
+        [src]="restaurant().profileUrl"
+        (error)="onPhotoError($event)"
+        [alt]="restaurant().name"
+        class="w-full h-full object-contain"
+      />
+    } @else {
+      <img
+        [src]="restaurant().coverUrl"
+        (error)="$any($event.target).src = '/images/banner-3.webp'"
+        [alt]="restaurant().name"
+        class="w-full h-full object-cover"
+      />
+    }
 
     <!-- Status Badge (نشط الآن / مغلق) -->
     <div class="absolute top-3.5 right-3.5">

@@ -54,6 +54,7 @@
         (onReceive)="receiveCurrentOrder()"
         (onCancel)="cancelCurrentOrder()"
         (onShip)="askShip(ord.id)"
+        (onComplete)="askComplete(ord.id)"
         (onPrint)="printOrder()"
       />
     }
@@ -190,6 +191,7 @@
               (onAccept)="acceptOrder($event)"
               (onReject)="rejectOrder($event)"
               (onShip)="askShip($event)"
+              (onComplete)="askComplete($event)"
             />
           }
         </div>
@@ -325,5 +327,20 @@
     [loading]="actionInProgress()"
     (confirmed)="confirmShip()"
     (cancelled)="closeShip()"
+  />
+
+  <!-- Completed confirmation for takeaway (POST /MenusOrders/Complete/{id}) -->
+  <app-confirm-modal
+    [open]="completeOrderId() !== null"
+    title="تأكيد اكتمال الطلب"
+    message="سيتم تحويل الطلب إلى «مكتمل» بعد استلام العميل له."
+    [subject]="completeOrderLabel()"
+    subjectIcon="receipt"
+    confirmText="نعم، مكتمل"
+    icon="task_alt"
+    variant="primary"
+    [loading]="actionInProgress()"
+    (confirmed)="confirmComplete()"
+    (cancelled)="closeComplete()"
   />
 </div>
