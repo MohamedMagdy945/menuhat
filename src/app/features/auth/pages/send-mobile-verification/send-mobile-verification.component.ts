@@ -5,6 +5,7 @@ import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { timer, Subscription } from 'rxjs';
 import { PhoneVerificationService } from '../../services/phone-verification.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { UserDataService } from '../../../../core/services/userData.service';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { LoadingButtonComponent } from '../../../../shared/components/loading-button/loading-button.component';
 
@@ -29,6 +30,7 @@ export class SendMobileVerificationComponent implements OnInit, OnDestroy {
   private readonly _route = inject(ActivatedRoute);
   private readonly _toast = inject(ToastService);
   private readonly _cdr = inject(ChangeDetectorRef);
+  private readonly _userData = inject(UserDataService);
 
   step = signal<'phone' | 'otp'>('phone');
   isLoading = signal<boolean>(false);
@@ -202,7 +204,8 @@ export class SendMobileVerificationComponent implements OnInit, OnDestroy {
 
         // Go to create restaurant page for owner, home for customer
         if (this.role === 'owner') {
-          this._router.navigate(['/create-restaurant']);
+          const hasRestaurant = !!this._userData.getUserData()?.menuId;
+          this._router.navigate([hasRestaurant ? '/dashboard' : '/create-restaurant']);
         } else {
           this._router.navigate(['/home']);
         }

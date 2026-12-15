@@ -76,10 +76,17 @@ export class DeliveryCompanyOrdersComponent {
   }
 
   /** Reflect a successful assignment on the card without reloading the list. */
-  onDriverAssigned({ orderId, driverId, driverName }: DeliveryDriverAssignment): void {
+  onDriverAssigned({
+    orderId,
+    driverId,
+    driverName,
+    deliveryService,
+  }: DeliveryDriverAssignment): void {
     this.orders.update((list) =>
       list.map((o) =>
-        o.id === orderId ? { ...o, deliveymenofDeliveryCompany: driverId, nameAr: driverName } : o,
+        o.id === orderId
+          ? { ...o, deliveymenofDeliveryCompany: driverId, nameAr: driverName, deliveryService }
+          : o,
       ),
     );
   }

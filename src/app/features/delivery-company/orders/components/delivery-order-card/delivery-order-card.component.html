@@ -97,20 +97,16 @@
 
     <button
       type="button"
-      (click)="togglePanel()"
-      [attr.aria-expanded]="isPanelOpen()"
+      (click)="openModal()"
+      aria-haspopup="dialog"
       [disabled]="isSaving()"
       class="flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 text-sm font-semibold disabled:opacity-60"
       [class]="
-        isPanelOpen()
-          ? 'bg-slate-100 text-slate-600'
-          : hasDriver()
-            ? 'border border-gray-200 bg-white text-slate-700'
-            : 'bg-orange-500 text-white'
+        hasDriver() ? 'border border-gray-200 bg-white text-slate-700' : 'bg-orange-500 text-white'
       "
     >
       <span class="material-symbols-sharp text-base">{{
-        isPanelOpen() ? 'expand_less' : hasDriver() ? 'edit' : 'person_add'
+        hasDriver() ? 'edit' : 'person_add'
       }}</span>
       {{ hasDriver() ? 'تعديل المندوب' : 'تعيين مندوب' }}
     </button>
@@ -118,65 +114,109 @@
 
   @if (isPanelOpen()) {
     <div
-      animate.enter="motion-fade-down"
-      animate.leave="motion-fade-down-out"
-      class="mt-3 rounded-2xl border border-gray-100 bg-slate-50 p-4"
+      animate.enter="motion-fade-in"
+      animate.leave="motion-backdrop-out"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
+      (click)="closeModal()"
     >
-      <div class="mb-3 flex items-center justify-between gap-3 text-sm">
-        <span class="flex items-center gap-1.5 text-slate-500">
-          <span class="material-symbols-sharp text-base text-orange-500">payments</span>
-          قيمة التوصيل
-        </span>
-        <span class="font-bold text-orange-600">{{ deliveryFee() }}</span>
-      </div>
-
-      @if (driversLoading()) {
-        <div class="h-12 animate-pulse rounded-2xl bg-white"></div>
-      } @else if (driversError()) {
-        <div class="flex items-center justify-between gap-2 rounded-2xl bg-red-50 px-3 py-2.5">
-          <span class="text-sm text-red-600">تعذر تحميل المناديب</span>
+      <div
+        animate.enter="motion-modal-in"
+        animate.leave="motion-modal-out"
+        class="w-full max-w-md space-y-4 rounded-3xl border border-gray-100 bg-white p-5 shadow-xl"
+        (click)="$event.stopPropagation()"
+        (keydown.escape)="closeModal()"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="'assign-driver-title-' + o.id"
+      >
+        <div class="flex items-center justify-between gap-3 border-b border-gray-100 pb-3">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-500"
+            >
+              <span class="material-symbols-sharp icon-fill text-xl">moped</span>
+            </span>
+            <div class="min-w-0">
+              <h2 [id]="'assign-driver-title-' + o.id" class="font-semibold text-slate-900">
+                {{ hasDriver() ? 'تعديل المندوب' : 'تعيين مندوب' }}
+              </h2>
+              <p class="text-xs text-slate-500">طلب رقم #{{ o.id }}</p>
+            </div>
+          </div>
           <button
             type="button"
-            (click)="retryDrivers.emit()"
-            class="cursor-pointer text-sm font-semibold text-red-600"
-          >
-            إعادة المحاولة
-          </button>
-        </div>
-      } @else if (!drivers().length) {
-        <p class="rounded-2xl bg-white px-3 py-2.5 text-center text-sm text-slate-400">
-          لا يوجد مناديب نشطين حالياً
-        </p>
-      } @else {
-        <app-form-select
-          [formControl]="driverControl"
-          [options]="drivers()"
-          placeholder="اختر المندوب"
-          [customErrors]="{ required: 'اختر المندوب' }"
-        >
-          <span input-icon class="material-symbols-sharp text-xl">moped</span>
-        </app-form-select>
-
-        <div class="flex items-center gap-2">
-          <app-loading-button
-            type="button"
-            class="flex-1"
-            [text]="hasDriver() ? 'حفظ التعديل' : 'تعيين'"
-            loadingText="جاري الحفظ..."
-            [showArrow]="false"
-            [loading]="isSaving()"
-            (clicked)="save()"
-          />
-          <button
-            type="button"
-            (click)="togglePanel()"
+            (click)="closeModal()"
             [disabled]="isSaving()"
-            class="h-12 cursor-pointer rounded-2xl border border-gray-200 bg-white px-4 text-sm font-semibold text-slate-700 disabled:opacity-60"
+            aria-label="إغلاق"
+            class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-slate-100 text-slate-500 disabled:opacity-60"
           >
-            إلغاء
+            <span class="material-symbols-sharp text-xl">close</span>
           </button>
         </div>
-      }
+
+        @if (driversLoading()) {
+          <div class="h-12 animate-pulse rounded-2xl bg-slate-100"></div>
+        } @else if (driversError()) {
+          <div class="flex items-center justify-between gap-2 rounded-2xl bg-red-50 px-3 py-2.5">
+            <span class="text-sm text-red-600">تعذر تحميل المناديب</span>
+            <button
+              type="button"
+              (click)="retryDrivers.emit()"
+              class="cursor-pointer text-sm font-semibold text-red-600"
+            >
+              إعادة المحاولة
+            </button>
+          </div>
+        } @else if (!drivers().length) {
+          <p class="rounded-2xl bg-slate-50 px-3 py-2.5 text-center text-sm text-slate-400">
+            لا يوجد مناديب نشطين حالياً
+          </p>
+        } @else {
+          <div>
+            <app-form-select
+              [id]="'assign-driver-' + o.id"
+              label="المندوب"
+              [formControl]="driverControl"
+              [options]="drivers()"
+              placeholder="اختر المندوب"
+              [customErrors]="{ required: 'اختر المندوب' }"
+            >
+              <span input-icon class="material-symbols-sharp text-xl">moped</span>
+            </app-form-select>
+
+            <app-form-input
+              [id]="'assign-price-' + o.id"
+              label="قيمة التوصيل (ج.م)"
+              type="number"
+              placeholder="0"
+              [formControl]="priceControl"
+              [customErrors]="{ required: 'أدخل قيمة التوصيل', min: 'القيمة لا تقل عن 0' }"
+            >
+              <span input-icon class="material-symbols-sharp text-xl">payments</span>
+            </app-form-input>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <app-loading-button
+              type="button"
+              class="flex-1"
+              [text]="hasDriver() ? 'حفظ التعديل' : 'تعيين'"
+              loadingText="جاري الحفظ..."
+              [showArrow]="false"
+              [loading]="isSaving()"
+              (clicked)="save()"
+            />
+            <button
+              type="button"
+              (click)="closeModal()"
+              [disabled]="isSaving()"
+              class="h-12 cursor-pointer rounded-2xl border border-gray-200 bg-white px-4 text-sm font-semibold text-slate-700 disabled:opacity-60"
+            >
+              إلغاء
+            </button>
+          </div>
+        }
+      </div>
     </div>
   }
 </article>

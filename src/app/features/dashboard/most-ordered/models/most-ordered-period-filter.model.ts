@@ -1,2 +1,2 @@
-/** `custom` = a single day picked in the date picker. */
-export type MostOrderedPeriodFilter = 'all' | 'today' | 'yesterday' | 'week' | 'custom';
+/** Most-ordered period tab: الكل / اليوم / أمس / آخر 7 أيام. */
+export type MostOrderedPeriodFilter = 'all' | 'today' | 'yesterday' | 'week';

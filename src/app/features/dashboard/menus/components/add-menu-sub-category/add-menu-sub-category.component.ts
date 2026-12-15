@@ -11,13 +11,15 @@ import {
 } from '@angular/core';
 import { MenuSubCategoriesService } from '../menu-sub-categories-page/menu-sub-categories.service';
 import { MenuMainCategory } from '../../models/menu-main-category.model';
+import { MenuSubCategory } from '../../models/menu-sub-category.model';
 import { ToastService } from '../../../../../core/services/toast.service';
 
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 
 /**
- * Inline «إضافة قسم فرعي» form shown in the sub-categories section — same style as the
- * main-category form. POST /MenuSubCategories/{restaurantSerial} via MenuSubCategoriesService.
+ * Inline «إضافة / تعديل قسم فرعي» form shown in the sub-categories section — same style as the
+ * main-category form. Add: POST /MenuSubCategories/{restaurantSerial}; edit (`subCategory` set):
+ * PUT /MenuSubCategories/{id}?serial= via MenuSubCategoriesService.
  */
 @Component({
   selector: 'app-add-menu-sub-category',
@@ -31,6 +33,9 @@ export class AddMenuSubCategoryComponent {
   readonly mainCategories = input.required<MenuMainCategory[]>();
   /** Preselected main category (the active filter, else the first one). */
   readonly defaultCategoryId = input<number | null>(null);
+  /** Sub-category to edit; null = add a new one. */
+  readonly subCategory = input<MenuSubCategory | null>(null);
+  readonly isEdit = computed(() => !!this.subCategory());
 
   readonly saved = output<void>();
   readonly cancelled = output<void>();
@@ -44,12 +49,34 @@ export class AddMenuSubCategoryComponent {
   /** Optional photo (data URL, sent as `photoURL.base64String`). */
   readonly photo = signal<string | null>(null);
   readonly photoName = signal('');
+  /** Current server photo (edit mode), shown until a new one is picked or it is cleared. */
+  readonly currentPhoto = signal('');
+  /** Edit mode: the user removed the current photo without picking a new one. */
+  readonly photoRemoved = signal(false);
   readonly isSaving = this._subCategories.isSaving;
   readonly canSave = computed(
     () => !!this.name().trim() && this.menuCategoryId() > 0 && !this.isSaving(),
   );
 
   constructor() {
+    // Edit mode: fill the form from the sub-category.
+    effect(() => {
+      const sub = this.subCategory();
+      if (!sub) return;
+      untracked(() => {
+        this.menuCategoryId.set(sub.menuCategoryId || sub.menuMainCategoryId || 0);
+        this.name.set(sub.menuSubCategoryName || sub.name || '');
+        this.nameEn.set(sub.menuSubCategoryName_En || sub.name_En || '');
+        this.description.set(sub.description || '');
+        this.descriptionEn.set(sub.description_En || '');
+        this.catOrder.set(sub.catOrder ?? 0);
+        this.clearPhoto();
+        this.photoRemoved.set(false);
+        this.currentPhoto.set(
+          sub.photoURL ? this._subCategories.resolveImageUrl(sub.photoURL) : '',
+        );
+      });
+    });
     // Preselect once the main categories are known; never override the user's own choice.
     effect(() => {
       const cats = this.mainCategories();
@@ -66,6 +93,29 @@ export class AddMenuSubCategoryComponent {
 
   save(): void {
     if (!this.canSave()) return;
+    const editing = this.subCategory();
+    if (editing) {
+      this._subCategories
+        .updateSubCategory(editing.id, {
+          name: this.name().trim(),
+          name_En: this.nameEn().trim() || undefined,
+          menuCategoryId: this.menuCategoryId(),
+          description: this.description(),
+          description_En: this.descriptionEn(),
+          catOrder: this.catOrder(),
+          // Omitted = keep the current photo; null = remove it.
+          photoBase64: this.photo() ?? (this.photoRemoved() ? null : undefined),
+        })
+        .subscribe({
+          next: () => {
+            this._toast.success('تم تعديل القسم الفرعي');
+            this.saved.emit();
+          },
+          error: (err) =>
+            this._toast.error(errorText(err, 'تعذر تعديل القسم الفرعي، حاول مرة أخرى')),
+        });
+      return;
+    }
     this._subCategories
       .createSubCategory({
         name: this.name().trim(),
@@ -116,6 +166,11 @@ export class AddMenuSubCategoryComponent {
   clearPhoto(): void {
     this.photo.set(null);
     this.photoName.set('');
+  }
+
+  removeCurrentPhoto(): void {
+    this.currentPhoto.set('');
+    this.photoRemoved.set(true);
   }
 }
 

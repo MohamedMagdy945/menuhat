@@ -59,41 +59,6 @@
         آخر 7 أيام
       </button>
     </div>
-
-    <!-- Left Side in RTL: Date Picker Dropdown Button -->
-    <div class="relative w-fit">
-      <button
-        type="button"
-        (click)="openDatePicker(dateInput)"
-        class="border rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer"
-        [class.bg-orange-50]="filterPeriod() === 'custom'"
-        [class.border-orange-300]="filterPeriod() === 'custom'"
-        [class.text-orange-600]="filterPeriod() === 'custom'"
-        [class.bg-white]="filterPeriod() !== 'custom'"
-        [class.border-gray-200]="filterPeriod() !== 'custom'"
-        [class.text-slate-700]="filterPeriod() !== 'custom'"
-        aria-label="اختيار تاريخ"
-      >
-        <span class="material-symbols-sharp text-base text-orange-500 select-none"
-          >calendar_month</span
-        >
-        <span>{{ formattedSelectedDate() }}</span>
-        <span class="material-symbols-sharp text-base text-slate-400 select-none"
-          >keyboard_arrow_down</span
-        >
-      </button>
-      <!-- Invisible native picker anchored under the button; opened with showPicker() -->
-      <input
-        #dateInput
-        type="date"
-        [value]="selectedDate()"
-        [max]="today"
-        (change)="onDateChange($any($event.target).value)"
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-px w-full opacity-0"
-        tabindex="-1"
-        aria-hidden="true"
-      />
-    </div>
   </div>
 
   <!-- ======================================================== -->
@@ -256,12 +221,7 @@
           product of filteredItems();
           track product.id + '-' + (product.title || '') + '-' + product.rowNo
         ) {
-          <app-most-ordered-card
-            class="motion-stagger"
-            [style.--i]="$index"
-            [product]="product"
-            [maxCount]="topProduct()?.productCount || 1"
-          />
+          <app-most-ordered-card class="motion-stagger" [style.--i]="$index" [product]="product" />
         } @empty {
           <div
             class="col-span-full py-12 text-center bg-white rounded-2xl border border-gray-100 shadow-xs space-y-2"

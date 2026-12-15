@@ -1,3 +1,4 @@
+import { MenuProductAddition } from './menu-product-addition.model';
 import { MenuProductDetail } from './menu-product-detail.model';
 
 export interface MenuProduct {
@@ -25,4 +26,5 @@ export interface MenuProduct {
   isOffer?: boolean;
   discountPercentage?: number;
   details?: MenuProductDetail[];
+  additions?: MenuProductAddition[];
 }

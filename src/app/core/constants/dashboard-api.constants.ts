@@ -48,6 +48,7 @@ export const DASHBOARD_API_ENDPOINTS = {
   addMenuProduct: `${environment.apiUrl}/MenuProducts/AddMenuProduct`,
   /** + `/{restaurantSerial}`: POST { productId, discount (%), fromTime, toTime } — «خصم». */
   addMenuProductOffer: `${environment.apiUrl}/MenuProductsOffers/AddMenuProductOffer`,
+  updateMenuProductPriceOffer: `${environment.apiUrl}/MenuProductsOffers/UpdateMenuProductPriceOffer`,
   products: `${environment.apiUrl}/Products`,
   suggestSystemImages: `${environment.apiUrl}/Products/SuggestSystemImages`,
 

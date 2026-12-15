@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy, computed, signal } from '@angular/core';
-import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { DashboardService } from '../../../../features/dashboard/dashboard/dashboard.service';
 import { SidebarNavItem } from '../../models/sidebar-nav-item.model';
 import { SubscriptionsService } from '../../../../features/dashboard/subscriptions/subscriptions.service';
@@ -27,7 +27,6 @@ export class DashboardSidebarComponent {
   protected readonly dashboardService = inject(DashboardService);
   private readonly _subscriptions = inject(SubscriptionsService);
   private readonly _userData = inject(UserDataService);
-  private readonly _router = inject(Router);
 
   readonly isMobileOpen = this.dashboardService.isMobileOpen;
   readonly isCollapsed = this.dashboardService.isCollapsed;
@@ -130,7 +129,6 @@ export class DashboardSidebarComponent {
 
   logout(): void {
     this.closeMobile();
-    this._userData.clearUserData();
-    this._router.navigate(['/login']);
+    this._userData.logout();
   }
 }

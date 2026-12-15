@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../core/environments/environment';
 import { DeliveryApiResponse } from '../delivery/models/delivery-api-response.model';
 import { DeliveryCompanyProfile } from './models/delivery-company-profile.model';
+import { UpdateDeliveryCompanyProfileRequest } from './models/update-delivery-company-profile-request.model';
 
 /** Profile of the signed-in delivery company (company token). */
 @Injectable({
@@ -18,5 +19,15 @@ export class DeliveryCompanyProfileService {
         `${environment.apiUrl}/DeliveryCompany/profile`,
       )
       .pipe(map((res) => res?.data ?? null));
+  }
+
+  /** PUT /DeliveryCompany/profile → `{ message, data }` (data: the updated profile, when sent). */
+  updateProfile(
+    body: UpdateDeliveryCompanyProfileRequest,
+  ): Observable<DeliveryApiResponse<DeliveryCompanyProfile | null>> {
+    return this._http.put<DeliveryApiResponse<DeliveryCompanyProfile | null>>(
+      `${environment.apiUrl}/DeliveryCompany/profile`,
+      body,
+    );
   }
 }

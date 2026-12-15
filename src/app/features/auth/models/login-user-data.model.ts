@@ -17,4 +17,7 @@ export interface LoginUserData {
   isSubscriber: boolean;
   /** Admins only: true = super admin (manages the other admins' permissions). */
   isAdmin?: boolean;
+  /** Owners: their restaurant (missing / 0 until it is created). */
+  menuId?: number | null;
+  menuSerial?: string | null;
 }

@@ -32,6 +32,10 @@ import {
 import { RestaurantPageStore } from '../../restaurant-page.store';
 import { SlidingIndicatorDirective } from '../../../../../shared/directives/sliding-indicator.directive';
 import { RestaurantFormFieldsComponent } from '../restaurant-form-fields/restaurant-form-fields.component';
+import {
+  RestaurantDeliveryFieldsComponent,
+  restaurantDeliveryValid,
+} from '../../../../dashboard/restaurant/components/restaurant-delivery-fields/restaurant-delivery-fields.component';
 
 /**
  * Restaurant page — `/admin/restaurants/:serial/edit` (the restaurant page shell; also the
@@ -51,6 +55,7 @@ import { RestaurantFormFieldsComponent } from '../restaurant-form-fields/restaur
     RouterOutlet,
     ConfirmModalComponent,
     RestaurantFormFieldsComponent,
+    RestaurantDeliveryFieldsComponent,
   ],
   templateUrl: './restaurant-edit.component.html',
   /** Tabs and the child routes in the <router-outlet> share this store. */
@@ -76,6 +81,10 @@ export class RestaurantEditComponent implements OnInit {
   readonly isLoading = signal(true);
   readonly notFound = signal(false);
   readonly isSaving = signal(false);
+  /** Delivery (edited by app-restaurant-delivery-fields, same as the owner dashboard). */
+  readonly deliveryMethodId = signal(1);
+  readonly selectedCompanyIds = signal<number[]>([]);
+  readonly submitted = signal(false);
   /** Basic data tab: false = read-only details, true = the edit form. */
   readonly editing = signal(this.readNavigationState().edit === true);
 
@@ -208,6 +217,13 @@ export class RestaurantEditComponent implements OnInit {
 
   private applyDetails(details: AdminMenuDetails): void {
     if (details.hasNoImage !== undefined) this._hasNoImage = details.hasNoImage;
+    const method = Number(details.delivryMethod ?? details.deliverymthod);
+    this.deliveryMethodId.set([1, 2, 3].includes(method) ? method : 1);
+    this.selectedCompanyIds.set(
+      details.deliveryCompanyIds?.length
+        ? details.deliveryCompanyIds.map(Number).filter(Boolean)
+        : (details.deliveryCompanies ?? []).map((c) => Number(c.deliveryCompanyId)).filter(Boolean),
+    );
     this.form.patchValue({
       orderConditionId: details.orderConditionId || null,
       address_En: details.address_En ?? '',
@@ -218,6 +234,11 @@ export class RestaurantEditComponent implements OnInit {
   // ---------- Save ----------
   save(): void {
     if (this.isSaving() || this.isLoading()) return;
+    this.submitted.set(true);
+    if (!restaurantDeliveryValid(this.deliveryMethodId(), this.selectedCompanyIds())) {
+      this._toast.warning('اختر شركة توصيل واحدة على الأقل');
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this._toast.warning('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
@@ -230,6 +251,10 @@ export class RestaurantEditComponent implements OnInit {
         ...restaurantRequestBody(this.form),
         id: this._menuId,
         hasNoImage: this._hasNoImage,
+        // Keep the current visibility (the card switch changes it, not this form).
+        isVisable: this.summary()?.isVisable ?? null,
+        deliverymthod: this.deliveryMethodId(),
+        deliveryCompanyIds: this.deliveryMethodId() === 1 ? [] : this.selectedCompanyIds(),
       })
       .subscribe({
         next: () => {

@@ -100,26 +100,6 @@
             </app-form-input>
           </div>
 
-          <!-- Mobile Phone -->
-          <div>
-            <app-form-input formControlName="mobile" label="رقم الهاتف الأساسي *" placeholder="مثال: 01xxxxxxxxx"
-              autocomplete="tel" [customErrors]="validationMessages.mobile">
-              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]">
-                call
-              </span>
-            </app-form-input>
-          </div>
-
-          <!-- Mobile Phone 2 (Optional) -->
-          <div>
-            <app-form-input formControlName="mobile2" label="رقم هاتف إضافي (اختياري)" placeholder="مثال: 01xxxxxxxxx"
-              autocomplete="tel" [customErrors]="validationMessages.mobile2">
-              <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]">
-                phone_iphone
-              </span>
-            </app-form-input>
-          </div>
-
           <!-- Password -->
           <div>
             <app-form-input formControlName="password" label="كلمة المرور *" type="password"

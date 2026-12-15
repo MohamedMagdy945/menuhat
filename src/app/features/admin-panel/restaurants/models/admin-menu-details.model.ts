@@ -14,4 +14,7 @@ export type AdminMenuDetails = Partial<AdminMenuUpdateRequest> & {
   pdfURL?: string | null;
   isVisable?: boolean | null;
   isOpen?: boolean | null;
+  /** Delivery method as the backend spells it in reads (1 own, 2 company, 3 both). */
+  delivryMethod?: number | null;
+  deliveryCompanies?: { deliveryCompanyId: number }[] | null;
 };

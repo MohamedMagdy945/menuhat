@@ -1,97 +1,89 @@
-<div class="bg-white rounded-2xl border border-gray-100 p-4 space-y-1 select-none">
-
-  <!-- ======================================================== -->
-  <!-- 1. HEADER: Date + Orange Bar (Right) & Calendar (Left)   -->
-  <!-- ======================================================== -->
-  <div class="flex items-center justify-between">
-    <!-- Right (in RTL): Orange Bar + Date e.g. 2025-10-01 -->
-    <div class="flex items-center gap-2 min-w-0">
-      <span class="w-1.5 h-5 rounded-full bg-orange-500 shrink-0 inline-block"></span>
-      <h3 class="font-semibold  text-lg text-slate-800 tracking-tight truncate">
-        {{ formatDate(item().orderDay) }}
-      </h3>
+<div class="bg-white rounded-2xl border border-gray-100 p-3 space-y-2.5 select-none">
+  <!-- Header: calendar tile + date -->
+  <div class="flex items-center gap-3">
+    <div class="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+      <span class="material-symbols-sharp text-2xl text-orange-500">calendar_month</span>
     </div>
-
-    <!-- Left (in RTL): Calendar Icon in Orange Box -->
-    <div class="w-9 h-9  rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0">
-      <span class="material-symbols-sharp  text-xl text-orange-500 select-none">calendar_month</span>
-    </div>
+    <h3 class="text-lg font-semibold text-slate-900 tracking-tight" dir="ltr">
+      {{ formatDate(item().orderDay) }}
+    </h3>
   </div>
 
-  <!-- ======================================================== -->
-  <!-- 2. STATS 2x2 GRID (Exact Match to Mobile Screenshot)     -->
-  <!-- ======================================================== -->
-  <div class="grid grid-cols-2 gap-4 pt-1">
-    <!-- Row 1 Right: عدد الطلبات -->
-    <div class="text-right space-y-1.5">
-      <span class=" text-sm text-slate-400 font-medium block">عدد الطلبات</span>
-      <div class="flex items-center">
-        <span class="inline-flex items-center justify-center min-w-8 px-3 py-0.5 rounded-full bg-orange-50/80 text-slate-800 font-semibold ">
-          {{ item().orderCount | number }}
+  <!-- 2x2 stat tiles -->
+  <div class="grid grid-cols-2 gap-2">
+    <!-- الإجمالي -->
+    <div class="rounded-2xl bg-orange-50 p-2.5 space-y-1.5">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-sharp text-xl text-orange-500">payments</span>
         </span>
+        <span class="text-sm text-slate-500">الإجمالي</span>
       </div>
-    </div>
-
-    <!-- Row 1 Left: الإجمالي -->
-    <div class="text-right space-y-1.5">
-      <span class="text-sm text-slate-400 font-medium block">الإجمالي</span>
-      <p class="text-lg font-semibold text-orange-500">
-        {{ item().totalAmount | number:'1.0-2' }} <span class="text-xs font-semibold">ج.م</span>
+      <p class="text-lg font-semibold text-slate-900">
+        {{ item().totalAmount | number: '1.0-2' }}
+        <span class="text-xs font-semibold text-slate-500">ج.م</span>
       </p>
     </div>
 
-    <!-- Row 2 Right: عدد المشترين -->
-    <div class="text-right space-y-1">
-      <span class="text-sm text-slate-400 font-medium block">عدد المشترين</span>
-      <p class=" font-semibold text-slate-800">
-        {{ item().customerCount | number }}
-      </p>
+    <!-- عدد الطلبات -->
+    <div class="rounded-2xl bg-blue-50 p-2.5 space-y-1.5">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-sharp text-xl text-blue-600">receipt_long</span>
+        </span>
+        <span class="text-sm text-slate-500">عدد الطلبات</span>
+      </div>
+      <p class="text-lg font-semibold text-slate-900">{{ item().orderCount | number }}</p>
     </div>
 
-    <!-- Row 2 Left: عدد الزوار -->
-    <div class="text-right space-y-1">
-      <span class=" text-slate-400 font-medium block">عدد الزوار</span>
-      <p class=" font-semibold text-slate-800">
-        {{ item().customerCount | number }}
+    <!-- عدد المشترين -->
+    <div class="rounded-2xl bg-green-50 p-2.5 space-y-1.5">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-sharp text-xl text-green-600">shopping_bag</span>
+        </span>
+        <span class="text-sm text-slate-500">عدد المشترين</span>
+      </div>
+      <p class="text-lg font-semibold text-slate-900">{{ item().customerCount | number }}</p>
+    </div>
+
+    <!-- عدد الزوار -->
+    <div class="rounded-2xl bg-purple-50 p-2.5 space-y-1.5">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-sharp text-xl text-purple-600">visibility</span>
+        </span>
+        <span class="text-sm text-slate-500">عدد الزوار</span>
+      </div>
+      <p class="text-lg font-semibold text-slate-900">
+        {{ item().visitorsCount != null ? (item().visitorsCount | number) : '—' }}
       </p>
     </div>
   </div>
 
-  <!-- ======================================================== -->
-  <!-- 3. BOX: الأكثر طلباً (Cutlery Icon + Top Dish Name)      -->
-  <!-- ======================================================== -->
-  <div class="bg-slate-50/80 rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3">
-    <!-- Right (in RTL): Icon + Label -->
-    <div class="flex items-center gap-2 shrink-0">
-      <div class="w-6 h-6 rounded-full bg-orange-100/70 text-orange-500 flex items-center justify-center shrink-0">
-        <span class="material-symbols-sharp text-sm select-none">restaurant</span>
-      </div>
-      <span class="text-sm font-semibold text-slate-500">الأكثر طلباً</span>
-    </div>
-
-    <!-- Left (in RTL): Dish Name -->
-    <span class="text-sm font-semibold text-slate-800 truncate max-w-[60%] text-left" [title]="item().topItemName">
+  <!-- الأكثر طلباً -->
+  <div class="rounded-2xl bg-slate-50 px-2.5 py-2 flex items-center justify-between gap-3">
+    <span class="flex items-center gap-2.5 shrink-0">
+      <span class="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center">
+        <span class="material-symbols-sharp text-xl text-orange-500">restaurant</span>
+      </span>
+      <span class="text-sm text-slate-400">الأكثر طلباً</span>
+    </span>
+    <span class="text-sm font-semibold text-slate-900 truncate" [title]="item().topItemName || ''">
       {{ item().topItemName || '—' }}
     </span>
   </div>
 
-  <!-- ======================================================== -->
-  <!-- 4. BOX: وقت الذروة (Clock Icon + Peak Hour)              -->
-  <!-- ======================================================== -->
-  <div class="bg-slate-50/80 rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3">
-    <!-- Right (in RTL): Icon + Label -->
-    <div class="flex items-center gap-2 shrink-0">
-      <div class="w-6 h-6 rounded-full bg-orange-100/70 text-orange-500 flex items-center justify-center shrink-0">
-        <span class="material-symbols-sharp text-sm select-none">schedule</span>
-      </div>
-      <span class="text-sm font-semibold text-slate-500">وقت الذروة</span>
-    </div>
-
-    <!-- Left (in RTL): Peak Hour e.g. 16:00 -->
-    <span class="text-sm font-semibold text-slate-800" dir="ltr">
+  <!-- وقت الذروة -->
+  <div class="rounded-2xl bg-slate-50 px-2.5 py-2 flex items-center justify-between gap-3">
+    <span class="flex items-center gap-2.5 shrink-0">
+      <span class="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center">
+        <span class="material-symbols-sharp text-xl text-orange-500">schedule</span>
+      </span>
+      <span class="text-sm text-slate-400">وقت الذروة</span>
+    </span>
+    <span class="text-sm font-semibold text-slate-900" dir="ltr">
       {{ formatPeakHour(item().peakHour) }}
     </span>
   </div>
-
 </div>
-

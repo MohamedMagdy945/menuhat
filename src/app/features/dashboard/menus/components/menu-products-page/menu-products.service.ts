@@ -6,6 +6,7 @@ import { DASHBOARD_API_ENDPOINTS } from '../../../../../core/constants/dashboard
 import { MenuProduct } from '../../models/menu-product.model';
 import { MenuProductsResponse } from '../../models/menu-products-response.model';
 import { FILES_ORIGIN } from '../../../../../core/constants/files.constants';
+import { UpdateMenuProductPriceOfferRequest } from '../../models/update-menu-product-price-offer-request.model';
 import { AddMenuProductOfferRequest } from '../../models/add-menu-product-offer-request.model';
 import { MenusService } from '../../menus.service';
 
@@ -56,9 +57,61 @@ export class MenuProductsService {
     );
   }
 
+  /**
+   * «خصم» on one size of a product; reloads the current product list on success.
+   * PUT /MenuProductsOffers/UpdateMenuProductPriceOffer/{restaurantSerial}
+   * { productId (product), discount, fromTime, toTime, productPriceId (size) }.
+   */
+  addProductPriceOffer(body: UpdateMenuProductPriceOfferRequest): Observable<any> {
+    this.isSavingOffer.set(true);
+    return this._menus.resolveRestaurantSerial().pipe(
+      switchMap((serial) =>
+        serial
+          ? this.http.put<any>(
+              `${DASHBOARD_API_ENDPOINTS.updateMenuProductPriceOffer}/${encodeURIComponent(serial)}`,
+              body,
+            )
+          : throwError(() => ({ error: { message: 'تعذر تحديد المطعم، أعد تحميل الصفحة' } })),
+      ),
+      tap({
+        next: () => {
+          this.isSavingOffer.set(false);
+          this.getProducts(
+            this.currentMenuCategoryId(),
+            this.currentMenuSubCategoryId(),
+          ).subscribe();
+        },
+        error: () => this.isSavingOffer.set(false),
+      }),
+    );
+  }
+
   // =========================================================================
   // Image URL Resolver
   // =========================================================================
+  /**
+   * Shows / hides a product (no body): POST /MenuProducts/{id}/HiddenProduct hides it,
+   * POST /MenuProducts/{id}/ActiveProduct shows it. The list is updated right away and
+   * reverted when the request fails.
+   */
+  toggleProductHidden(product: MenuProduct): Observable<unknown> {
+    const nextHidden = !(product.isHidden || product.productIsHidden);
+    const setHidden = (hidden: boolean) =>
+      this.products.update((list) =>
+        list.map((p) =>
+          p.id === product.id ? { ...p, isHidden: hidden, productIsHidden: hidden } : p,
+        ),
+      );
+
+    setHidden(nextHidden);
+    return this.http
+      .post(
+        `${DASHBOARD_API_ENDPOINTS.menuProducts}/${product.id}/${nextHidden ? 'HiddenProduct' : 'ActiveProduct'}`,
+        null,
+      )
+      .pipe(tap({ error: () => setHidden(!nextHidden) }));
+  }
+
   resolveImageUrl(url: string | null | undefined): string {
     if (!url) return '';
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
@@ -77,30 +130,27 @@ export class MenuProductsService {
   }
 
   // =========================================================================
-  // GET: /api/MenuProducts?SortField=RowNo&MenuCategoryId=1&MenuSubCategoryId=1
+  // GET: /api/MenuProducts?SortField=id&MenuCategoryId=&MenuSubCategoryId=
   // =========================================================================
   getProducts(
     menuCategoryId: number = 1,
     menuSubCategoryId: number = 1,
-    sortField: string = 'RowNo',
   ): Observable<MenuProduct[]> {
     this.isLoading.set(true);
     this.errorMessage.set(null);
     this.currentMenuCategoryId.set(menuCategoryId);
     this.currentMenuSubCategoryId.set(menuSubCategoryId);
 
-    // Support both PascalCase and camelCase query parameters for safety
     const params = new HttpParams()
-      .set('SortField', sortField)
+      .set('SortField', 'id')
       .set('MenuCategoryId', menuCategoryId.toString())
-      .set('MenuSubCategoryId', menuSubCategoryId.toString())
-      .set('menuCategoryId', menuCategoryId.toString())
-      .set('menuSubCategoryId', menuSubCategoryId.toString());
+      .set('MenuSubCategoryId', menuSubCategoryId.toString());
 
     return this.http.get<any>(DASHBOARD_API_ENDPOINTS.menuProducts, { params }).pipe(
       map((res) => {
-        // Backend returns: { listWithDetails: MenuProduct[], itemsCount: number, totalPages: number }
-        const rawList = res?.listWithDetails ?? res?.data ?? (Array.isArray(res) ? res : []);
+        // Backend returns: { listWithDetails: MenuProduct[], itemsCount, totalPages }
+        const rawList =
+          res?.listWithDetails ?? res?.items ?? res?.data ?? (Array.isArray(res) ? res : []);
         const list: MenuProduct[] = Array.isArray(rawList) ? rawList : [];
 
         this.itemsCount.set(res?.itemsCount ?? list.length);
@@ -129,6 +179,16 @@ export class MenuProductsService {
                 isOffer: Boolean(d.isOffer),
                 discountPercentage: Number(d.discountPercentage ?? 0),
               }))
+            : [],
+          additions: Array.isArray(item.additions)
+            ? item.additions
+                .map((a: any) => ({
+                  id: Number(a.id ?? 0),
+                  name: String(a.name ?? '').trim(),
+                  name_En: a.name_En ? String(a.name_En).trim() : null,
+                  price: Number(a.price ?? 0),
+                }))
+                .filter((a: { name: string }) => a.name)
             : [],
         }));
       }),

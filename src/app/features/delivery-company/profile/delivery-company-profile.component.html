@@ -20,8 +20,14 @@
     @let p = profile()!;
     <!-- Header -->
     <section class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6">
-      <div class="flex min-w-0 items-center gap-4">
-        @if (logoUrl() && !logoFailed()) {
+      <div class="flex min-w-0 flex-wrap items-center gap-4">
+        @if (editing() && newLogo()) {
+          <img
+            [src]="newLogo()"
+            alt="الشعار الجديد"
+            class="h-16 w-16 shrink-0 rounded-2xl border border-orange-200 bg-white object-contain"
+          />
+        } @else if (logoUrl() && !logoFailed()) {
           <img
             [src]="logoUrl()"
             [alt]="name()"
@@ -61,78 +67,229 @@
           </div>
           <p class="mt-0.5 text-sm text-slate-400">شركة توصيل · رقم {{ p.id }}</p>
         </div>
+        @if (!editing()) {
+          <button
+            type="button"
+            (click)="startEdit()"
+            class="ms-auto flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-orange-500 px-4 text-sm font-semibold text-white"
+          >
+            <span class="material-symbols-sharp text-lg">edit</span>
+            تعديل البيانات
+          </button>
+        }
       </div>
     </section>
 
-    <!-- Company data -->
-    <section class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6">
-      <h2 class="flex items-center gap-2 text-base font-semibold text-slate-800">
-        <span class="material-symbols-sharp text-xl text-orange-500">apartment</span>
-        بيانات الشركة
-      </h2>
-      <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        @for (item of info(); track item.label) {
-          <div class="flex items-start gap-3 rounded-2xl bg-slate-50 p-3">
-            <span
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-orange-500"
-            >
-              <span class="material-symbols-sharp text-lg">{{ item.icon }}</span>
-            </span>
-            <div class="min-w-0">
-              <dt class="text-xs text-slate-400">{{ item.label }}</dt>
-              <dd class="mt-0.5 truncate text-sm font-semibold text-slate-800">
-                @if (!item.value) {
-                  <span class="font-normal text-slate-400">—</span>
-                } @else if (item.tel) {
-                  <a [href]="'tel:' + item.value" dir="ltr">{{ item.value }}</a>
-                } @else if (item.mail) {
-                  <a [href]="'mailto:' + item.value" dir="ltr">{{ item.value }}</a>
-                } @else if (item.link) {
-                  <a
-                    [href]="item.value"
-                    target="_blank"
-                    rel="noopener"
-                    dir="ltr"
-                    class="text-orange-600"
-                    >{{ item.value }}</a
-                  >
-                } @else {
-                  <span [attr.dir]="item.ltr ? 'ltr' : null">{{ item.value }}</span>
-                }
-              </dd>
-            </div>
-          </div>
-        }
-      </dl>
-    </section>
+    @if (editing()) {
+      <form
+        animate.enter="motion-fade-in"
+        [formGroup]="form"
+        (ngSubmit)="save()"
+        class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6"
+      >
+        <h2 class="mb-4 flex items-center gap-2 text-base font-semibold text-slate-800">
+          <span class="material-symbols-sharp text-xl text-orange-500">edit_square</span>
+          تعديل بيانات الشركة
+        </h2>
 
-    <!-- Legal data -->
-    <section class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6">
-      <h2 class="flex items-center gap-2 text-base font-semibold text-slate-800">
-        <span class="material-symbols-sharp text-xl text-orange-500">gavel</span>
-        البيانات القانونية
-      </h2>
-      <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        @for (item of legal(); track item.label) {
-          <div class="flex items-start gap-3 rounded-2xl bg-slate-50 p-3">
-            <span
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-orange-500"
+        <!-- Logo -->
+        <div class="mb-5 flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 p-3">
+          <span class="material-symbols-sharp text-2xl text-orange-500">image</span>
+          <span class="min-w-0 flex-1 text-sm text-slate-600">
+            {{ newLogo() ? 'تم اختيار شعار جديد' : 'شعار الشركة' }}
+          </span>
+          <label
+            class="flex h-9 cursor-pointer items-center gap-1 rounded-xl bg-orange-50 px-3 text-sm font-semibold text-orange-600"
+          >
+            <span class="material-symbols-sharp text-lg">photo_camera</span>
+            {{ newLogo() ? 'تغيير' : 'اختيار شعار' }}
+            <input type="file" accept="image/*" class="sr-only" (change)="onLogoSelected($event)" />
+          </label>
+          @if (newLogo()) {
+            <button
+              type="button"
+              (click)="newLogo.set(null)"
+              class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-red-50 text-red-500"
+              aria-label="إلغاء الشعار الجديد"
             >
-              <span class="material-symbols-sharp text-lg">{{ item.icon }}</span>
-            </span>
-            <div class="min-w-0">
-              <dt class="text-xs text-slate-400">{{ item.label }}</dt>
-              <dd class="mt-0.5 truncate text-sm font-semibold text-slate-800">
-                @if (item.value) {
-                  <span dir="ltr">{{ item.value }}</span>
-                } @else {
-                  <span class="font-normal text-slate-400">—</span>
-                }
-              </dd>
+              <span class="material-symbols-sharp text-xl">close</span>
+            </button>
+          }
+        </div>
+
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <app-form-input
+            id="dc-name-ar"
+            formControlName="nameAr"
+            label="الاسم بالعربية *"
+            [customErrors]="errors.nameAr"
+          >
+            <span input-icon class="material-symbols-sharp text-xl">translate</span>
+          </app-form-input>
+          <app-form-input
+            id="dc-name-en"
+            formControlName="nameEn"
+            label="الاسم بالإنجليزية"
+            [customErrors]="errors.nameEn"
+          >
+            <span input-icon class="material-symbols-sharp text-xl">translate</span>
+          </app-form-input>
+          <app-form-input
+            id="dc-user-name"
+            formControlName="userName"
+            label="اسم المستخدم"
+            autocomplete="username"
+            [customErrors]="errors.userName"
+          >
+            <span input-icon class="material-symbols-sharp text-xl">alternate_email</span>
+          </app-form-input>
+          <app-form-input
+            id="dc-email"
+            formControlName="email"
+            label="البريد الإلكتروني"
+            type="email"
+            autocomplete="email"
+            [customErrors]="errors.email"
+          >
+            <span input-icon class="material-symbols-sharp text-xl">mail</span>
+          </app-form-input>
+          <app-form-input
+            id="dc-contact-phone"
+            formControlName="contactPhone"
+            label="رقم التواصل"
+            type="tel"
+            autocomplete="tel"
+            [customErrors]="errors.phone"
+          >
+            <span input-icon class="material-symbols-sharp text-xl">call</span>
+          </app-form-input>
+          <app-form-input
+            id="dc-admin-phone"
+            formControlName="adminPhone"
+            label="رقم المسؤول (اتركه فارغاً للإبقاء عليه)"
+            type="tel"
+            [customErrors]="errors.phone"
+          >
+            <span input-icon class="material-symbols-sharp text-xl">support_agent</span>
+          </app-form-input>
+          <app-form-input
+            id="dc-tax-number"
+            formControlName="taxNumber"
+            label="الرقم الضريبي"
+            [customErrors]="errors.short"
+          >
+            <span input-icon class="material-symbols-sharp text-xl">receipt</span>
+          </app-form-input>
+          <app-form-input
+            id="dc-commercial-register"
+            formControlName="commercialRegister"
+            label="السجل التجاري"
+            [customErrors]="errors.short"
+          >
+            <span input-icon class="material-symbols-sharp text-xl">description</span>
+          </app-form-input>
+          <app-form-input
+            id="dc-website"
+            formControlName="baseWebsiteUrl"
+            label="الموقع الإلكتروني"
+            type="url"
+            placeholder="https://"
+            [customErrors]="errors.url"
+          >
+            <span input-icon class="material-symbols-sharp text-xl">language</span>
+          </app-form-input>
+        </div>
+
+        <div class="mt-2 flex items-center gap-2">
+          <app-loading-button
+            type="submit"
+            class="flex-1 sm:flex-none"
+            text="حفظ التعديلات"
+            loadingText="جاري الحفظ..."
+            [showArrow]="false"
+            [loading]="isSaving()"
+          />
+          <button
+            type="button"
+            (click)="cancelEdit()"
+            [disabled]="isSaving()"
+            class="h-12 cursor-pointer rounded-2xl border border-gray-200 bg-white px-5 text-sm font-semibold text-slate-700 disabled:opacity-60"
+          >
+            إلغاء
+          </button>
+        </div>
+      </form>
+    } @else {
+      <!-- Company data -->
+      <section class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6">
+        <h2 class="flex items-center gap-2 text-base font-semibold text-slate-800">
+          <span class="material-symbols-sharp text-xl text-orange-500">apartment</span>
+          بيانات الشركة
+        </h2>
+        <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          @for (item of info(); track item.label) {
+            <div class="flex items-start gap-3 rounded-2xl bg-slate-50 p-3">
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-orange-500"
+              >
+                <span class="material-symbols-sharp text-lg">{{ item.icon }}</span>
+              </span>
+              <div class="min-w-0">
+                <dt class="text-xs text-slate-400">{{ item.label }}</dt>
+                <dd class="mt-0.5 truncate text-sm font-semibold text-slate-800">
+                  @if (!item.value) {
+                    <span class="font-normal text-slate-400">—</span>
+                  } @else if (item.tel) {
+                    <a [href]="'tel:' + item.value" dir="ltr">{{ item.value }}</a>
+                  } @else if (item.mail) {
+                    <a [href]="'mailto:' + item.value" dir="ltr">{{ item.value }}</a>
+                  } @else if (item.link) {
+                    <a
+                      [href]="item.value"
+                      target="_blank"
+                      rel="noopener"
+                      dir="ltr"
+                      class="text-orange-600"
+                      >{{ item.value }}</a
+                    >
+                  } @else {
+                    <span [attr.dir]="item.ltr ? 'ltr' : null">{{ item.value }}</span>
+                  }
+                </dd>
+              </div>
             </div>
-          </div>
-        }
-      </dl>
-    </section>
+          }
+        </dl>
+      </section>
+
+      <!-- Legal data -->
+      <section class="rounded-3xl border border-slate-100 bg-white p-5 shadow-xs sm:p-6">
+        <h2 class="flex items-center gap-2 text-base font-semibold text-slate-800">
+          <span class="material-symbols-sharp text-xl text-orange-500">gavel</span>
+          البيانات القانونية
+        </h2>
+        <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          @for (item of legal(); track item.label) {
+            <div class="flex items-start gap-3 rounded-2xl bg-slate-50 p-3">
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-orange-500"
+              >
+                <span class="material-symbols-sharp text-lg">{{ item.icon }}</span>
+              </span>
+              <div class="min-w-0">
+                <dt class="text-xs text-slate-400">{{ item.label }}</dt>
+                <dd class="mt-0.5 truncate text-sm font-semibold text-slate-800">
+                  @if (item.value) {
+                    <span dir="ltr">{{ item.value }}</span>
+                  } @else {
+                    <span class="font-normal text-slate-400">—</span>
+                  }
+                </dd>
+              </div>
+            </div>
+          }
+        </dl>
+      </section>
+    }
   }
 </div>

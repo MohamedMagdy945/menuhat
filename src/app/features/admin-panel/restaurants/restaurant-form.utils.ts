@@ -45,7 +45,8 @@ export function restaurantRequestBody(form: RestaurantFormGroup) {
     longitude: v.longitude.trim() ? Number(v.longitude) : null,
     fromTime: toTimeSpan(v.fromTime),
     toTime: toTimeSpan(v.toTime),
-    notes: v.notes.trim() || null,
+    // The backend rejects `notes: null` with a 400; "" is accepted.
+    notes: v.notes.trim(),
   };
 }
 

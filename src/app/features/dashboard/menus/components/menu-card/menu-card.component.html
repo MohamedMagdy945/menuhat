@@ -7,30 +7,21 @@
   aria-label="إدارة المنيو والتفاصيل"
   class="motion-fade-up w-full max-w-sm cursor-pointer select-none overflow-hidden rounded-2xl bg-white shadow-2xs"
 >
-  <!-- Photo: profile → cover → local banner -->
-  <div class="relative h-52 w-full overflow-hidden bg-linear-to-b from-slate-200 to-slate-400">
-    @if (restaurant().profileUrl || restaurant().coverUrl) {
-      @if (restaurant().profileUrl) {
-        <img
-          [src]="restaurant().profileUrl"
-          (error)="onPhotoError($event)"
-          [alt]="restaurant().name"
-          class="h-full w-full object-cover"
-        />
-      } @else {
-        <img
-          [src]="restaurant().coverUrl"
-          (error)="$any($event.target).src = '/images/banner-3.webp'"
-          [alt]="restaurant().name"
-          class="h-full w-full object-cover"
-        />
-      }
+  <!-- Photo: restaurant profile photo, otherwise the default restaurant image -->
+  <div class="relative h-52 w-full overflow-hidden bg-slate-100">
+    @if (restaurant().profileUrl && !photoFailed()) {
+      <img
+        [src]="restaurant().profileUrl"
+        (error)="photoFailed.set(true)"
+        [alt]="restaurant().name"
+        class="h-full w-full object-cover"
+      />
     } @else {
-      <span
-        class="material-symbols-sharp icon-fill absolute inset-0 m-auto flex h-10 w-10 items-center justify-center text-4xl text-slate-500/70"
-        aria-hidden="true"
-        >hide_image</span
-      >
+      <img
+        src="/images/default-restaurant.webp"
+        [alt]="restaurant().name"
+        class="h-full w-full object-contain p-4 mix-blend-multiply"
+      />
     }
 
     <!-- Status pill (نشط الآن / مغلق) -->

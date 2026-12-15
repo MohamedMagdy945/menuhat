@@ -108,6 +108,20 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    // Forgotten password: Auth/SendOtp (isForRegister false) → Auth/forgetPassword.
+    path: 'forget-password',
+    component: AuthLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/auth/pages/forget-password/forget-password.component').then(
+            (m) => m.ForgetPasswordComponent,
+          ),
+      },
+    ],
+  },
 
   {
     path: 'send-otp',

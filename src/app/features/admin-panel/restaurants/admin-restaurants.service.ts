@@ -105,4 +105,10 @@ export class AdminRestaurantsService {
     const base = visible ? ADMIN_API_ENDPOINTS.setMenuVisible : ADMIN_API_ENDPOINTS.setMenuHidden;
     return this._http.put(`${base}/${encodeURIComponent(serial)}`, null);
   }
+
+  /** PUT /Admin/SetOpen|SetClose/{serial} — opens or closes the restaurant for orders. */
+  setOpenStatus(serial: string, open: boolean): Observable<unknown> {
+    const base = open ? ADMIN_API_ENDPOINTS.setMenuOpen : ADMIN_API_ENDPOINTS.setMenuClose;
+    return this._http.put(`${base}/${encodeURIComponent(serial)}`, null);
+  }
 }

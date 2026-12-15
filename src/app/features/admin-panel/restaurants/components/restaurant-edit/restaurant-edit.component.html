@@ -57,9 +57,7 @@
           [attr.aria-selected]="activeTab() === 'info'"
           class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-sm cursor-pointer transition-colors duration-200"
           [class]="
-            activeTab() === 'info'
-              ? 'text-orange-500 font-bold'
-              : 'text-slate-500 font-semibold'
+            activeTab() === 'info' ? 'text-orange-500 font-bold' : 'text-slate-500 font-semibold'
           "
         >
           <span class="material-symbols-sharp text-[18px]">storefront</span>
@@ -91,9 +89,7 @@
           [attr.aria-selected]="activeTab() === 'orders'"
           class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-sm cursor-pointer transition-colors duration-200"
           [class]="
-            activeTab() === 'orders'
-              ? 'text-orange-500 font-bold'
-              : 'text-slate-500 font-semibold'
+            activeTab() === 'orders' ? 'text-orange-500 font-bold' : 'text-slate-500 font-semibold'
           "
         >
           <span class="material-symbols-sharp text-[18px]">receipt_long</span>
@@ -211,7 +207,15 @@
         (submitted)="save()"
         (fileSelected)="onFileSelected($event)"
         (fileRemoved)="onFileRemoved($event)"
-      />
+      >
+        <section extra-section class="bg-white rounded-3xl p-4 sm:p-6 shadow-xs">
+          <app-restaurant-delivery-fields
+            [(methodId)]="deliveryMethodId"
+            [(companyIds)]="selectedCompanyIds"
+            [showErrors]="submitted()"
+          />
+        </section>
+      </app-restaurant-form-fields>
     }
   }
 

@@ -67,6 +67,8 @@ export class AdminRestaurantsComponent implements OnInit {
   readonly deletingId = signal<number | null>(null);
   /** Restaurant whose visibility is being changed. */
   readonly togglingId = signal<number | null>(null);
+  /** Restaurant whose open / closed status is being changed. */
+  readonly openingId = signal<number | null>(null);
   /** Restaurant waiting for confirmation in the confirm modal. */
   readonly pendingDelete = signal<AdminMenu | null>(null);
   readonly deleteMessage = 'هل أنت متأكد من حذف هذا المطعم؟ يمكن استعادته لاحقًا.';
@@ -275,6 +277,27 @@ export class AdminRestaurantsComponent implements OnInit {
         console.error('Failed to change menu visibility:', err);
         this.togglingId.set(null);
         this._toast.error(err?.error?.message || 'تعذر تغيير ظهور المطعم');
+      },
+    });
+  }
+
+  /** Opens/closes a restaurant (إغلاق / فتح المنيو), then updates its card in place. */
+  toggleOpen(menu: AdminMenu): void {
+    if (this.openingId() !== null || !menu.serial) return;
+    const open = !menu.isOpen;
+
+    this.openingId.set(menu.menuId);
+    this._restaurantsService.setOpenStatus(menu.serial, open).subscribe({
+      next: () => {
+        this.openingId.set(null);
+        this.menus.update((list) =>
+          list.map((m) => (m.menuId === menu.menuId ? { ...m, isOpen: open } : m)),
+        );
+        this._toast.success(open ? 'تم فتح المنيو' : 'تم إغلاق المنيو');
+      },
+      error: (err) => {
+        this.openingId.set(null);
+        this._toast.error(err?.error?.message || 'تعذر تغيير حالة المنيو');
       },
     });
   }

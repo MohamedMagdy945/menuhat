@@ -6,6 +6,7 @@ import { DASHBOARD_API_ENDPOINTS } from '../../../../../core/constants/dashboard
 import { SystemImageSuggestion } from '../../models/system-image-suggestion.model';
 import { AddMenuProductPayload } from '../../models/add-menu-product-payload.model';
 import { AddMenuProductResponse } from '../../models/add-menu-product-response.model';
+import { MenuProduct } from '../../models/menu-product.model';
 
 @Injectable({
   providedIn: 'root',
@@ -92,6 +93,52 @@ export class AddMenuItemService {
           },
         }),
       );
+  }
+
+  /**
+   * Edit an existing product (same body as add; sizes / additions keep their ids, 0 = new).
+   * PUT: /api/MenuProducts/UpdateMenuProduct/{id}
+   */
+  updateMenuProduct(id: number, payload: AddMenuProductPayload): Observable<unknown> {
+    this.isSubmitting.set(true);
+    this.errorMessage.set(null);
+
+    return this.http
+      .put(`${DASHBOARD_API_ENDPOINTS.menuProducts}/UpdateMenuProduct/${id}`, payload)
+      .pipe(
+        tap({
+          next: () => this.isSubmitting.set(false),
+          error: (err) => {
+            this.isSubmitting.set(false);
+            this.errorMessage.set(err?.error?.message || err?.message || 'حدث خطأ أثناء حفظ الصنف');
+          },
+        }),
+      );
+  }
+
+  /**
+   * One product for the edit form, when it was not handed over by the products page.
+   * GET: /api/MenuProducts/{id} (response shape unverified: `result` / `data` / the object,
+   * possibly wrapped in an array of one).
+   */
+  getMenuProduct(id: number): Observable<MenuProduct | null> {
+    return this.http.get<any>(`${DASHBOARD_API_ENDPOINTS.menuProducts}/${id}`).pipe(
+      map((res) => {
+        let item = res?.result ?? res?.data ?? res;
+        if (Array.isArray(item)) item = item[0];
+        if (!item || typeof item !== 'object') return null;
+        return {
+          ...item,
+          id: Number(item.id ?? id),
+          productName: String(item.productName ?? item.name ?? '').trim(),
+          productName_En: item.productName_En ?? item.name_En ?? null,
+          price: Number(item.price ?? 0),
+          details: Array.isArray(item.details) ? item.details : [],
+          additions: Array.isArray(item.additions) ? item.additions : [],
+        } as MenuProduct;
+      }),
+      catchError(() => of(null)),
+    );
   }
 
   /**

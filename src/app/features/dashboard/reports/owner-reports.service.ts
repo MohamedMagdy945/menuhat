@@ -7,12 +7,16 @@ import { ReportParams } from './models/report-params.model';
 import { ReportResponseDto } from './models/report-response-dto.model';
 import { ReportView } from './models/report-view.model';
 import { ReportDailyItem } from './models/report-daily-item.model';
-import { ReportKpis } from './models/report-kpis.model';
-import { DailyMenuOrdersParams } from './models/daily-menu-orders-params.model';
 import { DailyMenuOrderItem } from './models/daily-menu-order-item.model';
 import { DailyMenuOrdersResponse } from './models/daily-menu-orders-response.model';
-import { DateFilterType } from '../../../shared/models/date-filter-type.model';
+import { DailyMenuOrdersQuery } from './models/daily-menu-orders-query.model';
 import { DailyOrderReportItem } from './models/daily-order-report-item.model';
+const EMPTY_DAILY_MENU_ORDERS: DailyMenuOrdersResponse = {
+  items: [],
+  itemsCount: 0,
+  totalPages: 0,
+};
+
 @Injectable({
   providedIn: 'root',
 })
@@ -36,37 +40,31 @@ export class OwnerReportsService {
   // =========================================================================
   // 1. static String ownerDailyMenuOrders = '$baseUrl/Reports/DailyMenuOrders';
   // =========================================================================
-  getDailyMenuOrders(paramsObj?: DailyMenuOrdersParams): Observable<DailyMenuOrdersResponse> {
+  /** GET /Reports/DailyMenuOrders?SortField=id&PageNumber&PageSize[&DateFilter] */
+  getDailyMenuOrders(query: DailyMenuOrdersQuery): Observable<DailyMenuOrdersResponse> {
     this.isLoading.set(true);
     let params = new HttpParams()
-      .set('SortField', paramsObj?.SortField || 'id')
-      .set('DateFilter', paramsObj?.DateFilter || 'None')
-      .set('ExportAsExcel', paramsObj?.ExportAsExcel ? 'true' : 'false');
-
-    if (paramsObj?.PageNumber) params = params.set('PageNumber', paramsObj.PageNumber.toString());
-    if (paramsObj?.PageSize) params = params.set('PageSize', paramsObj.PageSize.toString());
-    if (paramsObj?.SearchValue) params = params.set('SearchValue', paramsObj.SearchValue);
-    if (paramsObj?.SortDirection) params = params.set('SortDirection', paramsObj.SortDirection);
-    if (paramsObj?.StartDate) params = params.set('StartDate', paramsObj.StartDate);
-    if (paramsObj?.EndDate) params = params.set('EndDate', paramsObj.EndDate);
-    if (paramsObj?.Serial) params = params.set('Serial', paramsObj.Serial);
+      .set('SortField', 'id')
+      .set('PageNumber', query.pageNumber.toString())
+      .set('PageSize', query.pageSize.toString());
+    if (query.dateFilter !== 'None') params = params.set('DateFilter', query.dateFilter);
 
     return this.http.get<any>(DASHBOARD_API_ENDPOINTS.ownerDailyMenuOrders, { params }).pipe(
       map((res) => {
         const raw = res?.result ?? res?.data ?? res;
         if (raw && typeof raw === 'object') {
-          const items: DailyMenuOrderItem[] = Array.isArray(raw.items)
-            ? raw.items
-            : Array.isArray(raw)
-              ? raw
-              : [];
+          const list: any[] = Array.isArray(raw.items) ? raw.items : Array.isArray(raw) ? raw : [];
+          const items: DailyMenuOrderItem[] = list.map((it) => ({
+            ...it,
+            visitorsCount: it.visitorsCount ?? it.visitCount ?? it.visitorCount ?? null,
+          }));
           return {
             items,
             itemsCount: raw.itemsCount ?? items.length,
             totalPages: raw.totalPages ?? 1,
           };
         }
-        return this.getDefaultDailyMenuOrdersResponse();
+        return EMPTY_DAILY_MENU_ORDERS;
       }),
       tap({
         next: (data) => {
@@ -74,17 +72,15 @@ export class OwnerReportsService {
           this.isLoading.set(false);
         },
         error: () => {
-          const fallback = this.getDefaultDailyMenuOrdersResponse();
-          this.dailyMenuOrders.set(fallback);
+          this.dailyMenuOrders.set(EMPTY_DAILY_MENU_ORDERS);
           this.isLoading.set(false);
         },
       }),
       catchError(() => {
-        const fallback = this.getDefaultDailyMenuOrdersResponse();
-        this.dailyMenuOrders.set(fallback);
+        this.dailyMenuOrders.set(EMPTY_DAILY_MENU_ORDERS);
         this.isLoading.set(false);
-        return of(fallback);
-      })
+        return of(EMPTY_DAILY_MENU_ORDERS);
+      }),
     );
   }
 
@@ -125,7 +121,7 @@ export class OwnerReportsService {
       catchError(() => {
         this.isLoading.set(false);
         return of(null);
-      })
+      }),
     );
   }
 
@@ -143,299 +139,4 @@ export class OwnerReportsService {
       return raw;
     }
   }
-
-  getDefaultDailyMenuOrdersResponse(): DailyMenuOrdersResponse {
-    return {
-      items: [
-        {
-          id: 7,
-          orderDay: "2025-10-01T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 1,
-          totalAmount: 71.25,
-          customerCount: 1,
-          topItemId: 1,
-          topItemName: "كرسبي حار / عادي",
-          topItemName_En: null,
-          topItemCount: 1,
-          peakHour: 16
-        },
-        {
-          id: 13,
-          orderDay: "2025-09-09T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 1,
-          totalAmount: 229.5,
-          customerCount: 1,
-          topItemId: 14,
-          topItemName: "شاورما فراخ",
-          topItemName_En: null,
-          topItemCount: 2,
-          peakHour: 10
-        },
-        {
-          id: 14,
-          orderDay: "2025-07-21T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 3,
-          totalAmount: 222.75,
-          customerCount: 1,
-          topItemId: 1,
-          topItemName: "كرسبي حار / عادي",
-          topItemName_En: null,
-          topItemCount: 4,
-          peakHour: 14
-        },
-        {
-          id: 19,
-          orderDay: "2025-05-05T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 1,
-          totalAmount: 173.25,
-          customerCount: 1,
-          topItemId: 2,
-          topItemName: "شيش طاووك",
-          topItemName_En: null,
-          topItemCount: 1,
-          peakHour: 17
-        },
-        {
-          id: 21,
-          orderDay: "2025-04-06T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 1,
-          totalAmount: 458.55,
-          customerCount: 1,
-          topItemId: 28,
-          topItemName: "فتة شاورما فراخ",
-          topItemName_En: null,
-          topItemCount: 1,
-          peakHour: 10
-        },
-        {
-          id: 24,
-          orderDay: "2025-03-23T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 1,
-          totalAmount: 94.05,
-          customerCount: 1,
-          topItemId: 1,
-          topItemName: "كرسبي حار / عادي",
-          topItemName_En: null,
-          topItemCount: 2,
-          peakHour: 11
-        },
-        {
-          id: 25,
-          orderDay: "2025-03-11T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 1,
-          totalAmount: 558,
-          customerCount: 1,
-          topItemId: 4,
-          topItemName: "سوسيس ميكسكان",
-          topItemName_En: null,
-          topItemCount: 1,
-          peakHour: 15
-        },
-        {
-          id: 27,
-          orderDay: "2025-03-10T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 1,
-          totalAmount: 157.5,
-          customerCount: 1,
-          topItemId: 3,
-          topItemName: "كفتة مشوية",
-          topItemName_En: null,
-          topItemCount: 1,
-          peakHour: 13
-        },
-        {
-          id: 29,
-          orderDay: "2025-03-06T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 5,
-          totalAmount: 459,
-          customerCount: 2,
-          topItemId: 2,
-          topItemName: "شيش طاووك",
-          topItemName_En: null,
-          topItemCount: 3,
-          peakHour: 15
-        },
-        {
-          id: 31,
-          orderDay: "2025-03-05T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 3,
-          totalAmount: 1145.1,
-          customerCount: 3,
-          topItemId: 2,
-          topItemName: "شيش طاووك",
-          topItemName_En: null,
-          topItemCount: 5,
-          peakHour: 15
-        },
-        {
-          id: 33,
-          orderDay: "2025-03-04T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 8,
-          totalAmount: 1966.65,
-          customerCount: 3,
-          topItemId: 2,
-          topItemName: "شيش طاووك",
-          topItemName_En: null,
-          topItemCount: 5,
-          peakHour: 14
-        },
-        {
-          id: 35,
-          orderDay: "2025-03-03T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 1,
-          totalAmount: 871.85,
-          customerCount: 1,
-          topItemId: 1,
-          topItemName: "كرسبي حار / عادي",
-          topItemName_En: null,
-          topItemCount: 6,
-          peakHour: 11
-        },
-        {
-          id: 37,
-          orderDay: "2025-03-02T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 2,
-          totalAmount: 299.25,
-          customerCount: 2,
-          topItemId: 1,
-          topItemName: "كرسبي حار / عادي",
-          topItemName_En: null,
-          topItemCount: 8,
-          peakHour: 13
-        },
-        {
-          id: 39,
-          orderDay: "2025-02-26T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 4,
-          totalAmount: 985.5,
-          customerCount: 2,
-          topItemId: 28,
-          topItemName: "فتة شاورما فراخ",
-          topItemName_En: null,
-          topItemCount: 5,
-          peakHour: 13
-        },
-        {
-          id: 43,
-          orderDay: "2025-01-30T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 1,
-          totalAmount: 150,
-          customerCount: 1,
-          topItemId: 2,
-          topItemName: "شيش طاووك",
-          topItemName_En: null,
-          topItemCount: 4,
-          peakHour: 16
-        },
-        {
-          id: 46,
-          orderDay: "2025-01-23T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 2,
-          totalAmount: 595,
-          customerCount: 2,
-          topItemId: 28,
-          topItemName: "فتة شاورما فراخ",
-          topItemName_En: null,
-          topItemCount: 51,
-          peakHour: 10
-        },
-        {
-          id: 52,
-          orderDay: "2025-01-20T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 7,
-          totalAmount: 3355,
-          customerCount: 3,
-          topItemId: 14,
-          topItemName: "شاورما فراخ",
-          topItemName_En: null,
-          topItemCount: 18,
-          peakHour: 12
-        },
-        {
-          id: 54,
-          orderDay: "2025-01-19T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 4,
-          totalAmount: 855,
-          customerCount: 2,
-          topItemId: 31,
-          topItemName: "طاجن بامية بالحمة",
-          topItemName_En: null,
-          topItemCount: 3,
-          peakHour: 13
-        },
-        {
-          id: 56,
-          orderDay: "2025-01-18T00:00:00",
-          menuId: 1,
-          menuName: "كومبو سفن فودز",
-          menuName_En: "Combo7Foods",
-          orderCount: 17,
-          totalAmount: 2795,
-          customerCount: 3,
-          topItemId: 28,
-          topItemName: "فتة شاورما فراخ",
-          topItemName_En: null,
-          topItemCount: 9,
-          peakHour: 12
-        }
-      ],
-      itemsCount: 19,
-      totalPages: 1
-    };
-  }
 }
-

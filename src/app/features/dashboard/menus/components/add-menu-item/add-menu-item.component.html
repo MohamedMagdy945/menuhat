@@ -11,7 +11,9 @@
       </div>
       <div>
         <div class="flex items-center gap-2.5">
-          <h1 class="text-2xl font-semibold tracking-tight text-slate-900">إضافة صنف جديد</h1>
+          <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
+            {{ isEdit() ? 'تعديل الصنف' : 'إضافة صنف جديد' }}
+          </h1>
           <span
             class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-100 shrink-0"
           >
@@ -19,7 +21,11 @@
           </span>
         </div>
         <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-          إضافة طبق أو منتج جديد إلى قائمة الطعام وتحديد الأسعار والأحجام
+          {{
+            isEdit()
+              ? 'تعديل بيانات الصنف وأسعاره وأحجامه وإضافاته'
+              : 'إضافة طبق أو منتج جديد إلى قائمة الطعام وتحديد الأسعار والأحجام'
+          }}
         </p>
       </div>
     </div>

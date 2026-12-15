@@ -12,4 +12,6 @@ export interface DailyMenuOrderItem {
   topItemName_En: string | null;
   topItemCount: number;
   peakHour: number;
+  /** Visitors that day, when the backend sends it (visitorsCount / visitCount); null otherwise. */
+  visitorsCount?: number | null;
 }

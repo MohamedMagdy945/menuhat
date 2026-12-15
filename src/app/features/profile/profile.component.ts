@@ -13,7 +13,7 @@ import {
   FormGroup,
   Validators,
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { ProfileService } from './services/profile.service';
 import { UserDataService } from '../../core/services/userData.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -46,7 +46,6 @@ export class ProfileComponent implements OnInit {
   private readonly _contactService = inject(CheckoutContactService);
   private readonly _toast = inject(ToastService);
   private readonly _settings = inject(MenuhatSettingsService);
-  private readonly _router = inject(Router);
   private readonly _fb = inject(FormBuilder);
 
   readonly isSaving = signal(false);
@@ -288,8 +287,7 @@ export class ProfileComponent implements OnInit {
   }
 
   logout(): void {
-    this.userDataService.clearUserData();
-    this._router.navigate(['/login']);
+    this.userDataService.logout();
   }
 }
 

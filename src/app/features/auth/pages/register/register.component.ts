@@ -68,13 +68,6 @@ export class RegisterComponent implements OnInit {
       required: 'اسم المستخدم مطلوب',
       pattern: 'اسم المستخدم يجب أن يكون من 6-20 حرفاً أو رقماً ولا يحتوي على @'
     },
-    mobile: {
-      required: 'رقم الهاتف مطلوب',
-      pattern: 'يرجى إدخال رقم هاتف مصري صحيح (مثال: 01xxxxxxxxx)'
-    },
-    mobile2: {
-      pattern: 'يرجى إدخال رقم هاتف صحيح'
-    },
     password: {
       required: 'كلمة المرور مطلوبة',
       minlength: 'يجب ألا تقل كلمة المرور عن 8 أحرف'
@@ -98,8 +91,6 @@ export class RegisterComponent implements OnInit {
   readonly form = this._fb.group({
     fullName: ['', [Validators.required]],
     username: ['', [Validators.required, Validators.pattern(/^(?=.{6,20}$)(?![0-9]+$)(?!.*@)[a-zA-Z0-9._]+$/)]],
-    mobile: ['', [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)]],
-    mobile2: ['', [Validators.pattern(/^01[0125][0-9]{8}$/)]],
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
     governmentId: ['', [Validators.required]],
@@ -157,6 +148,7 @@ export class RegisterComponent implements OnInit {
     this.userTypeId = input.checked ? 1 : 3;
     this._cdr.detectChanges();
   }
+
 
   onAvatarError(): void {
     this.photoPreviewUrl = this.defaultAvatar;
@@ -251,8 +243,9 @@ export class RegisterComponent implements OnInit {
       userTypeId: this.userTypeId,
       fullName: cleanFormValue.fullName || '',
       username: cleanFormValue.username || '',
-      mobile: cleanFormValue.mobile || null,
-      mobile2: cleanFormValue.mobile2 || null,
+      // No phone at registration: owners add and verify it after their first login.
+      mobile: null,
+      mobile2: null,
       password: cleanFormValue.password || '',
       email: this.emailFromQuery,
       defaultLang: 'ar',
@@ -267,16 +260,18 @@ export class RegisterComponent implements OnInit {
       next: (res) => {
         this.isLoading.set(false);
         if (res && res.data) {
-          this._userData.setUserData(res.data, res.data.token);
-          const message = this.isOwner
-            ? 'تم إنشاء حساب صاحب المطعم بنجاح! يرجى تأكيد رقم هاتفك'
-            : 'تم إنشاء الحساب بنجاح! يرجى تأكيد رقم هاتفك';
-          this._toast.success(message);
-          this._router.navigate(['/send-mobile-verification'], {
-            queryParams: {
-              phone: cleanFormValue.mobile || '',
-              role: this.isOwner ? 'owner' : 'customer'
-            }
+          if (!this.isOwner) {
+            // Normal users have no phone number, so there is nothing to verify.
+            this._userData.setUserData(res.data, res.data.token);
+            this._toast.success('تم إنشاء الحساب بنجاح!');
+            this._router.navigate(['/home']);
+            return;
+          }
+          // Owner sign-up step 4: sign in; login then leads to the phone verification
+          // (step 5–6), the restaurant details (step 7) and the dashboard.
+          this._toast.success('تم إنشاء الحساب بنجاح! سجّل الدخول لاستكمال بيانات المطعم');
+          this._router.navigate(['/login'], {
+            queryParams: { username: cleanFormValue.username || '' }
           });
         }
       },

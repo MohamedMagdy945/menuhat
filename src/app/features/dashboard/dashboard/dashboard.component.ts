@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy, OnInit, computed } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, OnInit, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { DashboardOrderSectionComponent } from './components/dashboard-order-section/dashboard-order-section.component';
@@ -31,6 +31,9 @@ export class DashboardComponent implements OnInit {
     const path = url.startsWith('/') ? url : `/${url}`;
     return `${environment.filesUrl}${path}`;
   }
+
+  /** The cover image failed to load → show the orange banner as when there is no cover. */
+  readonly coverFailed = signal(false);
 
   readonly restaurant = computed(() => {
     const data = this.dashboardData();

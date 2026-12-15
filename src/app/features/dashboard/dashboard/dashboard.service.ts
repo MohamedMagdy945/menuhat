@@ -427,19 +427,9 @@ export class DashboardService {
             (Array.isArray(res) ? res : []);
 
           if (Array.isArray(raw) && raw.length > 0) {
-            this.dashboardData.update((prev) => {
-              if (!prev) {
-                return {
-                  restaurant: {} as any,
-                  statistics: {} as any,
-                  currentOrders: raw,
-                };
-              }
-              return {
-                ...prev,
-                currentOrders: raw,
-              };
-            });
+            // Only patch loaded dashboard data: a stub with an empty restaurant would stop the
+            // pages from loading the real one (they showed placeholder data instead).
+            this.dashboardData.update((prev) => (prev ? { ...prev, currentOrders: raw } : prev));
           }
         },
       }),

@@ -22,6 +22,8 @@ export class AdminRestaurantCardComponent {
   readonly deleting = input(false);
   /** True while the visibility of this restaurant is being changed. */
   readonly toggling = input(false);
+  /** True while the open / closed status of this restaurant is being changed. */
+  readonly togglingOpen = input(false);
 
   /** Visits in compact form, e.g. 14.2K. */
   readonly visitsLabel = computed(() => COMPACT_NUMBER.format(this.row().menu.visitsCount ?? 0));
@@ -31,6 +33,7 @@ export class AdminRestaurantCardComponent {
   readonly edit = output<AdminMenu>();
   readonly delete = output<AdminMenu>();
   readonly toggleVisibility = output<AdminMenu>();
+  readonly toggleOpen = output<AdminMenu>();
 
   private readonly _router = inject(Router);
 

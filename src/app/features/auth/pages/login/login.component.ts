@@ -1,7 +1,10 @@
 import { Component, inject, OnInit, signal, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { PhoneVerificationService } from '../../services/phone-verification.service';
+import { OwnerOnboardingService } from '../../services/owner-onboarding.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { USER_TYPES } from '../../../../core/constants/user-types.constants';
 import { LoginService } from '../../services/login.service';
@@ -32,6 +35,9 @@ export class LoginComponent implements OnInit {
   private readonly _Router = inject(Router);
   private readonly _userDataService = inject(UserDataService);
   private readonly _cdr = inject(ChangeDetectorRef);
+  private readonly _phone = inject(PhoneVerificationService);
+  private readonly _route = inject(ActivatedRoute);
+  private readonly _onboarding = inject(OwnerOnboardingService);
 
   loginForm!: FormGroup;
   isLoading = signal<boolean>(false);
@@ -54,6 +60,10 @@ export class LoginComponent implements OnInit {
       mobile: ['', [Validators.required]],
       password: ['', [Validators.required]]
     });
+
+    // Coming from the owner registration: prefill the new username.
+    const username = this._route.snapshot.queryParamMap.get('username');
+    if (username) this.loginForm.patchValue({ mobile: username });
 
     this.loginForm.valueChanges.subscribe(() => {
       if (this.errorMessage()) {
@@ -102,31 +112,14 @@ export class LoginComponent implements OnInit {
             const isOwner = res.data.userTypeId === USER_TYPES.owner || !!res.data.businessOwner;
 
             if (isOwner) {
-              // Admin/Owner: check if dashboard exists
-              this._AuthServices.getOwnerDashboard(res.data.token).subscribe({
-                next: (dashRes) => {
-                  this.isLoading.set(false);
-                  this._cdr.detectChanges();
-                  if (dashRes && (dashRes.isSuccess === false || dashRes.status === false)) {
-                    this._Router.navigate(['/create-restaurant']);
-                  } else {
-                    this._Router.navigate(['/dashboard']);
-                  }
-                },
-                error: (dashErr) => {
-                  // If dashboard returns with error, navigate to create new restaurant page
-                  console.warn('Dashboard check returned error, navigating to create restaurant:', dashErr);
-                  this.isLoading.set(false);
-                  this._cdr.detectChanges();
-                  this._Router.navigate(['/create-restaurant']);
-                }
-              });
-            } else {
-              // Regular user / customer -> go to home
-              this.isLoading.set(false);
-              this._cdr.detectChanges();
-              this._Router.navigate(['/home']);
+              // Kept in memory for the background re-login after the restaurant is created.
+              this._onboarding.remember(loginData.mobile, loginData.password);
+              this.continueOwner(res.data.token, res.data.menuId);
+              return;
             }
+            // Regular user / customer -> go to home
+            this.isLoading.set(false);
+            this._Router.navigate(['/home']);
           } else {
             this.isLoading.set(false);
             this.errorMessage.set(res?.message || 'تعذر تسجيل الدخول، يرجى التحقق من صحة البيانات والمحاولة مجدداً');
@@ -146,8 +139,40 @@ export class LoginComponent implements OnInit {
       });
   }
 
-  loginWithGoogle(): void {
-    console.log('Logging in with Google...');
+  /**
+   * Owner sign-up steps after the first login: verify a mobile number
+   * (/send-mobile-verification) → create the restaurant (/create-restaurant) → /dashboard.
+   */
+  private continueOwner(token: string, menuId?: number | null): void {
+    this._phone
+      .getVerifiedNumbers(this.appId)
+      .pipe(catchError(() => of<string[] | null>(null)))
+      .subscribe((numbers) => {
+        if (numbers && numbers.length === 0) {
+          this.isLoading.set(false);
+          this._Router.navigate(['/send-mobile-verification'], { queryParams: { role: 'owner' } });
+          return;
+        }
+        if (menuId) {
+          this.isLoading.set(false);
+          this._onboarding.clear();
+          this._Router.navigate(['/dashboard']);
+          return;
+        }
+        // No menuId in the login response: ask the dashboard whether a restaurant exists.
+        this._AuthServices.getOwnerDashboard(token).subscribe({
+          next: (dashRes) => {
+            this.isLoading.set(false);
+            const missing = dashRes && (dashRes.isSuccess === false || dashRes.status === false);
+            if (!missing) this._onboarding.clear();
+            this._Router.navigate([missing ? '/create-restaurant' : '/dashboard']);
+          },
+          error: () => {
+            this.isLoading.set(false);
+            this._Router.navigate(['/create-restaurant']);
+          },
+        });
+      });
   }
 }
 

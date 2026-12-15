@@ -7,17 +7,19 @@ import {
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MenuProductsService } from './menu-products.service';
 import { DashboardService } from '../../../dashboard/dashboard.service';
 import { MenuProduct } from '../../models/menu-product.model';
+import { MenuSubCategoriesService } from '../menu-sub-categories-page/menu-sub-categories.service';
+import { MenusService } from '../../menus.service';
+import { ToastService } from '../../../../../core/services/toast.service';
 import { ProductOfferModalComponent } from '../product-offer-modal/product-offer-modal.component';
 
 @Component({
   selector: 'app-menu-products-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ProductOfferModalComponent],
+  imports: [CommonModule, RouterLink, ProductOfferModalComponent],
   templateUrl: './menu-products-page.component.html',
   styleUrl: './menu-products-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +29,9 @@ export class MenuProductsPageComponent implements OnInit {
   protected readonly dashboardService = inject(DashboardService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly toast = inject(ToastService);
+  private readonly subCategoriesService = inject(MenuSubCategoriesService);
+  private readonly menusService = inject(MenusService);
 
   // Core Signals
   readonly products = this.productsService.products;
@@ -42,47 +47,19 @@ export class MenuProductsPageComponent implements OnInit {
 
   /** Product in the «خصم» dialog (null = closed). */
   readonly offerProduct = signal<MenuProduct | null>(null);
-
-  // Filter & Search
-  readonly searchQuery = signal<string>('');
-  readonly activeStatusFilter = signal<'all' | 'offers' | 'active' | 'hidden'>('all');
+  /** Product whose «⋮» menu is open (null = none). */
+  readonly openMenuId = signal<number | null>(null);
+  /** Product whose visibility is being saved (null = none). */
+  readonly togglingId = signal<number | null>(null);
 
   readonly restaurantName = computed<string>(() => {
     const data = this.dashboardService.dashboardData();
-    return data?.restaurant?.name || 'كومبو سفن فودز';
-  });
-
-  // Filtered Products Computed
-  readonly filteredProducts = computed(() => {
-    const query = this.searchQuery().trim().toLowerCase();
-    const filter = this.activeStatusFilter();
-    let list = this.products();
-
-    // Text search filter
-    if (query) {
-      list = list.filter(
-        (p) =>
-          (p.productName && p.productName.toLowerCase().includes(query)) ||
-          (p.productName_En && p.productName_En.toLowerCase().includes(query)) ||
-          (p.serial && p.serial.toLowerCase().includes(query)) ||
-          (p.description && p.description.toLowerCase().includes(query)),
-      );
-    }
-
-    // Status filter
-    if (filter === 'offers') {
-      list = list.filter((p) => p.isOffer || (p.details && p.details.some((d) => d.isOffer)));
-    } else if (filter === 'active') {
-      list = list.filter((p) => !p.isHidden && !p.productIsHidden);
-    } else if (filter === 'hidden') {
-      list = list.filter((p) => p.isHidden || p.productIsHidden);
-    }
-
-    return list;
+    return data?.restaurant?.name || '';
   });
 
   ngOnInit(): void {
-    if (!this.dashboardService.dashboardData()) {
+    // Reload when the restaurant is missing (e.g. right after creating it).
+    if (!this.dashboardService.dashboardData()?.restaurant?.id) {
       this.dashboardService.loadDashboard();
     }
 
@@ -95,18 +72,17 @@ export class MenuProductsPageComponent implements OnInit {
           this.route.snapshot.paramMap.get('id') ||
           1,
       );
-      const subName = qParams.get('subCategoryName') || qParams.get('name');
-      const catName = qParams.get('categoryName');
-
       this.menuCategoryId.set(catId);
       this.menuSubCategoryId.set(subCatId);
 
-      if (subName) {
-        this.subCategoryTitle.set(subName);
-      }
-      if (catName) {
-        this.categoryTitle.set(catName);
-      }
+      // Names are not in the URL: take them from the category lists already loaded
+      // (the first product's names replace them once the list arrives).
+      const sub = this.subCategoriesService.subCategories().find((s) => s.id === subCatId);
+      const cat = this.menusService.mainCategories().find((c) => c.id === catId);
+      const subName = sub?.menuSubCategoryName || sub?.name;
+      const catName = cat?.menuMainCategoryName || cat?.name;
+      if (subName) this.subCategoryTitle.set(subName);
+      if (catName) this.categoryTitle.set(catName);
 
       this.loadProducts();
     });
@@ -142,5 +118,35 @@ export class MenuProductsPageComponent implements OnInit {
 
   formatPrice(price: number): string {
     return Number(price).toFixed(2).replace(/\.00$/, '');
+  }
+
+  isHidden(prod: MenuProduct): boolean {
+    return !!(prod.isHidden || prod.productIsHidden);
+  }
+
+  /** Card «⋮» menu (one open at a time). */
+  toggleActionsMenu(id: number): void {
+    this.openMenuId.update((current) => (current === id ? null : id));
+  }
+
+  openOffer(prod: MenuProduct): void {
+    this.openMenuId.set(null);
+    this.offerProduct.set(prod);
+  }
+
+  toggleVisibility(prod: MenuProduct): void {
+    if (this.togglingId() !== null) return;
+    const willHide = !this.isHidden(prod);
+    this.togglingId.set(prod.id);
+    this.productsService.toggleProductHidden(prod).subscribe({
+      next: () => {
+        this.togglingId.set(null);
+        this.toast.success(willHide ? 'تم إخفاء الصنف' : 'تم إظهار الصنف');
+      },
+      error: () => {
+        this.togglingId.set(null);
+        this.toast.error('تعذر تغيير حالة ظهور الصنف، حاول مرة أخرى');
+      },
+    });
   }
 }

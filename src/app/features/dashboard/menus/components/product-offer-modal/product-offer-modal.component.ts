@@ -18,8 +18,9 @@ import { MenuProductsService } from '../menu-products-page/menu-products.service
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * «خصم» dialog for one product: the size (or price) to discount, discount % + start / end time →
- * POST /MenuProductsOffers/AddMenuProductOffer/{restaurantSerial} via MenuProductsService.
+ * «خصم» dialog for one product: the size (or price) to discount, discount % + start / end time.
+ * A size → PUT /MenuProductsOffers/UpdateMenuProductPriceOffer/{restaurantSerial} (productId +
+ * productPriceId); a product without sizes → POST /MenuProductsOffers/AddMenuProductOffer/{restaurantSerial}.
  */
 @Component({
   selector: 'app-product-offer-modal',
@@ -47,11 +48,16 @@ export class ProductOfferModalComponent {
     if (!p) return [];
     const sizes = (p.details ?? []).filter((d) => d.id > 0);
     if (sizes.length) {
-      return sizes.map((d) => ({ id: d.id, label: d.title || 'حجم', price: d.price }));
+      return sizes.map((d) => ({
+        id: d.id,
+        label: d.title || 'حجم',
+        price: d.price,
+        isSize: true,
+      }));
     }
-    return [{ id: p.id, label: p.productName || 'السعر', price: p.price }];
+    return [{ id: p.id, label: p.productName || 'السعر', price: p.price, isSize: false }];
   });
-  /** Chosen size (`productId` of the request). */
+  /** Chosen size (or the product itself when it has no sizes). */
   readonly targetId = signal(0);
   readonly target = computed(() => this.targets().find((t) => t.id === this.targetId()) ?? null);
   readonly basePrice = computed(() => this.target()?.price ?? 0);
@@ -97,22 +103,29 @@ export class ProductOfferModalComponent {
 
   save(): void {
     const target = this.target();
-    if (!target || this.error() || this.isSaving()) return;
-    this._products
-      .addProductOffer({
-        productId: target.id,
-        discount: Number(this.discount()),
-        fromTime: new Date(this.fromTime()).toISOString(),
-        toTime: new Date(this.toTime()).toISOString(),
-      })
-      .subscribe({
-        next: (res) => {
-          const message = typeof res?.message === 'string' ? res.message : '';
-          this._toast.success(message || 'تم إضافة الخصم بنجاح');
-          this.closed.emit();
-        },
-        error: (err) => this._toast.error(errorText(err, 'تعذر إضافة الخصم، حاول مرة أخرى')),
-      });
+    const product = this.product();
+    if (!target || !product || this.error() || this.isSaving()) return;
+    const offer = {
+      discount: Number(this.discount()),
+      fromTime: new Date(this.fromTime()).toISOString(),
+      toTime: new Date(this.toTime()).toISOString(),
+    };
+    // A size → UpdateMenuProductPriceOffer (product + size id); no sizes → AddMenuProductOffer.
+    const request$ = target.isSize
+      ? this._products.addProductPriceOffer({
+          ...offer,
+          productId: product.id,
+          productPriceId: target.id,
+        })
+      : this._products.addProductOffer({ ...offer, productId: product.id });
+    request$.subscribe({
+      next: (res) => {
+        const message = typeof res?.message === 'string' ? res.message : '';
+        this._toast.success(message || 'تم إضافة الخصم بنجاح');
+        this.closed.emit();
+      },
+      error: (err) => this._toast.error(errorText(err, 'تعذر إضافة الخصم، حاول مرة أخرى')),
+    });
   }
 }
 

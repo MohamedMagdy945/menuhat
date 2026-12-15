@@ -301,7 +301,8 @@ export class EditRestaurantComponent implements OnInit {
       coverURL: file('cover'),
       fromTime: this.toTimeSpan(v.fromTime),
       toTime: this.toTimeSpan(v.toTime),
-      notes: v.notes.trim() || null,
+      // The backend rejects `notes: null` with a 400 («البيانات المدخلة غير صحيحة»); "" is accepted.
+      notes: v.notes.trim(),
       isVisable: v.isVisable,
       deliverymthod: this.deliveryMethodId(),
       deliveryCompanyIds: this.deliveryMethodId() === 1 ? [] : this.selectedCompanyIds(),

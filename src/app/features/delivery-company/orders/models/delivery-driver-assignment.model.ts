@@ -3,4 +3,5 @@ export interface DeliveryDriverAssignment {
   orderId: number;
   driverId: number;
   driverName: string;
+  deliveryService: number;
 }

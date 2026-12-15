@@ -6,6 +6,7 @@ import { DASHBOARD_API_ENDPOINTS } from '../../../../../core/constants/dashboard
 import { MenuSubCategory } from '../../models/menu-sub-category.model';
 import { CreateSubCategoryDto } from '../../models/create-sub-category-dto.model';
 import { CreateMenuSubCategoryRequest } from '../../models/create-menu-sub-category-request.model';
+import { UpdateMenuSubCategoryRequest } from '../../models/update-menu-sub-category-request.model';
 import { MenusService } from '../../menus.service';
 import { FILES_ORIGIN } from '../../../../../core/constants/files.constants';
 @Injectable({
@@ -124,7 +125,8 @@ export class MenuSubCategoriesService {
       description: payload.description?.trim() ?? '',
       description_En: payload.description_En?.trim() ?? '',
       catOrder: payload.catOrder ?? 0,
-      photoURL: photo ? { base64String: photo } : null,
+      // No photo = { base64String: null }; a bare `null` makes the backend fail with a 500.
+      photoURL: { base64String: photo },
     };
 
     return this._menus.resolveRestaurantSerial().pipe(
@@ -153,29 +155,31 @@ export class MenuSubCategoriesService {
   // =========================================================================
   // PUT: /api/MenuSubCategories/{id}
   // =========================================================================
+  /** `payload.photoBase64`: undefined = keep the current photo, data URL = replace, null = remove. */
   updateSubCategory(id: number, payload: Partial<CreateSubCategoryDto>): Observable<any> {
     this.isSaving.set(true);
     this.errorMessage.set(null);
 
-    const body: Record<string, any> = {
+    const name = (payload.name || '').trim();
+    const body: UpdateMenuSubCategoryRequest = {
       id,
-      name: (payload.name || '').trim(),
-      name_En: (payload.name_En || '').trim(),
+      name,
+      name_En: payload.name_En?.trim() || name,
       menuCategoryId: Number(payload.menuCategoryId || 0),
-      description: payload.description || '',
-      description_En: payload.description_En || '',
+      description: payload.description?.trim() ?? '',
+      description_En: payload.description_En?.trim() ?? '',
       catOrder: payload.catOrder ?? 0,
     };
+    if (payload.photoBase64 !== undefined) body.photoURL = { base64String: payload.photoBase64 };
 
-    if (payload.photoBase64) {
-      body['photoURL'] = {
-        base64String: payload.photoBase64,
-      };
-    } else if (payload.photoURL) {
-      body['photoURL'] = payload.photoURL;
-    }
+    // PUT /MenuSubCategories/{id}?serial={restaurantSerial}
+    return this._menus.resolveRestaurantSerial().pipe(
+      switchMap((serial) =>
+        this.http.put<any>(`${DASHBOARD_API_ENDPOINTS.menuSubCategories}/${id}`, body, {
+          params: serial ? { serial } : {},
+        }),
+      ),
 
-    return this.http.put<any>(`${DASHBOARD_API_ENDPOINTS.menuSubCategories}/${id}`, body).pipe(
       tap({
         next: () => {
           this.isSaving.set(false);

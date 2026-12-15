@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { DashboardService } from '../../../dashboard/dashboard.service';
 import { MenusService } from '../../menus.service';
 import { MenuMainCategory } from '../../models/menu-main-category.model';
+import { ToastService } from '../../../../../core/services/toast.service';
 import { AddMenuCategoryComponent } from '../add-menu-category/add-menu-category.component';
 
 @Component({
@@ -27,6 +28,7 @@ export class MenuCategoriesPageComponent implements OnInit {
   protected readonly dashboardService = inject(DashboardService);
   protected readonly menusService = inject(MenusService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
   // Categories signals from service
   readonly mainCategories = this.menusService.mainCategories;
@@ -36,21 +38,21 @@ export class MenuCategoriesPageComponent implements OnInit {
   // Modals state
   /** Inline «إضافة قسم رئيسي» form above the list. */
   readonly isAddOpen = signal<boolean>(false);
-  readonly showEditModal = signal<boolean>(false);
+  /** Category being edited in the same inline form (replaces the list while open). */
+  readonly editingCategory = signal<MenuMainCategory | null>(null);
   readonly showDeleteModal = signal<boolean>(false);
 
   // Active item & form fields
   readonly selectedCategory = signal<MenuMainCategory | null>(null);
-  readonly categoryName = signal<string>('');
-  readonly categoryNameEn = signal<string>('');
 
   readonly restaurantName = computed<string>(() => {
     const data = this.dashboardService.dashboardData();
-    return data?.restaurant?.name || 'كومبو سفن فودز';
+    return data?.restaurant?.name || '';
   });
 
   ngOnInit(): void {
-    if (!this.dashboardService.dashboardData()) {
+    // Reload when the restaurant is missing (e.g. right after creating it).
+    if (!this.dashboardService.dashboardData()?.restaurant?.id) {
       this.dashboardService.loadDashboard();
     }
     this.menusService.getAllMainCategories().subscribe();
@@ -73,35 +75,14 @@ export class MenuCategoriesPageComponent implements OnInit {
     this.isAddOpen.update((open) => !open);
   }
 
-  openEditModal(cat: MenuMainCategory): void {
-    this.selectedCategory.set(cat);
-    this.categoryName.set(cat.menuMainCategoryName || cat.name || '');
-    this.categoryNameEn.set(cat.menuMainCategoryName_En || cat.name_En || '');
-    this.showEditModal.set(true);
+  openEdit(cat: MenuMainCategory): void {
+    this.isAddOpen.set(false);
+    this.editingCategory.set(cat);
   }
 
-  closeEditModal(): void {
-    this.showEditModal.set(false);
-    this.selectedCategory.set(null);
-  }
-
-  saveEditCategory(): void {
-    const cat = this.selectedCategory();
-    const name = this.categoryName().trim();
-    if (!cat || !name) return;
-
-    this.menusService
-      .updateMainCategory(cat.id, {
-        menuMainCategoryName: name,
-        menuMainCategoryName_En: this.categoryNameEn().trim() || undefined,
-        name,
-        name_En: this.categoryNameEn().trim() || undefined,
-      })
-      .subscribe({
-        next: () => {
-          this.closeEditModal();
-        },
-      });
+  closeForm(): void {
+    this.isAddOpen.set(false);
+    this.editingCategory.set(null);
   }
 
   askDeleteCategory(cat: MenuMainCategory): void {
@@ -117,7 +98,19 @@ export class MenuCategoriesPageComponent implements OnInit {
       next: () => {
         this.showDeleteModal.set(false);
         this.selectedCategory.set(null);
+        this.toast.success('تم حذف القسم الرئيسي');
       },
+      error: (err) => this.toast.error(errorText(err, 'تعذر حذف القسم، حاول مرة أخرى')),
     });
   }
+}
+
+/** Backend errors come as `{ message: string }`, `{ message: { value } }` or a plain string. */
+function errorText(err: unknown, fallback: string): string {
+  const body = (err as { error?: unknown })?.error;
+  if (typeof body === 'string' && body.trim()) return body;
+  const message = (body as { message?: unknown } | null)?.message;
+  if (typeof message === 'string' && message) return message;
+  const value = (message as { value?: unknown } | undefined)?.value;
+  return typeof value === 'string' && value ? value : fallback;
 }

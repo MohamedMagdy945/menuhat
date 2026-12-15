@@ -169,8 +169,12 @@
         <app-admin-restaurant-card class="motion-stagger" [style.--i]="$index"
           [row]="row"
           [deleting]="deletingId() === row.menu.menuId"
+          [toggling]="togglingId() === row.menu.menuId"
+          [togglingOpen]="openingId() === row.menu.menuId"
           (edit)="openEdit($event)"
           (delete)="deleteMenu($event)"
+          (toggleVisibility)="toggleVisibility($event)"
+          (toggleOpen)="toggleOpen($event)"
         />
       }
     </div>

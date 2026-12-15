@@ -13,6 +13,7 @@ import { CreateRestaurantRequest } from '../../../restaurants/models/create-rest
 import { ToastService } from '../../../../core/services/toast.service';
 import { DashboardService } from '../../dashboard/dashboard.service';
 import { UserDataService } from '../../../../core/services/userData.service';
+import { OwnerOnboardingService } from '../../../auth/services/owner-onboarding.service';
 import {
   RestaurantDeliveryFieldsComponent,
   restaurantDeliveryValid,
@@ -43,6 +44,7 @@ export class CreateRestaurantComponent implements OnInit {
   private readonly _dashboardService = inject(DashboardService);
   private readonly _cdr = inject(ChangeDetectorRef);
   private readonly _userData = inject(UserDataService);
+  private readonly _onboarding = inject(OwnerOnboardingService);
 
   form!: FormGroup;
   readonly isLoading = signal<boolean>(false);
@@ -405,13 +407,25 @@ export class CreateRestaurantComponent implements OnInit {
       next: (res) => {
         this.isLoading.set(false);
         this.createdRestaurantData.set(res?.data || res || {});
+        // Remember the new restaurant in the session (login only knows it from the next sign-in).
+        const created = res?.data ?? res?.result ?? res;
+        const user = this._userData.getUserData();
+        const menuId = Number(created?.id ?? created?.menuId) || null;
+        if (user && menuId) {
+          this._userData.setUserData(
+            { ...user, menuId, menuSerial: created?.serial ?? user.menuSerial ?? null },
+            this._userData.token() ?? undefined,
+          );
+        }
         this.responseSuccess.set(true);
         this._toast.success('تم تسجيل المطعم بنجاح! جاري التوجيه إلى لوحة التحكم...');
         this._cdr.markForCheck();
-        this._dashboardService.loadDashboard();
-        setTimeout(() => {
+        // Sign in again in the background so the token / session include the new restaurant,
+        // then load the dashboard with it.
+        this._onboarding.reloginInBackground().subscribe(() => {
+          this._dashboardService.loadDashboard();
           this.goToDashboard();
-        }, 1500);
+        });
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading.set(false);

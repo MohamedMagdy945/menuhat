@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { UserDataService } from '../../../../core/services/userData.service';
 import { resolveAdminFileUrl } from '../../../../features/admin-panel/utils/admin-file-url';
@@ -15,7 +15,6 @@ import { SidebarNavItem } from '../../../dashboard-layout/models/sidebar-nav-ite
 })
 export class DeliveryCompanySidebarComponent {
   private readonly _userData = inject(UserDataService);
-  private readonly _router = inject(Router);
 
   readonly isMobileOpen = input(false);
   readonly closed = output<void>();
@@ -81,7 +80,6 @@ export class DeliveryCompanySidebarComponent {
 
   logout(): void {
     this.close();
-    this._userData.clearUserData();
-    this._router.navigate(['/login-delivery-company']);
+    this._userData.logout('/login-delivery-company');
   }
 }

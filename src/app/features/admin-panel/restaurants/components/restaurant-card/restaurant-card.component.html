@@ -5,7 +5,7 @@
   tabindex="0"
   role="link"
   [attr.aria-label]="'تفاصيل المطعم ' + (row().menu.clientName || '')"
-  class="relative h-full w-full overflow-hidden rounded-2xl shadow-xs bg-white flex flex-col cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-orange-300 transition-[translate,box-shadow] duration-400 ease-out hover:-translate-y-1 hover:shadow-sm focus-visible:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+  class="relative h-full w-full overflow-hidden rounded-2xl shadow-xs bg-white flex flex-col cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-orange-300"
 >
   <!-- ================= IMAGE ================= -->
   <div class="relative block w-full overflow-hidden bg-slate-100">
@@ -20,33 +20,27 @@
     </div>
   </div>
 
-  <!-- Visibility switch - OUTSIDE LINK -->
-  <div
-    class="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/20 py-1 pl-1 pr-2.5 text-[11px] font-semibold leading-none text-white shadow-sm"
+  <!-- Visibility badge-switch (مرئي / مخفي), same style as the dashboard -->
+  <button
+    type="button"
+    role="switch"
+    (click)="toggleVisibility.emit(row().menu)"
+    [disabled]="toggling() || deleting()"
+    [attr.aria-checked]="!!row().menu.isVisable"
+    [attr.aria-label]="row().menu.isVisable ? 'إخفاء المطعم عن العملاء' : 'إظهار المطعم للعملاء'"
+    [title]="row().menu.isVisable ? 'مرئي — اضغط للإخفاء' : 'مخفي — اضغط للإظهار'"
+    class="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 rounded-full py-1 ps-2 pe-0.5 text-xs font-semibold shadow-xs cursor-pointer disabled:cursor-wait disabled:opacity-60"
+    [class]="row().menu.isVisable ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-500'"
   >
-    <span>{{ row().menu.isVisable ? 'ظاهر' : 'مخفي' }}</span>
-    <button
-      type="button"
-      role="switch"
-      [attr.aria-checked]="!!row().menu.isVisable"
-      aria-label="ظهور المطعم للعملاء"
-      (click)="toggleVisibility.emit(row().menu)"
-      [disabled]="toggling() || deleting()"
-      class="relative h-5 w-9 shrink-0 rounded-full cursor-pointer disabled:opacity-50"
-      [class]="row().menu.isVisable ? 'bg-emerald-500' : 'bg-slate-300'"
+    <span>{{ row().menu.isVisable ? 'مرئي' : 'مخفي' }}</span>
+    <span
+      class="flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 motion-reduce:transition-none"
+      [class]="row().menu.isVisable ? 'bg-green-500 justify-end' : 'bg-slate-300 justify-start'"
+      aria-hidden="true"
     >
-      <span
-        class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-xs flex items-center justify-center"
-        [class]="row().menu.isVisable ? 'left-0.5' : 'right-0.5'"
-      >
-        @if (toggling()) {
-          <span
-            class="h-2.5 w-2.5 animate-spin rounded-full border-2 border-slate-400 border-t-transparent"
-          ></span>
-        }
-      </span>
-    </button>
-  </div>
+      <span class="h-3 w-3 rounded-full bg-white shadow-xs"></span>
+    </span>
+  </button>
 
   <!-- ================= CONTENT ================= -->
   <div class="flex flex-1 flex-col mx-3 py-2">
@@ -56,20 +50,27 @@
         {{ row().menu.clientName }}
       </h3>
 
-      <div
-        class="flex shrink-0 items-center gap-1 text-xs font-semibold"
-        [class.text-emerald-500]="row().menu.isOpen"
-        [class.text-red-400]="!row().menu.isOpen"
+      <!-- Open / closed badge-switch (فتح / إغلاق المنيو) -->
+      <button
+        type="button"
+        role="switch"
+        (click)="toggleOpen.emit(row().menu)"
+        [disabled]="togglingOpen() || deleting()"
+        [attr.aria-checked]="!!row().menu.isOpen"
+        [attr.aria-label]="row().menu.isOpen ? 'إغلاق المنيو' : 'فتح المنيو'"
+        [title]="row().menu.isOpen ? 'مفتوح — اضغط للإغلاق' : 'مغلق — اضغط للفتح'"
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-full py-1 ps-2 pe-0.5 text-xs font-semibold cursor-pointer disabled:cursor-wait disabled:opacity-60"
+        [class]="row().menu.isOpen ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'"
       >
+        <span>{{ row().menu.isOpen ? 'مفتوح' : 'مغلق' }}</span>
         <span
-          class="h-1.5 w-1.5 shrink-0 rounded-full"
-          [class.bg-emerald-500]="row().menu.isOpen"
-          [class.bg-red-400]="!row().menu.isOpen"
-        ></span>
-        <span class="leading-3">
-          {{ row().menu.isOpen ? 'مفتوح الآن' : 'مغلق الآن' }}
+          class="flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 motion-reduce:transition-none"
+          [class]="row().menu.isOpen ? 'bg-emerald-500 justify-end' : 'bg-red-400 justify-start'"
+          aria-hidden="true"
+        >
+          <span class="h-3 w-3 rounded-full bg-white shadow-xs"></span>
         </span>
-      </div>
+      </button>
     </div>
 
     <!-- English name -->

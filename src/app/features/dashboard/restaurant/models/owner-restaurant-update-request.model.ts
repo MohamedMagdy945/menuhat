@@ -20,7 +20,8 @@ export interface OwnerRestaurantUpdateRequest {
   coverURL: Base64FilePayload | null;
   fromTime: string;
   toTime: string;
-  notes: string | null;
+  /** Never null: PUT returns 400 for `notes: null`; send "" when empty. */
+  notes: string;
   isVisable: boolean;
   /** 1 restaurant delivery, 2 delivery company, 3 both. */
   deliverymthod: number;

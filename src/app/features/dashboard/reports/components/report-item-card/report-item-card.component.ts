@@ -23,4 +23,3 @@ export class ReportItemCardComponent {
     return `${h}:00`;
   }
 }
-

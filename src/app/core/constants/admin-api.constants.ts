@@ -35,6 +35,10 @@ export const ADMIN_API_ENDPOINTS = {
   setMenuVisible: `${environment.apiUrl}/Admin/SetVisable`,
   /** PUT /{serial} — hides the restaurant from customers */
   setMenuHidden: `${environment.apiUrl}/Admin/SetUnVisable`,
+  /** PUT /{serial} — opens the restaurant for orders */
+  setMenuOpen: `${environment.apiUrl}/Admin/SetOpen`,
+  /** PUT /{serial} — closes the restaurant (no orders) */
+  setMenuClose: `${environment.apiUrl}/Admin/SetClose`,
 
   // ---------- Main categories ----------
   /** GET (paged) ?SortField=Id&PageNumber&PageSize&SearchValue&MenuId → AdminCategoriesResponse.

@@ -23,6 +23,8 @@ import { FormSelectComponent } from '../../../../../shared/components/form-selec
 import { LoadingButtonComponent } from '../../../../../shared/components/loading-button/loading-button.component';
 import { SystemImagesModalComponent } from '../../modals/system-images-modal/system-images-modal.component';
 import { ToastService } from '../../../../../core/services/toast.service';
+import { MenuProduct } from '../../models/menu-product.model';
+import { MenuProductsService } from '../menu-products-page/menu-products.service';
 
 @Component({
   selector: 'app-add-menu-item',
@@ -46,6 +48,11 @@ export class AddMenuItemComponent implements OnInit {
   protected readonly menusService = inject(MenusService);
   protected readonly subCategoriesService = inject(MenuSubCategoriesService);
   private readonly toast = inject(ToastService);
+  private readonly productsService = inject(MenuProductsService);
+
+  /** Product being edited (`?editId=`); 0 = adding a new product. */
+  readonly editId = signal<number>(0);
+  readonly isEdit = computed(() => this.editId() > 0);
 
   // Categories
   readonly mainCategories = this.menusService.mainCategories;
@@ -129,6 +136,21 @@ export class AddMenuItemComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const editId = Number(this.route.snapshot.queryParamMap.get('editId')) || 0;
+    if (editId > 0) {
+      this.editId.set(editId);
+      // The products page hands the product over in router state; otherwise load it.
+      const fromState = history.state?.product as MenuProduct | undefined;
+      if (fromState && Number(fromState.id) === editId) {
+        this.fillForm(fromState);
+      } else {
+        this.addMenuItemService.getMenuProduct(editId).subscribe((product) => {
+          if (product) this.fillForm(product);
+          else this.toast.error('تعذر تحميل بيانات الصنف');
+        });
+      }
+    }
+
     const qParamCat = this.route.snapshot.queryParamMap.get('menuCategoryId');
     const qParamSub = this.route.snapshot.queryParamMap.get('menuSubCategoryId');
 
@@ -156,6 +178,50 @@ export class AddMenuItemComponent implements OnInit {
         });
       },
     });
+  }
+
+  /** Edit mode: puts the product's current data into the form. */
+  private fillForm(p: MenuProduct): void {
+    this.nameAr.set(p.productName || '');
+    this.nameEn.set(p.productName_En || '');
+    this.descriptionAr.set(p.description || '');
+    this.descriptionEn.set(p.description_En || '');
+    this.imagePreview.set(p.photoURL ? this.productsService.resolveImageUrl(p.photoURL) : null);
+
+    const catId = Number(p.menuCategoryId) || 0;
+    const subId = Number(p.menuSubCategoryId) || 0;
+    if (catId && catId !== this.menuCategoryId()) {
+      this.menuCategoryId.set(catId);
+      this.subCategoriesService.getAllSubCategories(catId).subscribe();
+    }
+    if (subId) this.menuSubCategoryId.set(subId);
+
+    const details = p.details ?? [];
+    if (details.length > 0) {
+      this.pricingMode.set('multiple');
+      this.sizes.set(
+        details.map((d) => ({
+          id: `size-${d.id}`,
+          serverId: Number(d.id) || undefined,
+          nameAr: d.title || '',
+          nameEn: d.title_En || '',
+          price: Number(d.price ?? 0),
+        })),
+      );
+    } else {
+      this.pricingMode.set('single');
+      this.singlePrice.set(Number(p.price ?? 0) || null);
+    }
+
+    this.additions.set(
+      (p.additions ?? []).map((a) => ({
+        id: `addition-${a.id}`,
+        serverId: Number(a.id) || undefined,
+        nameAr: a.name || '',
+        nameEn: a.name_En || '',
+        price: Number(a.price ?? 0),
+      })),
+    );
   }
 
   onCategoryChange(catId: number): void {
@@ -334,7 +400,7 @@ export class AddMenuItemComponent implements OnInit {
 
     const details = haveMoreInfo
       ? this.sizes().map((s) => ({
-          id: 0,
+          id: s.serverId ?? 0,
           oneClickParentId: null,
           oneClickProductId: null,
           title: s.nameAr.trim(),
@@ -356,39 +422,43 @@ export class AddMenuItemComponent implements OnInit {
       details,
       selectedSystemImageId: Number(this.selectedSystemImageId() || 0),
       additions: additions.map((a) => ({
-        id: 0,
+        id: a.serverId ?? 0,
         name: a.nameAr.trim(),
         name_En: (a.nameEn || a.nameAr).trim(),
         price: Number(a.price),
       })),
     };
 
-    this.addMenuItemService.addMenuProduct(payload).subscribe({
+    const request$ = this.isEdit()
+      ? this.addMenuItemService.updateMenuProduct(this.editId(), payload)
+      : this.addMenuItemService.addMenuProduct(payload);
+
+    request$.subscribe({
       next: () => {
-        this.toast.success('تمت إضافة الصنف بنجاح!');
+        this.toast.success(this.isEdit() ? 'تم تعديل الصنف بنجاح' : 'تمت إضافة الصنف بنجاح!');
         this.openSubCategoryProducts(payload.menuCategoryId, payload.menuSubCategoryId);
       },
       error: (err) => {
-        this.toast.error(err?.error?.message || 'حدث خطأ أثناء إضافة الصنف');
+        this.toast.error(
+          err?.error?.message ||
+            (this.isEdit() ? 'حدث خطأ أثناء تعديل الصنف' : 'حدث خطأ أثناء إضافة الصنف'),
+        );
       },
     });
   }
 
-  /** After a successful add: the products of the sub-category the product was added to. */
+  /** After a successful add / edit: the products of the sub-category the product was added to. */
   private openSubCategoryProducts(menuCategoryId: number, menuSubCategoryId: number): void {
-    const sub = this.subCategories().find((s) => s.id === menuSubCategoryId);
-    const cat = this.mainCategories().find((c) => c.id === menuCategoryId);
     this.router.navigate(['/dashboard/menu/products'], {
-      queryParams: {
-        menuCategoryId,
-        menuSubCategoryId,
-        subCategoryName: sub?.menuSubCategoryName || sub?.name || null,
-        categoryName: cat?.menuMainCategoryName || cat?.name || null,
-      },
+      queryParams: { menuCategoryId, menuSubCategoryId },
     });
   }
 
   cancel(): void {
+    if (this.isEdit()) {
+      this.openSubCategoryProducts(this.menuCategoryId(), this.menuSubCategoryId());
+      return;
+    }
     this.router.navigate(['/dashboard/menu']);
   }
 

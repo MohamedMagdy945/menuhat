@@ -34,32 +34,11 @@ export class MostOrderedComponent implements OnInit {
   }
 
   readonly filterPeriod = signal<MostOrderedPeriodFilter>('all');
-  /** yyyy-MM-dd of the date picker (local day, used when the period is `custom`). */
-  readonly selectedDate = signal<string>(localIsoDate(new Date()));
   readonly errorMessage = this.mostOrderedService.errorMessage;
-  /** Latest day the picker allows (no orders exist in the future). */
-  readonly today = localIsoDate(new Date());
   readonly isLoading = this.mostOrderedService.isLoading;
   readonly searchQuery = signal<string>('');
   readonly selectedCategory = signal<string>('all');
   readonly showAll = signal<boolean>(true);
-
-  // Formatted Date Label (e.g., "24 أكتوبر 2023")
-  readonly formattedSelectedDate = computed(() => {
-    if (this.filterPeriod() !== 'custom') return 'اختر تاريخ';
-    try {
-      const [y, m, day] = this.selectedDate().split('-').map(Number);
-      const d = new Date(y, (m || 1) - 1, day || 1);
-      if (isNaN(d.getTime())) return 'جميع التواريخ';
-      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(d);
-    } catch {
-      return this.selectedDate();
-    }
-  });
 
   /** Items of the selected period, exactly as the server returned them. */
   readonly items = computed<ProductStatItem[]>(() => this.mostOrderedService.productStats());
@@ -130,68 +109,24 @@ export class MostOrderedComponent implements OnInit {
     this.fetchData();
   }
 
-  /**
-   * Opens the native calendar. A transparent date input only opens on its tiny calendar icon in
-   * desktop browsers, so the button calls showPicker() (focus + click as a fallback).
-   */
-  openDatePicker(input: HTMLInputElement): void {
-    try {
-      if (typeof input.showPicker === 'function') {
-        input.showPicker();
-        return;
-      }
-    } catch {
-      // showPicker throws outside a user gesture or in some embedded contexts; fall back below.
-    }
-    input.focus();
-    input.click();
-  }
-
-  /** A day picked in the date picker replaces the period buttons (`custom`). */
-  onDateChange(newDate: string): void {
-    if (!newDate) return;
-    this.selectedDate.set(newDate);
-    this.filterPeriod.set('custom');
-    this.fetchData();
-  }
-
   fetchData(): void {
     const period = this.filterPeriod();
     // A sub-category picked for another period may not exist in the new results.
     this.selectedCategory.set('all');
-    let dateFilter: DateFilterType = 'None';
-    let startDate: string | undefined;
-    let endDate: string | undefined;
-
-    if (period === 'custom') {
-      const day = this.selectedDate();
-      startDate = `${day}T00:00:00`;
-      endDate = `${day}T23:59:59`;
-    } else {
-      switch (period) {
-        case 'today':
-          dateFilter = 'CurrentDate';
-          break;
-        case 'yesterday':
-          dateFilter = 'Yesterday';
-          break;
-        case 'week':
-          dateFilter = 'LastSevenDays';
-          break;
-        case 'all':
-        default:
-          dateFilter = 'None';
-          break;
-      }
-    }
+    const dateFilter: DateFilterType =
+      period === 'today'
+        ? 'CurrentDate'
+        : period === 'yesterday'
+          ? 'Yesterday'
+          : period === 'week'
+            ? 'LastSevenDays'
+            : 'None';
 
     this._request?.unsubscribe();
     this._request = this.mostOrderedService
       .getProductStats({
         SortField: 'id',
         DateFilter: dateFilter,
-        StartDate: startDate,
-        EndDate: endDate,
       })
       .subscribe();
   }
@@ -203,10 +138,4 @@ export class MostOrderedComponent implements OnInit {
   toggleShowAll(): void {
     this.showAll.update((v) => !v);
   }
-}
-
-/** yyyy-MM-dd in the user's local time zone (toISOString would give the UTC day). */
-function localIsoDate(d: Date): string {
-  const pad = (n: number): string => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }

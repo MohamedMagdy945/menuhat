@@ -71,8 +71,7 @@ export class AccountDropdownComponent {
   logout(event?: Event): void {
     if (event) event.stopPropagation();
     this._dropdownState.close(this.dropdownId);
-    this._userDataService.clearUserData();
-    this._router.navigate(['/login']);
+    this._userDataService.logout();
   }
 
   @HostListener('document:click', ['$event'])

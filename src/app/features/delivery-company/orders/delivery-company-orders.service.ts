@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../core/environments/environment';
@@ -39,11 +39,18 @@ export class DeliveryCompanyOrdersService {
       );
   }
 
-  /** Assigns (or changes) the driver of an order. */
-  assignDriver(orderId: number, driverId: number): Observable<DeliveryApiResponse<unknown>> {
+  /** Assigns (or changes) the driver of an order; `deliveryService` is the delivery price (query param). */
+  assignDriver(
+    orderId: number,
+    driverId: number,
+    deliveryService: number | null,
+  ): Observable<DeliveryApiResponse<unknown>> {
+    let params = new HttpParams();
+    if (deliveryService != null) params = params.set('deliveryService', deliveryService);
     return this._http.put<DeliveryApiResponse<unknown>>(
       `${this._url}/orders/${orderId}/assign-driver/${driverId}`,
       {},
+      { params },
     );
   }
 }

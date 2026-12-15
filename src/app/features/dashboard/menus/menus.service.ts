@@ -6,6 +6,7 @@ import { DASHBOARD_API_ENDPOINTS } from '../../../core/constants/dashboard-api.c
 import { MenuMainCategory } from './models/menu-main-category.model';
 import { MenuSubCategory } from './models/menu-sub-category.model';
 import { CreateMenuMainCategoryRequest } from './models/create-menu-main-category-request.model';
+import { UpdateMenuMainCategoryRequest } from './models/update-menu-main-category-request.model';
 import { DashboardService } from '../dashboard/dashboard.service';
 import { OwnerRestaurantService } from '../restaurant/services/owner-restaurant.service';
 import { FILES_ORIGIN } from '../../../core/constants/files.constants';
@@ -130,7 +131,8 @@ export class MenusService {
       id: 0,
       name: arabicName,
       name_En: payload.name_En?.trim() || arabicName,
-      photoURL: payload.photoDataUrl ? { base64String: payload.photoDataUrl } : null,
+      // No photo = { base64String: null }; a bare `null` makes the backend fail with a 500.
+      photoURL: { base64String: payload.photoDataUrl || null },
       description: payload.description?.trim() ?? '',
       description_En: payload.description_En?.trim() ?? '',
     };
@@ -157,32 +159,34 @@ export class MenusService {
     );
   }
 
+  /**
+   * PUT /MenuMainCategories/{id}. `photo`: undefined = keep the current photo (key left out),
+   * a data URL = replace it, null = remove it.
+   */
   updateMainCategory(
     id: number,
     payload: {
-      name?: string;
-      menuMainCategoryName?: string;
+      name: string;
       name_En?: string;
-      menuMainCategoryName_En?: string;
-      photoURL?: string | null;
-      [key: string]: any;
+      description?: string;
+      description_En?: string;
+      catOrder?: number;
+      photo?: string | null;
     },
   ): Observable<any> {
     this.isSaving.set(true);
     this.errorMessage.set(null);
 
-    const arabicName = (payload.menuMainCategoryName || payload.name || '').trim();
-    const englishName = (payload.menuMainCategoryName_En || payload.name_En || '').trim();
-
-    const body = {
-      ...payload,
+    const arabicName = payload.name.trim();
+    const body: UpdateMenuMainCategoryRequest = {
       id,
-      menuMainCategoryName: arabicName,
-      menuMainCategoryName_En: englishName,
       name: arabicName,
-      name_En: englishName,
-      photoURL: payload.photoURL ?? null,
+      name_En: payload.name_En?.trim() || arabicName,
+      description: payload.description?.trim() ?? '',
+      description_En: payload.description_En?.trim() ?? '',
+      catOrder: payload.catOrder ?? 0,
     };
+    if (payload.photo !== undefined) body.photoURL = { base64String: payload.photo };
 
     return this.http.put<any>(`${DASHBOARD_API_ENDPOINTS.menuMainCategories}/${id}`, body).pipe(
       tap({

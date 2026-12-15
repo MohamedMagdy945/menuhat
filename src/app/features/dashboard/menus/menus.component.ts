@@ -24,24 +24,23 @@ export class MenusComponent implements OnInit {
     const rest = data?.restaurant;
     return {
       id: rest?.id ?? 0,
-      name: rest?.name || 'كومبو سفن فودز',
-      location: rest?.location || 'السادس من أكتوبر، القاهرة',
+      name: rest?.name || '',
+      location: rest?.location || '',
       isOpen: rest?.isOpen !== false,
       isVisible: rest?.isVisible !== false,
-      coverUrl: rest?.coverUrl
-        ? this.dashboardService.resolveImageUrl(rest.coverUrl)
-        : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop&q=80',
+      coverUrl: rest?.coverUrl ? this.dashboardService.resolveImageUrl(rest.coverUrl) : '',
       profileUrl: rest?.profileUrl ? this.dashboardService.resolveImageUrl(rest.profileUrl) : '',
       pdfUrl: rest?.pdfUrl ? this.dashboardService.resolveImageUrl(rest.pdfUrl) : '',
       qrCodeUrl: rest?.qrCodeUrl ? this.dashboardService.resolveImageUrl(rest.qrCodeUrl) : '',
-      visitsCount: rest?.visitsCount || 6714,
+      visitsCount: rest?.visitsCount ?? 0,
       rating: Number(rest?.rating) || 0,
       reviewsCount: Number(rest?.reviewsCount) || 0,
     };
   });
 
   ngOnInit(): void {
-    if (!this.dashboardService.dashboardData()) {
+    // Reload when the restaurant is missing (e.g. right after creating it).
+    if (!this.dashboardService.dashboardData()?.restaurant?.id) {
       this.dashboardService.loadDashboard();
     }
     this.menusService.getAllMainCategories().subscribe();

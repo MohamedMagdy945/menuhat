@@ -100,6 +100,14 @@ export class UserDataService {
     }
   }
 
+  /** Patches the stored delivery session (e.g. after the company edits its profile). */
+  updateDeliverySession(changes: Partial<DeliverySession>): void {
+    const current = this.deliverySession();
+    const token = this.token();
+    if (!current || !token) return;
+    this.setDeliverySession({ ...current, ...changes }, token);
+  }
+
   /**
    * Synchronously returns current user data.
    */
@@ -180,5 +188,22 @@ export class UserDataService {
         console.error('Error clearing user data from localStorage:', error);
       }
     }
+  }
+
+  /**
+   * Signs out completely: clears the session, **all** of the app's localStorage / sessionStorage
+   * (saved location, pending registration, …) and reloads the app at `redirectTo`, so no cached
+   * data of the previous account (restaurant, menus, orders kept in root services) survives.
+   */
+  logout(redirectTo = '/login'): void {
+    this.clearUserData();
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch (error) {
+      console.error('Error clearing storage on logout:', error);
+    }
+    window.location.replace(redirectTo);
   }
 }

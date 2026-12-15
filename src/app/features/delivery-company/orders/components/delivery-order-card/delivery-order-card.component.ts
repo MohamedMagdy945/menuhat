@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastService } from '../../../../../core/services/toast.service';
+import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
 import { FormSelectComponent } from '../../../../../shared/components/form-select/form-select.component';
 import { LoadingButtonComponent } from '../../../../../shared/components/loading-button/loading-button.component';
 import { FormSelectOption } from '../../../../../shared/models/form-select-option.model';
@@ -23,11 +24,12 @@ const TIME = new Intl.DateTimeFormat('ar-EG', { hour: '2-digit', minute: '2-digi
 
 /**
  * One delivery order: restaurant, customer, phones, delivery fee and assigned driver.
- * The driver toggle assigns / changes the driver (PUT orders/{orderId}/assign-driver/{driverId}).
+ * The driver button opens a modal (driver + delivery price) that assigns / changes the driver
+ * (PUT orders/{orderId}/assign-driver/{driverId}?deliveryService=price).
  */
 @Component({
   selector: 'app-delivery-order-card',
-  imports: [ReactiveFormsModule, FormSelectComponent, LoadingButtonComponent],
+  imports: [ReactiveFormsModule, FormInputComponent, FormSelectComponent, LoadingButtonComponent],
   templateUrl: './delivery-order-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -50,6 +52,10 @@ export class DeliveryOrderCardComponent {
   readonly isPanelOpen = signal(false);
   readonly isSaving = signal(false);
   readonly driverControl = new FormControl<number | string | null>(null, Validators.required);
+  readonly priceControl = new FormControl<number | null>(null, [
+    Validators.required,
+    Validators.min(0),
+  ]);
 
   readonly hasDriver = computed(() => {
     const o = this.order();
@@ -69,41 +75,43 @@ export class DeliveryOrderCardComponent {
     ];
   });
 
-  togglePanel(): void {
+  openModal(): void {
     if (this.isSaving()) return;
-    const open = !this.isPanelOpen();
-    if (open) {
-      // Preselect the current driver when he is still in the active list.
-      const current = this.order().deliveymenofDeliveryCompany;
-      const known = this.drivers().some((d) => d.value == current);
-      this.driverControl.reset(current && known ? current : null);
-    }
-    this.isPanelOpen.set(open);
+    const o = this.order();
+    // Preselect the current driver when he is still in the active list.
+    const current = o.deliveymenofDeliveryCompany;
+    const known = this.drivers().some((d) => d.value == current);
+    this.driverControl.reset(current && known ? current : null);
+    this.priceControl.reset(o.deliveryService ?? null);
+    this.isPanelOpen.set(true);
+  }
+
+  closeModal(): void {
+    if (this.isSaving()) return;
+    this.isPanelOpen.set(false);
   }
 
   save(): void {
     if (this.isSaving()) return;
     const driverId = Number(this.driverControl.value);
-    if (!driverId) {
+    if (!driverId || this.priceControl.invalid) {
       this.driverControl.markAsTouched();
+      this.priceControl.markAsTouched();
       return;
     }
+    const deliveryService = Number(this.priceControl.value);
     const order = this.order();
-    if (driverId === order.deliveymenofDeliveryCompany) {
-      this.isPanelOpen.set(false);
-      return;
-    }
 
     const driverName = this.drivers().find((d) => d.value == driverId)?.label ?? '';
     const wasAssigned = this.hasDriver();
     this.isSaving.set(true);
-    this._orders.assignDriver(order.id, driverId).subscribe({
+    this._orders.assignDriver(order.id, driverId, deliveryService).subscribe({
       next: () => {
         this.isSaving.set(false);
         this.isPanelOpen.set(false);
         this._toast.success(wasAssigned ? 'تم تغيير المندوب' : 'تم تعيين المندوب');
         this.justAssigned.set(true);
-        this.driverAssigned.emit({ orderId: order.id, driverId, driverName });
+        this.driverAssigned.emit({ orderId: order.id, driverId, driverName, deliveryService });
       },
       error: (err) => {
         this.isSaving.set(false);

@@ -14,20 +14,14 @@ import { MenusService } from '../../menus.service';
 import { DashboardService } from '../../../dashboard/dashboard.service';
 import { MenuSubCategory } from '../../models/menu-sub-category.model';
 import { MenuMainCategory } from '../../models/menu-main-category.model';
-import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
-import { LoadingButtonComponent } from '../../../../../shared/components/loading-button/loading-button.component';
+import { FormSelectComponent } from '../../../../../shared/components/form-select/form-select.component';
+import { ToastService } from '../../../../../core/services/toast.service';
 import { AddMenuSubCategoryComponent } from '../add-menu-sub-category/add-menu-sub-category.component';
 
 @Component({
   selector: 'app-menu-sub-categories-page',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    FormInputComponent,
-    LoadingButtonComponent,
-    AddMenuSubCategoryComponent,
-  ],
+  imports: [CommonModule, FormsModule, FormSelectComponent, AddMenuSubCategoryComponent],
   templateUrl: './menu-sub-categories-page.component.html',
   styleUrl: './menu-sub-categories-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +31,7 @@ export class MenuSubCategoriesPageComponent implements OnInit {
   protected readonly menusService = inject(MenusService);
   protected readonly dashboardService = inject(DashboardService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
 
   // Signals
@@ -52,21 +47,16 @@ export class MenuSubCategoriesPageComponent implements OnInit {
   // Modals state
   /** Inline «إضافة قسم فرعي» form (replaces the filters and list while open). */
   readonly isAddOpen = signal<boolean>(false);
-  readonly showEditModal = signal<boolean>(false);
+  /** Sub-category being edited in the same inline form (replaces the list while open). */
+  readonly editingSub = signal<MenuSubCategory | null>(null);
   readonly showDeleteModal = signal<boolean>(false);
 
   // Active item & form fields
   readonly selectedSubCategory = signal<MenuSubCategory | null>(null);
-  readonly formName = signal<string>('');
-  readonly formNameEn = signal<string>('');
-  readonly formMenuCategoryId = signal<number>(0);
-  readonly formDescription = signal<string>('');
-  readonly formPhotoBase64 = signal<string | null>(null);
-  readonly formPhotoPreview = signal<string | null>(null);
 
   readonly restaurantName = computed<string>(() => {
     const data = this.dashboardService.dashboardData();
-    return data?.restaurant?.name || 'كومبو سفن فودز';
+    return data?.restaurant?.name || '';
   });
 
   readonly filteredSubCategories = computed(() => {
@@ -80,7 +70,8 @@ export class MenuSubCategoriesPageComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    if (!this.dashboardService.dashboardData()) {
+    // Reload when the restaurant is missing (e.g. right after creating it).
+    if (!this.dashboardService.dashboardData()?.restaurant?.id) {
       this.dashboardService.loadDashboard();
     }
 
@@ -109,12 +100,7 @@ export class MenuSubCategoriesPageComponent implements OnInit {
   openProducts(sub: MenuSubCategory): void {
     const catId = sub.menuCategoryId || sub.menuMainCategoryId || this.activeCategoryFilter();
     this.router.navigate(['/dashboard/menu/products'], {
-      queryParams: {
-        menuCategoryId: catId,
-        menuSubCategoryId: sub.id,
-        subCategoryName: sub.menuSubCategoryName || sub.name,
-        categoryName: sub.menuCategoryName || sub.mainCategoryName,
-      },
+      queryParams: { menuCategoryId: catId, menuSubCategoryId: sub.id },
     });
   }
 
@@ -127,32 +113,8 @@ export class MenuSubCategoriesPageComponent implements OnInit {
   }
 
   setCategoryFilter(catId: number): void {
-    if (catId === this.activeCategoryFilter()) return;
+    if (!catId || catId === this.activeCategoryFilter()) return;
     this.loadSubCategories(catId);
-  }
-
-  // =========================================================================
-  // Image Selection (Base64)
-  // =========================================================================
-  onImageSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        this.formPhotoPreview.set(result);
-        // Extract raw base64 string
-        const base64 = result.includes(',') ? result.split(',')[1] : result;
-        this.formPhotoBase64.set(base64);
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  removeImage(): void {
-    this.formPhotoPreview.set(null);
-    this.formPhotoBase64.set(null);
   }
 
   // =========================================================================
@@ -163,45 +125,16 @@ export class MenuSubCategoriesPageComponent implements OnInit {
   }
 
   // =========================================================================
-  // Edit Modal Actions
+  // Inline edit (same form as add)
   // =========================================================================
-  openEditModal(sub: MenuSubCategory): void {
-    this.selectedSubCategory.set(sub);
-    this.formName.set(sub.menuSubCategoryName || sub.name || '');
-    this.formNameEn.set(sub.menuSubCategoryName_En || sub.name_En || '');
-    this.formMenuCategoryId.set(
-      sub.menuCategoryId || sub.menuMainCategoryId || this.activeCategoryFilter() || 0,
-    );
-    this.formDescription.set(sub.description || '');
-    this.formPhotoBase64.set(null);
-    this.formPhotoPreview.set(sub.photoURL ? this.resolveImageUrl(sub.photoURL) : null);
-    this.showEditModal.set(true);
+  openEdit(sub: MenuSubCategory): void {
+    this.isAddOpen.set(false);
+    this.editingSub.set(sub);
   }
 
-  closeEditModal(): void {
-    this.showEditModal.set(false);
-    this.selectedSubCategory.set(null);
-  }
-
-  saveEditSubCategory(): void {
-    const sub = this.selectedSubCategory();
-    const name = this.formName().trim();
-    const catId = this.formMenuCategoryId();
-    if (!sub || !name || !catId) return;
-
-    this.subCategoriesService
-      .updateSubCategory(sub.id, {
-        name,
-        name_En: this.formNameEn().trim() || undefined,
-        menuCategoryId: catId,
-        description: this.formDescription().trim() || undefined,
-        photoBase64: this.formPhotoBase64(),
-      })
-      .subscribe({
-        next: () => {
-          this.closeEditModal();
-        },
-      });
+  closeForm(): void {
+    this.isAddOpen.set(false);
+    this.editingSub.set(null);
   }
 
   // =========================================================================
@@ -220,7 +153,19 @@ export class MenuSubCategoriesPageComponent implements OnInit {
       next: () => {
         this.showDeleteModal.set(false);
         this.selectedSubCategory.set(null);
+        this.toast.success('تم حذف القسم الفرعي');
       },
+      error: (err) => this.toast.error(errorText(err, 'تعذر حذف القسم الفرعي، حاول مرة أخرى')),
     });
   }
+}
+
+/** Backend errors come as `{ message: string }`, `{ message: { value } }` or a plain string. */
+function errorText(err: unknown, fallback: string): string {
+  const body = (err as { error?: unknown })?.error;
+  if (typeof body === 'string' && body.trim()) return body;
+  const message = (body as { message?: unknown } | null)?.message;
+  if (typeof message === 'string' && message) return message;
+  const value = (message as { value?: unknown } | undefined)?.value;
+  return typeof value === 'string' && value ? value : fallback;
 }
