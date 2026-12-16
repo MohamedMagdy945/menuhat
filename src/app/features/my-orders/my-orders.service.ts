@@ -1,9 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { environment } from '../../core/environments/environment';
 import { PageData } from '../../shared/models/pagination/page-data.model';
 import { IOrder } from '../cart/models/i-order.model';
+import { USER_API_ENDPOINTS } from '../../core/constants/user-api.constants';
 
 /** The signed-in customer's orders (طلباتي). */
 @Injectable({
@@ -28,7 +28,7 @@ export class MyOrdersService {
         items?: IOrder[] | null;
         itemsCount?: number | null;
         totalPages?: number | null;
-      } | null>(`${environment.apiUrl}/EMHome/GetMyOrders`, { params })
+      } | null>(USER_API_ENDPOINTS.myOrders, { params })
       .pipe(
         map((res) => {
           const items = Array.isArray(res?.items) ? res.items : [];
@@ -49,7 +49,7 @@ export class MyOrdersService {
    */
   undoOrder(serialOrder: string): Observable<unknown> {
     return this._http.post(
-      `${environment.apiUrl}/MenusOrders/UndoOrder/${encodeURIComponent(serialOrder)}`,
+      `${USER_API_ENDPOINTS.undoOrder}/${encodeURIComponent(serialOrder)}`,
       null,
     );
   }

@@ -1,8 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../environments/environment';
 import { MenuhatSettings } from '../models/menuhat-settings.model';
 import { MenuhatSocialLink } from '../models/menuhat-social-link.model';
+import { USER_API_ENDPOINTS } from '../constants/user-api.constants';
 
 /** Only real http(s) URLs (the backend may hold placeholders such as "htttp" or "10"). */
 function validUrl(value: string | null | undefined): string | null {
@@ -66,7 +66,7 @@ export class MenuhatSettingsService {
     if (this.requested) return;
     this.requested = true;
 
-    this.http.get<any>(`${environment.apiUrl}/MenuhatSettings/GetCurrentSettings`).subscribe({
+    this.http.get<any>(USER_API_ENDPOINTS.currentSettings).subscribe({
       next: (res) => this.settings.set((res?.data ?? res?.result ?? res) as MenuhatSettings),
       error: (err) => {
         this.requested = false; // allow a retry on the next page that needs it

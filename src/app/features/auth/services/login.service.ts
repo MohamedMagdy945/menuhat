@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../../core/environments/environment';
 import { LoginRequest } from '../models/login-request.model';
 import { LoginResponse } from '../models/login-response.model';
+import { USER_API_ENDPOINTS } from '../../../core/constants/user-api.constants';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +17,7 @@ export class LoginService {
       mobile: data.mobile,
       password: data.password
     };
-    return this._HttpClient.post<LoginResponse>(`${environment.apiUrl}/Auth/login`, payload);
+    return this._HttpClient.post<LoginResponse>(USER_API_ENDPOINTS.login, payload);
   }
 
   SetLogin(data: LoginRequest | Omit<LoginRequest, 'appId'>): Observable<LoginResponse> {
@@ -34,7 +34,7 @@ export class LoginService {
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
-    return this._HttpClient.get<any>(`${environment.apiUrl}/Dashboard`, { headers });
+    return this._HttpClient.get<any>(USER_API_ENDPOINTS.ownerDashboard, { headers });
   }
 }
 

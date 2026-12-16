@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { environment } from '../../../core/environments/environment';
 import { CreateRestaurantRequest } from '../models/create-restaurant-request.model';
 import { ClientsMenusResponse } from '../models/clients-menus-response.model';
 import { PageData } from '../../../shared/models/pagination/page-data.model';
 import { SearchResultItem } from '../../search/models/search-result-item.model';
 import { getRestaurantMenuId } from '../utils/restaurant-menu-id';
+import { USER_API_ENDPOINTS } from '../../../core/constants/user-api.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +15,7 @@ export class ClientsMenuService {
   private readonly _http = inject(HttpClient);
 
   createRestaurant(payload: CreateRestaurantRequest): Observable<any> {
-    return this._http.post<any>(`${environment.apiUrl}/ClientsMenus`, payload);
+    return this._http.post<any>(USER_API_ENDPOINTS.clientsMenus, payload);
   }
 
   /**
@@ -27,7 +27,7 @@ export class ClientsMenuService {
     pageSize: number,
   ): Observable<PageData<SearchResultItem>> {
     return this._http
-      .get<ClientsMenusResponse>(`${environment.apiUrl}/ClientsMenus`, {
+      .get<ClientsMenusResponse>(USER_API_ENDPOINTS.clientsMenus, {
         params: {
           SortField: 'RowNo',
           SearchValue: searchValue,

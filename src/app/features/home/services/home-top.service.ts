@@ -2,10 +2,10 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 
-import { environment } from '../../../core/environments/environment';
 import { USE_GLOBAL_LOADING } from '../../../core/loading/loading-context';
 import { Restaurant } from '../../restaurants/models/restaurant.model';
 import { HomeTopResponse } from '../models/home-top-response.model';
+import { USER_API_ENDPOINTS } from '../../../core/constants/user-api.constants';
 
 /**
  * Home restaurant sections (رائج الآن, الأكثر زيارة, الأقرب, الأعلى تقييماً, حسب المدن)
@@ -38,7 +38,7 @@ export class HomeTopService {
     const context = new HttpContext().set(USE_GLOBAL_LOADING, true);
 
     this._http
-      .get<HomeTopResponse>(`${environment.apiUrl}/EMHome/GetAllTop`, { context })
+      .get<HomeTopResponse>(USER_API_ENDPOINTS.homeTop, { context })
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: (response) => {

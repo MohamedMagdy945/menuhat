@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { environment } from '../../../core/environments/environment';
 import { RestaurantAlbum } from '../models/restaurant-album.model';
 import { RestaurantAlbumImagesResponse } from '../models/restaurant-album-images-response.model';
+import { USER_API_ENDPOINTS } from '../../../core/constants/user-api.constants';
 
 /** Public restaurant photo albums (Albums/* endpoints). */
 @Injectable({
@@ -15,7 +15,7 @@ export class RestaurantAlbumsService {
   /** GET /Albums/menu/{menuId} — the restaurant's albums (menuId = `main.id`). */
   getAlbums(menuId: number): Observable<RestaurantAlbum[]> {
     return this._http
-      .get<RestaurantAlbum[] | null>(`${environment.apiUrl}/Albums/menu/${menuId}`)
+      .get<RestaurantAlbum[] | null>(`${USER_API_ENDPOINTS.albums}/menu/${menuId}`)
       .pipe(map((res) => (Array.isArray(res) ? res : [])));
   }
 
@@ -26,7 +26,7 @@ export class RestaurantAlbumsService {
     pageSize: number,
   ): Observable<RestaurantAlbumImagesResponse> {
     return this._http
-      .get<RestaurantAlbumImagesResponse | null>(`${environment.apiUrl}/Albums/${albumId}/images`, {
+      .get<RestaurantAlbumImagesResponse | null>(`${USER_API_ENDPOINTS.albums}/${albumId}/images`, {
         params: { Page: page, PageSize: pageSize },
       })
       .pipe(

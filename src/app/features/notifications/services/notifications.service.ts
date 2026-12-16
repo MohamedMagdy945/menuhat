@@ -3,9 +3,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, of } from 'rxjs';
 import { AppNotification } from '../models/app-notification.model';
 import { NotificationsApiResponse } from '../models/notifications-api-response.model';
-import { environment } from '../../../core/environments/environment';
 import { UserDataService } from '../../../core/services/userData.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { USER_API_ENDPOINTS } from '../../../core/constants/user-api.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +14,6 @@ export class NotificationsService {
   private readonly http = inject(HttpClient);
   private readonly userDataService = inject(UserDataService);
   private readonly toastService = inject(ToastService);
-  private readonly apiUrl = environment.apiUrl;
 
   readonly notifications = signal<AppNotification[]>([]);
   readonly isLoading = signal<boolean>(false);
@@ -62,11 +61,11 @@ export class NotificationsService {
 
     // Call GET /api/notifications
     this.http
-      .get<NotificationsApiResponse | any>(`${this.apiUrl}/notifications`, { params })
+      .get<NotificationsApiResponse | any>(USER_API_ENDPOINTS.notifications, { params })
       .pipe(
         catchError((err) => {
           console.warn('GET /api/notifications with params failed, trying fallback...', err);
-          return this.http.get<any>(`${this.apiUrl}/notifications/GetAllNotifications`);
+          return this.http.get<any>(USER_API_ENDPOINTS.allNotifications);
         }),
         catchError((err) => {
           console.error('All notifications endpoints failed:', err);
@@ -113,7 +112,7 @@ export class NotificationsService {
 
     if (this.userDataService.getToken()) {
       this.http
-        .post(`${this.apiUrl}/notifications/MarkAllNotificationAsRead`, {})
+        .post(USER_API_ENDPOINTS.markAllNotificationsRead, {})
         .pipe(
           catchError((err) => {
             console.warn('Backend markAllAsRead failed or not supported:', err);
@@ -143,7 +142,7 @@ export class NotificationsService {
 
     if (this.userDataService.getToken()) {
       this.http
-        .delete(`${this.apiUrl}/notifications/${id}`)
+        .delete(`${USER_API_ENDPOINTS.notifications}/${id}`)
         .pipe(
           catchError((err) => {
             console.warn('Backend delete notification failed:', err);
@@ -162,7 +161,7 @@ export class NotificationsService {
 
     if (this.userDataService.getToken()) {
       this.http
-        .delete(`${this.apiUrl}/notifications/DeleteAllNotifications`)
+        .delete(USER_API_ENDPOINTS.deleteAllNotifications)
         .pipe(
           catchError((err) => {
             console.warn('Backend clear all notifications failed:', err);

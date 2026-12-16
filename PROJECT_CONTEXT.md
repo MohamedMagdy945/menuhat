@@ -51,7 +51,7 @@ src/
     ├── app.ts | app.html | app.config.ts | app.routes.ts
     ├── core/                      app-wide singletons
     │   ├── common-data/           CommonDateService – governments / cities / order-status… dropdown APIs
-    │   ├── constants/             dashboard-api.constants.ts (DASHBOARD_API_ENDPOINTS), files.constants.ts (FILES_ORIGIN), app.constants.ts (APP_ID = 2), admin-api.constants.ts (ADMIN_API_ENDPOINTS)
+    │   ├── constants/             dashboard-api.constants.ts (DASHBOARD_API_ENDPOINTS), user-api.constants.ts (USER_API_ENDPOINTS: customer side + sign-in/sign-up + common dropdowns/settings; bases documented "+ `/{id}`"), files.constants.ts (FILES_ORIGIN), app.constants.ts (APP_ID = 2), admin-api.constants.ts (ADMIN_API_ENDPOINTS)
     │   ├── environments/          environment.ts (apiUrl, filesUrl) – the only environment file
     │   ├── guards/                auth.guard.ts, loged.guard.ts, role.guard.ts
     │   ├── interceptors/          auth-interceptor.ts, loading.interceptor.ts

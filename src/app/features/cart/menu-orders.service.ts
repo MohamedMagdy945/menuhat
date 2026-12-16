@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of, switchMap } from 'rxjs';
-import { environment } from '../../core/environments/environment';
 import { CartService } from './cart.service';
 import { MenuOrderDTO } from './models/menu-order-dto.model';
 import { MenuOrderResponse } from './models/menu-order-response.model';
+import { USER_API_ENDPOINTS } from '../../core/constants/user-api.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -12,7 +12,7 @@ import { MenuOrderResponse } from './models/menu-order-response.model';
 export class MenuOrdersService {
   private readonly _http = inject(HttpClient);
   private readonly _cartService = inject(CartService);
-  private readonly _baseUrl = `${environment.apiUrl}/MenusOrders`;
+  private readonly _baseUrl = USER_API_ENDPOINTS.menusOrders;
 
   /**
    * Places an order and then refreshes the cart.

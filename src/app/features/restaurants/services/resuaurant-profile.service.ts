@@ -3,11 +3,11 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { RestaurantMenuProduct } from '../models/restaurant-menu-product.model';
 import { RestaurantPopularProductsResponse } from '../models/restaurant-popular-products-response.model';
-import { environment } from '../../../core/environments/environment';
 import { RestaurantRatingResponse } from '../models/restaurant-rating-response.model';
 import { AddEditRateRequest } from '../models/add-edit-rate-request.model';
 import { RestaurantDetails } from '../models/restaurant-details.model';
 import { USE_GLOBAL_LOADING } from '../../../core/loading/loading-context';
+import { USER_API_ENDPOINTS } from '../../../core/constants/user-api.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +17,7 @@ export class ResuaurantProfileService {
 
   GetRestaurantDetails(serial: string): Observable<RestaurantDetails> {
     return this._HttpClient.get<RestaurantDetails>(
-      `${environment.apiUrl}/ClientsMenus/GetMenus/${serial}`,
+      `${USER_API_ENDPOINTS.restaurantMenus}/${serial}`,
       {
         params: { IsFromQRCode: false },
         context: new HttpContext().set(USE_GLOBAL_LOADING, true),
@@ -29,7 +29,7 @@ export class ResuaurantProfileService {
   GetMostPopularProducts(serial: string): Observable<RestaurantMenuProduct[]> {
     return this._HttpClient
       .get<RestaurantPopularProductsResponse>(
-        `${environment.apiUrl}/ClientsMenus/GetMostPopularProducts`,
+        USER_API_ENDPOINTS.mostPopularProducts,
         { params: { serial } },
       )
       .pipe(
@@ -60,13 +60,13 @@ export class ResuaurantProfileService {
 
   GetTopFiveRates(serial: string): Observable<RestaurantRatingResponse> {
     return this._HttpClient.get<RestaurantRatingResponse>(
-      `${environment.apiUrl}/ClientsMenus/GetTopFiveRates/${serial}`,
+      `${USER_API_ENDPOINTS.topFiveRates}/${serial}`,
     );
   }
 
   /** POST /EMRates/AddEditRate { id (0 = new), menuId, rate, comment } — add or edit a rating. */
   AddEditRate(payload: AddEditRateRequest): Observable<unknown> {
-    return this._HttpClient.post(`${environment.apiUrl}/EMRates/AddEditRate`, payload, {
+    return this._HttpClient.post(USER_API_ENDPOINTS.addEditRate, payload, {
       context: new HttpContext().set(USE_GLOBAL_LOADING, true),
     });
   }

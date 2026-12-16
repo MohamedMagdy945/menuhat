@@ -1,7 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { finalize, map, Observable } from 'rxjs';
-import { environment } from '../../core/environments/environment';
 import { USE_GLOBAL_LOADING } from '../../core/loading/loading-context';
 import { MenuItem } from './models/menu-item.model';
 import { MenuItemsResponse } from './models/menu-items-response.model';
@@ -9,13 +8,13 @@ import { MenuProductResponse } from './models/menu-product-response.model';
 import { MenuProductsResponse } from '../dashboard/menus/models/menu-products-response.model';
 import { PageData } from '../../shared/models/pagination/page-data.model';
 import { SearchResultItem } from '../search/models/search-result-item.model';
+import { USER_API_ENDPOINTS } from '../../core/constants/user-api.constants';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MenuItemService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = environment.apiUrl;
 
   readonly mostRequested = signal<MenuItem[]>([]);
   readonly items = this.mostRequested;
@@ -29,7 +28,7 @@ export class MenuItemService {
    * Fetches product details and sizes from /api/MenuProducts/:id
    */
   getProductById(id: number): Observable<MenuProductResponse> {
-    return this.http.get<MenuProductResponse>(`${this.apiUrl}/MenuProducts/${id}`);
+    return this.http.get<MenuProductResponse>(`${USER_API_ENDPOINTS.menuProducts}/${id}`);
   }
 
   /**
@@ -41,7 +40,7 @@ export class MenuItemService {
     pageSize: number,
   ): Observable<PageData<SearchResultItem>> {
     return this.http
-      .get<MenuProductsResponse>(`${this.apiUrl}/MenuProducts`, {
+      .get<MenuProductsResponse>(USER_API_ENDPOINTS.menuProducts, {
         params: {
           SortField: 'RowNo',
           SearchValue: searchValue,
@@ -84,7 +83,7 @@ export class MenuItemService {
     const context = new HttpContext().set(USE_GLOBAL_LOADING, globalLoading);
 
     this.http
-      .get<MenuItemsResponse>(`${this.apiUrl}/EMHome/Mostrequested`, {
+      .get<MenuItemsResponse>(USER_API_ENDPOINTS.mostRequested, {
         params: {
           SortField: 'RowNo',
         },

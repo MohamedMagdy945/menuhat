@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { environment } from '../../../core/environments/environment';
 import { RecievePhoneVerificationPayload } from '../models/recieve-phone-verification-payload.model';
 import { CheckPhoneVerifiedPayload } from '../models/check-phone-verified-payload.model';
+import { USER_API_ENDPOINTS } from '../../../core/constants/user-api.constants';
 @Injectable({
   providedIn: 'root'
 })
@@ -15,14 +15,14 @@ export class PhoneVerificationService {
       appId,
       phone
     };
-    return this._http.post(`${environment.apiUrl}/PhoneVerifications/RecievePhoneVerification`, payload);
+    return this._http.post(USER_API_ENDPOINTS.receivePhoneVerification, payload);
   }
 
   /** GET /PhoneVerifications/GetAllNumbersForUser/{appId} → `{ result: string[] }` (verified numbers). */
   getVerifiedNumbers(appId: number = 2): Observable<string[]> {
     return this._http
       .get<{ result?: string[] | null }>(
-        `${environment.apiUrl}/PhoneVerifications/GetAllNumbersForUser/${appId}`,
+        `${USER_API_ENDPOINTS.phoneNumbersForUser}/${appId}`,
       )
       .pipe(map((res) => (Array.isArray(res?.result) ? res.result : [])));
   }
@@ -33,6 +33,6 @@ export class PhoneVerificationService {
       phone,
       otp
     };
-    return this._http.post(`${environment.apiUrl}/PhoneVerifications/CheckVerified`, payload);
+    return this._http.post(USER_API_ENDPOINTS.checkPhoneVerified, payload);
   }
 }

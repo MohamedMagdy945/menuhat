@@ -2,20 +2,18 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
-import { environment } from '../../core/environments/environment';
 import { ToastService } from '../../core/services/toast.service';
 import { UserDataService } from '../../core/services/userData.service';
 import { FavoritePreview } from './models/favorite-preview.model';
 import { FavoriteProduct } from './models/favorite-product.model';
 import { FavoritesResponse } from './models/favorites-response.model';
 import { ToggleFavoriteDto } from './models/toggle-favorite-dto.model';
-
-const FAVORITES_API = `${environment.apiUrl}/MenuProductsFavorites`;
+import { USER_API_ENDPOINTS } from '../../core/constants/user-api.constants';
 
 const ENDPOINTS = {
-  list: `${FAVORITES_API}/GetUPFavouriteByUserId`,
-  add: FAVORITES_API,
-  remove: (menuProductId: number) => `${FAVORITES_API}/${menuProductId}`,
+  list: USER_API_ENDPOINTS.favorites,
+  add: USER_API_ENDPOINTS.favoritesBase,
+  remove: (menuProductId: number) => `${USER_API_ENDPOINTS.favoritesBase}/${menuProductId}`,
 } as const;
 
 @Injectable({

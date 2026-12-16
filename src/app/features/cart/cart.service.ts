@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal, computed } from '@angular/core';
 import { Observable, finalize, map, switchMap, tap } from 'rxjs';
-import { environment } from '../../core/environments/environment';
 import { ToastService } from '../../core/services/toast.service';
 import { UserDataService } from '../../core/services/userData.service';
 import { flattenCart, sameAdditions, toCartAdditions } from './utils/cart-additions';
@@ -10,6 +9,7 @@ import { AddCartResponse } from './models/add-cart-response.model';
 import { CartMenuItem } from './models/cart-menu-item.model';
 import { CartMenuResponse } from './models/cart-menu-response.model';
 import { CartRawResponse } from './models/cart-raw-response.model';
+import { USER_API_ENDPOINTS } from '../../core/constants/user-api.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -32,7 +32,7 @@ export class CartService {
    */
   GetCartsByUserId(): Observable<CartMenuResponse> {
     this.isLoading.set(true);
-    return this._http.get<CartRawResponse>(`${environment.apiUrl}/CartMenus/GetCartsByUserId`).pipe(
+    return this._http.get<CartRawResponse>(USER_API_ENDPOINTS.cart).pipe(
       map(flattenCart),
       tap({
         next: (res) => this.cartData.set(res),
@@ -53,7 +53,7 @@ export class CartService {
       serial: it.serial ?? '',
     }));
     return this._http.post<AddCartResponse>(
-      `${environment.apiUrl}/CartMenus/AddItemsToCart`,
+      USER_API_ENDPOINTS.addToCart,
       payload,
     );
   }
@@ -94,7 +94,7 @@ export class CartService {
    */
   removeItem(cartItemId: number): Observable<CartMenuResponse> {
     return this._http
-      .delete(`${environment.apiUrl}/CartMenus/${cartItemId}`)
+      .delete(`${USER_API_ENDPOINTS.cartItem}/${cartItemId}`)
       .pipe(switchMap(() => this.GetCartsByUserId()));
   }
 

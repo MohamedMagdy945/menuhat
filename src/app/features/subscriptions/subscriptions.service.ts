@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { map, Observable, tap, throwError } from 'rxjs';
-import { environment } from '../../core/environments/environment';
 import { LocationService } from '../../core/services/location.service';
 import { UserDataService } from '../../core/services/userData.service';
 import { Restaurant } from '../restaurants/models/restaurant.model';
 import { getRestaurantMenuId, isValidMenuId } from '../restaurants/utils/restaurant-menu-id';
+import { USER_API_ENDPOINTS } from '../../core/constants/user-api.constants';
 
 /**
  * The customer's restaurant subscriptions (اشتراكاتي).
@@ -21,7 +21,6 @@ export class SubscriptionsService {
   private readonly _http = inject(HttpClient);
   private readonly _location = inject(LocationService);
   private readonly _userData = inject(UserDataService);
-  private readonly _api = `${environment.apiUrl}/EMHome`;
 
   readonly subscriptions = signal<Restaurant[]>([]);
   readonly isLoading = signal(false);
@@ -75,7 +74,9 @@ export class SubscriptionsService {
     this.isLoading.set(true);
     this.error.set(null);
     this._http
-      .get<{ result?: Restaurant[] | null } | null>(`${this._api}/GetMyMenus`, { params })
+      .get<{ result?: Restaurant[] | null } | null>(USER_API_ENDPOINTS.mySubscribedMenus, {
+        params,
+      })
       .pipe(map((res) => (Array.isArray(res?.result) ? res.result : [])))
       .subscribe({
         next: (list) => {
@@ -99,7 +100,7 @@ export class SubscriptionsService {
   subscribe(menuId: number | null | undefined, restaurant?: Restaurant): Observable<unknown> {
     // Never call the endpoint with `undefined` / `null` / `NaN` in the URL.
     if (!isValidMenuId(menuId)) return this._invalidId('Subscribe', menuId);
-    return this._http.post(`${this._api}/Subscribe/${menuId}`, null).pipe(
+    return this._http.post(`${USER_API_ENDPOINTS.subscribe}/${menuId}`, null).pipe(
       tap(() => {
         if (restaurant && !this.isSubscribed(menuId)) {
           this.subscriptions.update((list) => [restaurant, ...list]);
@@ -114,7 +115,7 @@ export class SubscriptionsService {
   unsubscribe(menuId: number | null | undefined): Observable<unknown> {
     if (!isValidMenuId(menuId)) return this._invalidId('Unsubscribe', menuId);
     return this._http
-      .post(`${this._api}/Unsubscribe/${menuId}`, null)
+      .post(`${USER_API_ENDPOINTS.unsubscribe}/${menuId}`, null)
       .pipe(
         tap(() =>
           this.subscriptions.update((list) =>

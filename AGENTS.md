@@ -96,7 +96,7 @@ Binding rules for anyone (human or AI agent) changing the **Menuhat** Angular fr
 ## 4. Backend, files & environment
 
 - **Config:** `src/app/core/environments/environment.ts` (the only environment file; there are no file replacements). `apiUrl` = REST base (`…/api`), `filesUrl` = uploaded files base (`…/UploadedFiles`). Switch backends by editing this file.
-- **Endpoints:** dashboard/owner endpoints are centralized in `core/constants/dashboard-api.constants.ts` (`DASHBOARD_API_ENDPOINTS`). Add new dashboard endpoints there and reuse them. Customer-side services build URLs from `environment.apiUrl` in the service itself — never in components.
+- **Endpoints:** dashboard/owner endpoints are centralized in `core/constants/dashboard-api.constants.ts` (`DASHBOARD_API_ENDPOINTS`). Add new dashboard endpoints there and reuse them. Admin endpoints live in `admin-api.constants.ts` (`ADMIN_API_ENDPOINTS`); customer-side, sign-in / sign-up and common-data endpoints in `user-api.constants.ts` (`USER_API_ENDPOINTS`). Add new endpoints to the matching file — never build URLs in components.
 - **Images — never use `apiUrl`:**
   - Absolute `http(s)://` URLs are used as-is.
   - Paths starting with `/UploadedFiles` or `/DefaultImages` are served from the file-server origin → `FILES_ORIGIN` (`core/constants/files.constants.ts`).

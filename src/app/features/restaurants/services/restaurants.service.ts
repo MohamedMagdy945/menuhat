@@ -2,18 +2,17 @@ import { Injectable, inject, signal, WritableSignal } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { finalize, Subscription } from 'rxjs';
 
-import { environment } from '../../../core/environments/environment';
 import { USE_GLOBAL_LOADING } from '../../../core/loading/loading-context';
 import { Restaurant } from '../models/restaurant.model';
 import { RestaurantQueryParams } from '../models/restaurant-query-params.model';
 import { RestaurantResponse } from '../models/restaurant-response.model';
 import { LoadRestaurantsParams } from '../models/load-restaurants-params.model';
+import { USER_API_ENDPOINTS } from '../../../core/constants/user-api.constants';
 @Injectable({
   providedIn: 'root',
 })
 export class RestaurantsService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = environment.apiUrl;
 
   // ============================================
   // Top Visits
@@ -40,7 +39,7 @@ export class RestaurantsService {
     );
 
     this.fetchRestaurants({
-      endpoint: '/EMHomeApp/GetTopVisits',
+      endpoint: USER_API_ENDPOINTS.topVisitedRestaurants,
       pageNumber,
       pageSize,
       globalLoading,
@@ -76,7 +75,7 @@ export class RestaurantsService {
     );
 
     this.fetchRestaurants({
-      endpoint: '/EMHomeApp/GetNearest',
+      endpoint: USER_API_ENDPOINTS.nearestRestaurants,
       pageNumber,
       pageSize,
       globalLoading,
@@ -112,7 +111,7 @@ export class RestaurantsService {
     );
 
     this.fetchRestaurants({
-      endpoint: '/EMHomeApp/GetTopRates',
+      endpoint: USER_API_ENDPOINTS.topRatedRestaurants,
       pageNumber,
       pageSize,
       globalLoading,
@@ -148,7 +147,7 @@ export class RestaurantsService {
     );
 
     this.fetchRestaurants({
-      endpoint: '/EMHomeApp/GetTrends',
+      endpoint: USER_API_ENDPOINTS.trendingRestaurants,
       pageNumber,
       pageSize,
       globalLoading,
@@ -187,7 +186,7 @@ export class RestaurantsService {
     const context = new HttpContext().set(USE_GLOBAL_LOADING, globalLoading);
 
     this._govAndCityRequest = this.http
-      .get<RestaurantResponse>(`${this.apiUrl}/EMHomeApp/GetByGovAndCity`, {
+      .get<RestaurantResponse>(USER_API_ENDPOINTS.restaurantsByGovAndCity, {
         params: query,
         context,
       })
@@ -286,7 +285,7 @@ export class RestaurantsService {
     const context = new HttpContext().set(USE_GLOBAL_LOADING, globalLoading);
 
     this.http
-      .get<RestaurantResponse>(`${this.apiUrl}${endpoint}`, {
+      .get<RestaurantResponse>(endpoint, {
         params,
         context,
       })
