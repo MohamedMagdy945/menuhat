@@ -14,6 +14,7 @@ import { Observable, filter, map, switchMap } from 'rxjs';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
 import { formatWorkingHours } from '../../../utils/admin-time';
+import { isRestaurantStatusOpen } from '../../../../../shared/utils/restaurant-open-status';
 import { AdminRestaurantsService } from '../../admin-restaurants.service';
 import { ConfirmModalComponent } from '../../../../../shared/components/confirm-modal/confirm-modal.component';
 import { AdminMenuBySerial } from '../../models/admin-menu-by-serial.model';
@@ -124,6 +125,7 @@ export class RestaurantEditComponent implements OnInit {
     const s = this.summary();
     return s ? [s.government_Ar, s.city_Ar].filter(Boolean).join(' - ') : '';
   });
+  readonly summaryOpen = computed(() => isRestaurantStatusOpen(this.summary()));
 
   /** Kept from GetMenu so PutMenu does not reset it. */
   private _hasNoImage: boolean | null = null;

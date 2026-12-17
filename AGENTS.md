@@ -95,7 +95,7 @@ Binding rules for anyone (human or AI agent) changing the **Menuhat** Angular fr
 
 ## 4. Backend, files & environment
 
-- **Config:** `src/app/core/environments/environment.ts` (the only environment file; there are no file replacements). `apiUrl` = REST base (`…/api`), `filesUrl` = uploaded files base (`…/UploadedFiles`). Switch backends by editing this file.
+- **Config:** `src/app/core/environments/environment.ts` (production default), `environment.development.ts` (`development`), and `environment.local.ts` (LAN `192.168.1.150:500`, `local`), swapped via `angular.json` `fileReplacements` and typed by `core/models/environment.model.ts` (`Environment`). Keys: `production`, `apiUrl` = REST base (`…/api`), `filesUrl` = uploaded files base (`…/UploadedFiles`), `reportsUrl` = reports/origin base. Switch backends in these files or run `npm run start:local`.
 - **Endpoints:** dashboard/owner endpoints are centralized in `core/constants/dashboard-api.constants.ts` (`DASHBOARD_API_ENDPOINTS`). Add new dashboard endpoints there and reuse them. Admin endpoints live in `admin-api.constants.ts` (`ADMIN_API_ENDPOINTS`); customer-side, sign-in / sign-up and common-data endpoints in `user-api.constants.ts` (`USER_API_ENDPOINTS`). Add new endpoints to the matching file — never build URLs in components.
 - **Images — never use `apiUrl`:**
   - Absolute `http(s)://` URLs are used as-is.
@@ -111,8 +111,8 @@ Binding rules for anyone (human or AI agent) changing the **Menuhat** Angular fr
 ## 5. Session, state & cross-component services
 
 - **Session:** read and write the user/token only through `UserDataService` (`core/services/userData.service.ts`: `setUserData`, `getUserData`, `currentUser`, `isAuthenticated`, `clearUserData`). Never touch `localStorage['usertoken' | 'userData']` directly from features. (Only the interceptor and the guards read the token directly.)
-- **Guards:** `authGuard` (requires a token → otherwise `/login`) protects `/dashboard/**` and `/admin/**`. `roleGuard('/admin' | '/dashboard')` (`core/guards/role.guard.ts`) lets only the matching role into each layout; `roleRedirectGuard` on the main layout sends a signed-in admin to `/admin` and an owner to `/dashboard` (role resolved by `UserDataService.getRoleHomeUrl()`; also a child guard), except `/restaurants/:serial`, which every role may open. `logedGuard` (guests only → otherwise `/home`) exists for auth pages but is not applied, because the register → phone-verification → create-restaurant flow runs with a fresh token.
-- **Header dropdowns** (cart, favorites, notifications, account): only one may be open. Always use `DropdownStateService` — `open(id)`, `toggle(id)`, `close(id?)`, `closeAll()`, `isOpen(id)` (or read the `activeDropdown` signal). It also closes everything on navigation.
+- **Guards:** `authGuard` (requires a token → otherwise `/login`) protects `/dashboard/**` and `/admin/**`. `roleGuard('/admin' | '/dashboard' | '/delivery-company')` (`core/guards/role.guard.ts`) lets only the matching role into each layout; `deliveryGuard` and `deliveryKindGuard('driver' | 'company')` protect `/delivery-company/**`; `roleRedirectGuard` on the main layout sends a signed-in admin to `/admin`, an owner to `/dashboard`, and a delivery user to `/delivery-company` (role resolved by `UserDataService.getRoleHomeUrl()`; also a child guard), except `/restaurants/:serial`, which every role may open. `logedGuard` (guests only → otherwise `/home`) exists for auth pages but is not applied, because the register → phone-verification → create-restaurant flow runs with a fresh token.
+- **Header dropdowns & customer drawer:** `DropdownStateService` (`open(id)`, `toggle(id)`, `close(id?)`, `closeAll()`, `isOpen(id)`, `activeDropdown` signal; closes all on navigation) coordinates `AccountDropdownComponent` and `SearchBarComponent`. Cart, favorites, and notifications are side-drawer panels inside `<app-customer-drawer>`, controlled by `CustomerDrawerService` (`open(panel)`, `toggle(panel)`, `close()`, `activePanel`, `isOpen`; closes all dropdowns when opened and closes on navigation).
 - **User feedback:** use `ToastService` (`success`, `error`, `warning`, `info`) — never `alert()`. The single `<app-toast-container />` is in `App`. Destructive confirmations use `<app-confirm-modal>` (`shared/components/confirm-modal`, state model `shared/models/confirm-modal-state.model.ts`: `open`, `title`, `message`, `confirmText`, `icon`, `variant`, `loading` → `confirmed` / `cancelled`), kept in the template and driven by `[open]` so its enter/leave animation plays — never the native `confirm()`. (Some older pages still call `confirm()`; migrate them when you touch them.)
 - **Responsive switches:** use the `ResponsiveService.isMobile` signal rather than ad-hoc `window` checks.
 
@@ -141,7 +141,8 @@ Binding rules for anyone (human or AI agent) changing the **Menuhat** Angular fr
 ## 8. Commands & checks
 
 ```bash
-npm start                                  # ng serve → http://localhost:4200 (needs the LAN backend)
+npm start                                  # ng serve → http://localhost:4200 (development env)
+npm run start:local                        # ng serve -c local → http://localhost:4200 (LAN 192.168.1.150:500)
 npm run build                              # production build — MUST pass
 npx tsc -p tsconfig.app.json --noEmit      # fast type-check (templates are only checked by the build)
 npx prettier --write <files>

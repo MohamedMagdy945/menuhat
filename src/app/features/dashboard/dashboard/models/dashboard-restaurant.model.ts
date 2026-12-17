@@ -5,6 +5,7 @@ export interface DashboardRestaurant {
   rating: number;
   reviewsCount: number;
   isOpen: boolean;
+  statusOpen?: number | null;
   isVisible: boolean;
   /** Backend spelling (ClientsMenusDTO); read when `isVisible` is missing. */
   isVisable?: boolean | null;

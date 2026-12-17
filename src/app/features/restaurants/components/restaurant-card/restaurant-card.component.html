@@ -86,12 +86,12 @@
 
         <span
           class="shrink-0 rounded-full px-2 py-1 text-[11px] font-bold"
-          [class.bg-emerald-50]="restaurant().isOpen"
-          [class.text-emerald-500]="restaurant().isOpen"
-          [class.bg-red-50]="!restaurant().isOpen"
-          [class.text-red-400]="!restaurant().isOpen"
+          [class.bg-emerald-50]="isOpen()"
+          [class.text-emerald-500]="isOpen()"
+          [class.bg-red-50]="!isOpen()"
+          [class.text-red-400]="!isOpen()"
         >
-          {{ restaurant().isOpen ? 'مفتوح الآن' : 'مغلق الآن' }}
+          {{ isOpen() ? 'مفتوح الآن' : 'مغلق الآن' }}
         </span>
       </div>
     </div>

@@ -42,16 +42,16 @@
 
         <div
           class="flex shrink-0 items-center gap-1 text-xs font-semibold"
-          [class.text-emerald-500]="restaurant().isOpen"
-          [class.text-red-400]="!restaurant().isOpen"
+          [class.text-emerald-500]="isStatusOpen()"
+          [class.text-red-400]="!isStatusOpen()"
         >
           <span
             class="h-1.5 w-1.5 shrink-0 rounded-full"
-            [class.bg-emerald-500]="restaurant().isOpen"
-            [class.bg-red-400]="!restaurant().isOpen"
+            [class.bg-emerald-500]="isStatusOpen()"
+            [class.bg-red-400]="!isStatusOpen()"
           ></span>
           <span class="leading-3">
-            {{ restaurant().isOpen ? 'مفتوح الآن' : 'مغلق الآن' }}
+            {{ isStatusOpen() ? 'مفتوح الآن' : 'مغلق الآن' }}
           </span>
         </div>
       </div>

@@ -56,16 +56,16 @@
         role="switch"
         (click)="toggleOpen.emit(row().menu)"
         [disabled]="togglingOpen() || deleting()"
-        [attr.aria-checked]="!!row().menu.isOpen"
-        [attr.aria-label]="row().menu.isOpen ? 'إغلاق المنيو' : 'فتح المنيو'"
-        [title]="row().menu.isOpen ? 'مفتوح — اضغط للإغلاق' : 'مغلق — اضغط للفتح'"
+        [attr.aria-checked]="row().isOpen"
+        [attr.aria-label]="row().isOpen ? 'إغلاق المنيو' : 'فتح المنيو'"
+        [title]="row().isOpen ? 'مفتوح — اضغط للإغلاق' : 'مغلق — اضغط للفتح'"
         class="inline-flex shrink-0 items-center gap-1.5 rounded-full py-1 ps-2 pe-0.5 text-xs font-semibold cursor-pointer disabled:cursor-wait disabled:opacity-60"
-        [class]="row().menu.isOpen ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'"
+        [class]="row().isOpen ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'"
       >
-        <span>{{ row().menu.isOpen ? 'مفتوح' : 'مغلق' }}</span>
+        <span>{{ row().isOpen ? 'مفتوح' : 'مغلق' }}</span>
         <span
           class="flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 motion-reduce:transition-none"
-          [class]="row().menu.isOpen ? 'bg-emerald-500 justify-end' : 'bg-red-400 justify-start'"
+          [class]="row().isOpen ? 'bg-emerald-500 justify-end' : 'bg-red-400 justify-start'"
           aria-hidden="true"
         >
           <span class="h-3 w-3 rounded-full bg-white shadow-xs"></span>

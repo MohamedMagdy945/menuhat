@@ -8,6 +8,7 @@ import { RestaurantOrdersSectionComponent } from '../../../restaurants/component
 import { AdminMenu } from '../../../restaurants/models/admin-menu.model';
 import { AdminDetailSection } from '../../../restaurants/models/admin-detail-section.model';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
+import { resolveRestaurantOpen } from '../../../../../shared/utils/restaurant-open-status';
 import { AdminUsersService } from '../../admin-users.service';
 import {
   ADMIN_USER_TYPE_CLASSES,
@@ -113,7 +114,7 @@ export class AdminUserDetailsComponent {
       name: m.clientName?.trim() || this.emptyLabel,
       serial: m.serial ?? '',
       logoUrl: resolveAdminFileUrl(m.logoURL),
-      isOpen: m.isOpen ?? null,
+      isOpen: resolveRestaurantOpen(m),
       isVisable: m.isVisable ?? null,
       visitsCount: m.visitsCount ?? 0,
     })),

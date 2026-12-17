@@ -131,10 +131,12 @@
               <h2 class="font-semibold text-slate-800 truncate">{{ s.clientName }}</h2>
               <span
                 class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
-                [class]="s.isOpen ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500'"
+                [class]="
+                  summaryOpen() ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500'
+                "
               >
                 <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                {{ s.isOpen ? 'مفتوح' : 'مغلق' }}
+                {{ summaryOpen() ? 'مفتوح' : 'مغلق' }}
               </span>
               <span
                 class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"

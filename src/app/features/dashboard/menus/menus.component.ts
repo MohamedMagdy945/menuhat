@@ -26,7 +26,7 @@ export class MenusComponent implements OnInit {
       id: rest?.id ?? 0,
       name: rest?.name || '',
       location: rest?.location || '',
-      isOpen: rest?.isOpen !== false,
+      isOpen: this.dashboardService.isRestaurantOpen(),
       isVisible: rest?.isVisible !== false,
       coverUrl: rest?.coverUrl ? this.dashboardService.resolveImageUrl(rest.coverUrl) : '',
       profileUrl: rest?.profileUrl ? this.dashboardService.resolveImageUrl(rest.profileUrl) : '',

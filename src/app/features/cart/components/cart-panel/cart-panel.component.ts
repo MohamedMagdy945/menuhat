@@ -18,6 +18,7 @@ import { AddCartItem } from '../../models/add-cart-item.model';
 import { toCartAdditions } from '../../utils/cart-additions';
 import { CartMenuItem } from '../../models/cart-menu-item.model';
 import { RestaurantCartGroup } from '../../models/restaurant-cart-group.model';
+import { isRestaurantStatusOpen } from '../../../../shared/utils/restaurant-open-status';
 
 /** Cart content of the customer side drawer: items grouped by restaurant + checkout. */
 @Component({
@@ -55,7 +56,7 @@ export class CartPanelComponent implements OnInit {
       serial: items[0].serial || '',
       items,
       subtotal: items.reduce((acc, item) => acc + (item.total ?? 0), 0),
-      isOpen: items[0].isOpen !== false,
+      isOpen: isRestaurantStatusOpen(items[0], true),
     }));
   });
 

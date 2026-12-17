@@ -20,6 +20,7 @@ export interface AdminMenu {
   toTime: string | null;
   isVisable: boolean | null;
   isOpen: boolean | null;
+  statusOpen?: number | null;
   qrCodePath: string | null;
   visitsCount: number;
   /** Average rating, when the backend sends it. */

@@ -18,6 +18,7 @@ import { AdminMenu } from './models/admin-menu.model';
 import { AdminRestaurantRow } from './models/admin-restaurant-row.model';
 import { resolveAdminFileUrl } from '../utils/admin-file-url';
 import { formatWorkingHours } from '../utils/admin-time';
+import { isRestaurantStatusOpen } from '../../../shared/utils/restaurant-open-status';
 import { ToastService } from '../../../core/services/toast.service';
 import { SearchInputComponent } from '../../../shared/components/search-input/search-input.component';
 import { FormSelectComponent } from '../../../shared/components/form-select/form-select.component';
@@ -102,6 +103,7 @@ export class AdminRestaurantsComponent implements OnInit {
   readonly rows = computed<AdminRestaurantRow[]>(() =>
     this.menus().map((menu) => ({
       menu,
+      isOpen: isRestaurantStatusOpen(menu),
       logoUrl: resolveAdminFileUrl(menu.logoURL),
       pdfUrl: resolveAdminFileUrl(menu.pdfURL),
       qrUrl: resolveAdminFileUrl(menu.qrCodePath),
@@ -284,14 +286,16 @@ export class AdminRestaurantsComponent implements OnInit {
   /** Opens/closes a restaurant (إغلاق / فتح المنيو), then updates its card in place. */
   toggleOpen(menu: AdminMenu): void {
     if (this.openingId() !== null || !menu.serial) return;
-    const open = !menu.isOpen;
+    const open = !isRestaurantStatusOpen(menu);
 
     this.openingId.set(menu.menuId);
     this._restaurantsService.setOpenStatus(menu.serial, open).subscribe({
       next: () => {
         this.openingId.set(null);
         this.menus.update((list) =>
-          list.map((m) => (m.menuId === menu.menuId ? { ...m, isOpen: open } : m)),
+          list.map((m) =>
+            m.menuId === menu.menuId ? { ...m, isOpen: open, statusOpen: open ? 1 : 0 } : m,
+          ),
         );
         this._toast.success(open ? 'تم فتح المنيو' : 'تم إغلاق المنيو');
       },

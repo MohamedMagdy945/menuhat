@@ -18,6 +18,7 @@ import { DisplayMenuItem } from '../../models/display-menu-item.model';
 import { SubscriptionsService } from '../../../subscriptions/subscriptions.service';
 import { isValidMenuId } from '../../utils/restaurant-menu-id';
 import { resolveImageUrl } from '../../../../shared/utils/resolve-image-url';
+import { isRestaurantStatusOpen } from '../../../../shared/utils/restaurant-open-status';
 import { ToastService } from '../../../../core/services/toast.service';
 import { UserDataService } from '../../../../core/services/userData.service';
 import { Router } from '@angular/router';
@@ -53,6 +54,7 @@ export class RestaurantDetailsComponent {
   readonly coverUrl = computed(() =>
     resolveImageUrl(this.restaurantData()?.main?.coverURL, this.defaultCover),
   );
+  readonly isOpen = computed(() => isRestaurantStatusOpen(this.restaurantData()?.main));
   readonly errorMessage = signal<string | null>(null);
   readonly isAddRatingModalOpen = signal(false);
 

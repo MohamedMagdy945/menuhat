@@ -7,6 +7,6 @@ export interface RestaurantCartGroup {
   items: CartMenuItem[];
   /** Sum of `total` of the group's items. */
   subtotal: number;
-  /** False only when the cart response says the restaurant is closed (`isOpen === false`). */
+  /** Resolved from `statusOpen` (`1` = open, `0` = closed), falling back to `isOpen`. */
   isOpen: boolean;
 }

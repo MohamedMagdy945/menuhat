@@ -12,6 +12,7 @@ import { DashboardRestaurant } from './models/dashboard-restaurant.model';
 import { ToastService } from '../../../core/services/toast.service';
 import { CancelOrderRequest } from '../orders/models/cancel-order-request.model';
 import { formatRelativeDate } from '../../../shared/utils/relative-date';
+import { resolveRestaurantOpen } from '../../../shared/utils/restaurant-open-status';
 
 @Injectable({
   providedIn: 'root',
@@ -365,8 +366,11 @@ export class DashboardService {
         next: (res) => {
           const data: DashboardResponse = res?.data ?? res;
           this.dashboardData.set(data);
-          if (data?.restaurant?.isOpen !== undefined) {
-            this.isRestaurantOpen.set(data.restaurant.isOpen);
+          const resolvedOpen =
+            resolveRestaurantOpen(data?.restaurant) ??
+            (typeof data?.restaurant?.isOpen === 'boolean' ? data.restaurant.isOpen : null);
+          if (resolvedOpen !== null) {
+            this.isRestaurantOpen.set(resolvedOpen);
           }
           const visible = data?.restaurant?.isVisible ?? data?.restaurant?.isVisable;
           if (typeof visible === 'boolean') {
@@ -732,7 +736,7 @@ export class DashboardService {
     this._http.put(url, null).subscribe({
       next: () => {
         this.isUpdatingOpenStatus.set(false);
-        this.patchRestaurant({ isOpen: open });
+        this.patchRestaurant({ isOpen: open, statusOpen: open ? 1 : 0 });
         this._toast.success(open ? 'تم فتح المنيو' : 'تم إغلاق المنيو');
       },
       error: (err) => {

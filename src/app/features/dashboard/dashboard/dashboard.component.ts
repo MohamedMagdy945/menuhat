@@ -1,4 +1,11 @@
-import { Component, inject, ChangeDetectionStrategy, OnInit, computed, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  OnInit,
+  computed,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { DashboardOrderSectionComponent } from './components/dashboard-order-section/dashboard-order-section.component';
@@ -44,7 +51,7 @@ export class DashboardComponent implements OnInit {
         branch: data.restaurant.location || '',
         rating: data.restaurant.rating || 0,
         reviewsCount: `+${data.restaurant.reviewsCount || 0} تقييم`,
-        isOpen: data.restaurant.isOpen ?? true,
+        isOpen: this.isRestaurantOpen(),
         coverUrl: this.resolveImageUrl(data.restaurant.coverUrl),
         profileUrl: this.resolveImageUrl(data.restaurant.profileUrl),
         visitsCount: data.restaurant.visitsCount || 0,

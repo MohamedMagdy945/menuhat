@@ -10,6 +10,7 @@ import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
+import { isRestaurantStatusOpen } from '../../../../../shared/utils/restaurant-open-status';
 import { AdminDashboardService } from '../../admin-dashboard.service';
 import { AdminTopVisitedRestaurant } from '../../models/admin-top-visited-restaurant.model';
 
@@ -42,7 +43,7 @@ export class AdminTopVisitedRestaurantComponent {
       logoUrl: this.logoBroken() ? '' : resolveAdminFileUrl(r.logoURL),
       visits: r.visitsCount ?? 0,
       rate: r.rate,
-      isOpen: !!r.isOpen,
+      isOpen: isRestaurantStatusOpen(r),
       isSponsor: !!r.isSponser,
     };
   });

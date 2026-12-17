@@ -12,7 +12,8 @@ Keep both up to date when you change structure or conventions.
 ## Commands
 
 ```bash
-npm start                               # ng serve → http://localhost:4200 (needs the LAN backend 192.168.1.150:500)
+npm start                               # ng serve → http://localhost:4200 (development env)
+npm run start:local                     # ng serve -c local → http://localhost:4200 (LAN 192.168.1.150:500)
 npm run build                           # production build — must pass
 npx tsc -p tsconfig.app.json --noEmit   # fast type-check (templates are only checked by the build)
 npx prettier --write <files>
@@ -32,4 +33,4 @@ Arabic (RTL) food-ordering app, Angular 22 standalone + Tailwind v4, no SSR. `sr
 - No `hover:*` / `group-hover:*` / `active:*` classes or `:hover` CSS, and no scale/translate "floating" effects (also in `.agents/rules/ui-rules.md`).
 - User-facing text is Arabic and the layout is RTL.
 - TypeScript `strict` is **off**, but `noImplicitReturns`, `noImplicitOverride` and `noPropertyAccessFromIndexSignature` are on.
-- Environment config is `src/app/core/environments/environment.ts` (single file, no replacements).
+- Environment config lives in `src/app/core/environments/environment.ts` (production), `environment.development.ts` (`development`), and `environment.local.ts` (`local` LAN `192.168.1.150:500`), wired via `angular.json` `fileReplacements` and typed by `core/models/environment.model.ts`.

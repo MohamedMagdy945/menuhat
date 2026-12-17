@@ -23,5 +23,6 @@ export interface AdminMenuSerialMain {
   fieldId: number;
   field_Ar: string | null;
   isOpen: boolean | null;
+  statusOpen?: number | null;
   isVisable: boolean | null;
 }

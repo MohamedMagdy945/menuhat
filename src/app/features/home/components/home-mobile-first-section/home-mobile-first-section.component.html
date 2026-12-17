@@ -8,7 +8,7 @@
     <!-- relative z-10: the banner image below overlaps this row and swallowed the taps -->
     <header class="relative z-10 flex items-center justify-between pb-1">
       <!-- Right: User Avatar & Greeting -->
-      <a routerLink="/profile" class="flex items-center gap-2.5 cursor-pointer select-none">
+      <a [routerLink]="accountRoute()" class="flex items-center gap-2.5 cursor-pointer select-none">
         <div
           class="w-10 h-10 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-white shrink-0 shadow-sm"
         >
@@ -38,8 +38,8 @@
     <!-- Banner Content: 3D Shopping Cart & Menuhat Logo -->
     <!-- Flex row: each half centers its image. Size each image with its own w-* / h-*
          (max-w-full keeps it from overflowing on narrow phones). -->
-        
-    <div class="flex items-center justify-between ">
+
+    <div class="flex items-center justify-between">
       <!-- Centered Menuhat Logo -->
       <div class="flex min-w-0 flex-1 justify-center">
         <img
@@ -58,7 +58,6 @@
         />
       </div>
     </div>
-
   </div>
 
   <!-- Search & Filter Bar (Overlapping bottom curve) -->
