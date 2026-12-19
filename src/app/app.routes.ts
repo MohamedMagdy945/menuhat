@@ -629,6 +629,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'restaurants/deleted',
+        data: { title: 'إعادة مطعم' },
+        loadComponent: () =>
+          import('./features/admin-panel/restaurants/components/deleted-restaurants/deleted-restaurants.component').then(
+            (m) => m.AdminDeletedRestaurantsComponent,
+          ),
+      },
+      {
         // Old details URL (menu id) → the restaurant page, whose basic data tab shows the details.
         // pathMatch 'full': as a prefix it would also swallow `restaurants/:serial/edit`.
         path: 'restaurants/:id',

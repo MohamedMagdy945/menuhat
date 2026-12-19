@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { environment } from '../../../core/environments/environment';
+import { DELIVERY_API_ENDPOINTS } from '../../../core/constants/delivery-api.constants';
 import { DeliveryCompanyAccount } from '../models/delivery-company-account.model';
 import { DeliveryDriverAccount } from '../models/delivery-driver-account.model';
 import { DeliveryLoginRequest } from '../models/delivery-login-request.model';
@@ -16,7 +16,7 @@ import { DeliveryCompanyRegisterRequest } from '../models/delivery-company-regis
 })
 export class DeliveryAuthService {
   private readonly _http = inject(HttpClient);
-  private readonly _url = `${environment.apiUrl}/DeliveryCompany/login`;
+  private readonly _url = DELIVERY_API_ENDPOINTS.login;
 
   /** IsDelivery=false → delivery company account. */
   loginCompany(
@@ -41,7 +41,7 @@ export class DeliveryAuthService {
   /** Registration step 1: email OTP for a new delivery company → `{ message, data: true }`. */
   sendRegisterOtp(body: DeliverySendOtpRequest): Observable<DeliveryLoginResponse<boolean>> {
     return this._http.post<DeliveryLoginResponse<boolean>>(
-      `${environment.apiUrl}/DeliveryCompany/SendGamilOtp`,
+      DELIVERY_API_ENDPOINTS.sendRegisterOtp,
       body,
     );
   }
@@ -49,7 +49,7 @@ export class DeliveryAuthService {
   /** Registration step 2: check the emailed code → `{ message, data }`. */
   validateRegisterOtp(body: ValidateOtpPayload): Observable<DeliveryLoginResponse<boolean>> {
     return this._http.post<DeliveryLoginResponse<boolean>>(
-      `${environment.apiUrl}/DeliveryCompany/ValidateGamilOtp`,
+      DELIVERY_API_ENDPOINTS.validateRegisterOtp,
       body,
     );
   }
@@ -60,10 +60,9 @@ export class DeliveryAuthService {
    */
   checkActivation(email: string): Observable<boolean> {
     return this._http
-      .get<boolean | DeliveryLoginResponse<boolean>>(
-        `${environment.apiUrl}/DeliveryCompany/CheckActivation`,
-        { params: new HttpParams().set('gmail', email) },
-      )
+      .get<boolean | DeliveryLoginResponse<boolean>>(DELIVERY_API_ENDPOINTS.checkActivation, {
+        params: new HttpParams().set('gmail', email),
+      })
       .pipe(
         map((res) => (typeof res === 'object' && res !== null ? res.data === true : res === true)),
       );
@@ -72,7 +71,7 @@ export class DeliveryAuthService {
   /** Registration step 3: create the company account → `{ message, data: string }`. */
   registerCompany(body: DeliveryCompanyRegisterRequest): Observable<DeliveryLoginResponse<string>> {
     return this._http.post<DeliveryLoginResponse<string>>(
-      `${environment.apiUrl}/DeliveryCompany/Register`,
+      DELIVERY_API_ENDPOINTS.registerCompany,
       body,
     );
   }

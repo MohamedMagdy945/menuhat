@@ -1,11 +1,11 @@
-<div class="mb-4.5 w-full text-right" dir="rtl">
+<div class="w-full text-right" [class.mb-4.5]="!compact()" dir="rtl">
   @if (label()) {
-  <div class="mb-2.5 mr-3 flex items-center justify-between">
-    <label [for]="id() || null" class="m-0 block text-sm font-semibold text-slate-700">
-      {{ label() }}
-    </label>
-    <ng-content select="[label-extra]" />
-  </div>
+    <div class="mb-2.5 mr-3 flex items-center justify-between">
+      <label [for]="id() || null" class="m-0 block text-sm font-semibold text-slate-700">
+        {{ label() }}
+      </label>
+      <ng-content select="[label-extra]" />
+    </div>
   }
 
   <div
@@ -20,7 +20,9 @@
   >
     <!-- Right Projected Icon (Optional) -->
     <span
-      class="pointer-events-none absolute right-3.5 z-1 flex items-center justify-center transition-colors duration-200"
+      class="pointer-events-none absolute z-1 flex items-center justify-center transition-colors duration-200"
+      [class.right-2.5]="compact()"
+      [class.right-3.5]="!compact()"
       [ngClass]="isInvalid ? 'text-red-500' : 'text-slate-400 group-focus-within:text-orange-500'"
     >
       <ng-content select="[input-icon]" />
@@ -33,41 +35,53 @@
       [disabled]="disabled"
       (change)="onSelectChange($event)"
       (blur)="onBlur()"
-      class="h-12 w-full appearance-none border-none bg-transparent text-sm text-slate-900 outline-none cursor-pointer pr-11 pl-10"
+      class="h-12 w-full appearance-none border-none bg-transparent text-sm text-slate-900 outline-none cursor-pointer"
+      [class.pr-9]="compact()"
+      [class.pl-7]="compact()"
+      [class.pr-11]="!compact()"
+      [class.pl-10]="!compact()"
     >
       @if (placeholder()) {
-      <option value="" disabled [selected]="value === '' || value === null || value === undefined">
-        {{ placeholder() }}
-      </option>
+        <option
+          value=""
+          disabled
+          [selected]="value === '' || value === null || value === undefined"
+        >
+          {{ placeholder() }}
+        </option>
       }
 
-      @for (option of options(); track (option.value ?? option.id)) {
-      <option
-        [value]="option.value ?? option.id"
-        [selected]="value == (option.value ?? option.id)"
-      >
-        {{ option.label ?? option.name ?? option.menuMainCategoryName ?? option.menuSubCategoryName }}
-      </option>
+      @for (option of options(); track option.value ?? option.id) {
+        <option
+          [value]="option.value ?? option.id"
+          [selected]="value == (option.value ?? option.id)"
+        >
+          {{
+            option.label ?? option.name ?? option.menuMainCategoryName ?? option.menuSubCategoryName
+          }}
+        </option>
       }
     </select>
 
     <!-- Left Custom Dropdown Chevron Icon -->
     <span
-      class="pointer-events-none absolute left-3.5 z-1 flex items-center justify-center text-slate-400 group-focus-within:text-orange-500 transition-colors duration-200"
+      class="pointer-events-none absolute z-1 flex items-center justify-center text-slate-400 group-focus-within:text-orange-500 transition-colors duration-200"
+      [class.left-2]="compact()"
+      [class.left-3.5]="!compact()"
     >
-      <span class="material-symbols-sharp select-none leading-none text-[22px]">
-        expand_more
-      </span>
+      <span class="material-symbols-sharp select-none leading-none text-[22px]"> expand_more </span>
     </span>
   </div>
 
   <!-- Single Validation Error Message -->
   @if (isInvalid && resolvedError) {
-  <div class="mt-1.5 flex items-center gap-1.5 text-right text-xs font-medium text-red-500">
-    <span class="material-symbols-sharp select-none leading-none text-[16px] text-red-500 shrink-0">
-      error
-    </span>
-    <span>{{ resolvedError }}</span>
-  </div>
+    <div class="mt-1.5 flex items-center gap-1.5 text-right text-xs font-medium text-red-500">
+      <span
+        class="material-symbols-sharp select-none leading-none text-[16px] text-red-500 shrink-0"
+      >
+        error
+      </span>
+      <span>{{ resolvedError }}</span>
+    </div>
   }
 </div>

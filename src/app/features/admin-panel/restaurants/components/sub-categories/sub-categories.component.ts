@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { resolveAdminFileUrl } from '../../../utils/admin-file-url';
@@ -22,7 +22,7 @@ const PAGE_SIZE = 48;
 
 /**
  * Sub categories of one main category — `/admin/restaurants/:serial/edit/categories/:id/subcategories`
- * (inside the restaurant page; RestaurantPageStore builds the links).
+ * Design matches the owner dashboard's `MenuSubCategoriesPageComponent`.
  * GET /Admin/GetMainCategory/{id} (header) + GET /Admin/GetAllSubCategory?MenuCategoryId={id}.
  */
 @Component({
@@ -34,6 +34,7 @@ const PAGE_SIZE = 48;
 export class AdminSubCategoriesComponent implements OnInit {
   private readonly _categoriesService = inject(AdminCategoriesService);
   private readonly _toast = inject(ToastService);
+  private readonly _router = inject(Router);
   readonly store = inject(RestaurantPageStore);
 
   readonly mainId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || 0;
@@ -47,6 +48,7 @@ export class AdminSubCategoriesComponent implements OnInit {
   readonly page = signal(1);
   readonly isLoading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly brokenPhotos = signal<ReadonlySet<number>>(new Set());
 
   readonly deletingId = signal<number | null>(null);
   readonly pendingDelete = signal<AdminSubCategory | null>(null);
@@ -76,7 +78,7 @@ export class AdminSubCategoriesComponent implements OnInit {
       id: s.id,
       name: s.menuSubCategoryName,
       nameEn: s.menuSubCategoryName_En,
-      photoUrl: resolveAdminFileUrl(s.photoURL),
+      photoUrl: this.brokenPhotos().has(s.id) ? '' : resolveAdminFileUrl(s.photoURL),
       order: s.catOrder ?? s.no,
       subtitle: s.description,
       subtitleIcon: 'notes',
@@ -125,6 +127,7 @@ export class AdminSubCategoriesComponent implements OnInit {
       })
       .subscribe({
         next: (res) => {
+          this.brokenPhotos.set(new Set());
           this.subs.set(res.items);
           this.itemsCount.set(res.itemsCount);
           this.totalPages.set(Math.max(res.totalPages, 1));
@@ -136,6 +139,10 @@ export class AdminSubCategoriesComponent implements OnInit {
           this.error.set('تعذر تحميل الأقسام الفرعية');
         },
       });
+  }
+
+  openProducts(row: AdminCategoryTile): void {
+    this._router.navigate(row.openLink, { queryParams: row.openQueryParams });
   }
 
   askDelete(id: number): void {
@@ -165,8 +172,11 @@ export class AdminSubCategoriesComponent implements OnInit {
     });
   }
 
-  onPhotoError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (!img.src.endsWith('/images/default.png')) img.src = '/images/default.png';
+  onPhotoError(id: number): void {
+    this.brokenPhotos.update((set) => {
+      const next = new Set(set);
+      next.add(id);
+      return next;
+    });
   }
 }

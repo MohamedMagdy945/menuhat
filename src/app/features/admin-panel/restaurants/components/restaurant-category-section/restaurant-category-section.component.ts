@@ -7,7 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { AdminCategoriesService } from '../../admin-categories.service';
 import { AdminCategory } from '../../models/admin-category.model';
@@ -17,9 +17,9 @@ import { ConfirmModalComponent } from '../../../../../shared/components/confirm-
 import { RestaurantPageStore } from '../../restaurant-page.store';
 
 /**
- * "الأقسام" tab of the restaurant page (`…/edit/categories`): the restaurant's main categories as cards.
+ * "الأقسام" tab of the restaurant page (`…/edit/categories`): the restaurant's main categories.
+ * Design matches the owner dashboard's `MenuCategoriesPageComponent`.
  * GET /Admin/GetAllMainCategory?MenuId; delete → DELETE /Admin/DeleteMainCategory/{id}.
- * Routed inside the page shell; the restaurant comes from RestaurantPageStore (loads once it is ready).
  */
 @Component({
   selector: 'app-restaurant-category-section',
@@ -31,11 +31,13 @@ import { RestaurantPageStore } from '../../restaurant-page.store';
 export class RestaurantCategorySectionComponent {
   private readonly _categoriesService = inject(AdminCategoriesService);
   private readonly _toast = inject(ToastService);
+  private readonly _router = inject(Router);
   readonly store = inject(RestaurantPageStore);
 
   readonly categories = signal<AdminCategory[]>([]);
   readonly isLoading = signal(true);
   readonly error = signal(false);
+  readonly brokenPhotos = signal<ReadonlySet<number>>(new Set());
 
   readonly deletingId = signal<number | null>(null);
   readonly pendingDelete = signal<AdminCategory | null>(null);
@@ -49,7 +51,7 @@ export class RestaurantCategorySectionComponent {
       id: c.id,
       name: c.menuMainCategoryName,
       nameEn: c.menuMainCategoryName_En,
-      photoUrl: resolveAdminFileUrl(c.photoURL),
+      photoUrl: this.brokenPhotos().has(c.id) ? '' : resolveAdminFileUrl(c.photoURL),
       order: c.catOrder ?? c.no,
       subtitle: c.description?.trim() || null,
       subtitleIcon: 'notes',
@@ -72,6 +74,7 @@ export class RestaurantCategorySectionComponent {
       .getCategories({ pageNumber: 1, pageSize: 100, menuId: this.store.menuId() })
       .subscribe({
         next: (res) => {
+          this.brokenPhotos.set(new Set());
           this.categories.set(
             [...res.items].sort((a, b) => (a.catOrder ?? a.no ?? 0) - (b.catOrder ?? b.no ?? 0)),
           );
@@ -84,6 +87,10 @@ export class RestaurantCategorySectionComponent {
           this.error.set(true);
         },
       });
+  }
+
+  openSubCategories(row: AdminCategoryTile): void {
+    this._router.navigate(row.openLink);
   }
 
   askDelete(id: number): void {
@@ -113,8 +120,11 @@ export class RestaurantCategorySectionComponent {
     });
   }
 
-  onPhotoError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (!img.src.endsWith('/images/default.png')) img.src = '/images/default.png';
+  onPhotoError(id: number): void {
+    this.brokenPhotos.update((set) => {
+      const next = new Set(set);
+      next.add(id);
+      return next;
+    });
   }
 }

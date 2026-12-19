@@ -31,6 +31,10 @@ export const ADMIN_API_ENDPOINTS = {
   deleteMenuLogo: `${environment.apiUrl}/Admin/DeleteLogoURLMenu`,
   /** DELETE /{id} — soft delete (restorable, counted as deleted in the stats) */
   softDeleteMenu: `${environment.apiUrl}/Admin/SoftDeleteMenu`,
+  /** GET (paged, SortField required) → AdminDeletedMenusResponse */
+  deletedMenus: `${environment.apiUrl}/Admin/GetDeletedMenus`,
+  /** PUT /{id} — restores a soft-deleted restaurant menu */
+  restoreMenu: `${environment.apiUrl}/Admin/RestoreMenu`,
   /** PUT /{serial} — shows the restaurant to customers */
   setMenuVisible: `${environment.apiUrl}/Admin/SetVisable`,
   /** PUT /{serial} — hides the restaurant from customers */

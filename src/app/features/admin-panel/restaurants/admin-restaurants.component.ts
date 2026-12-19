@@ -8,7 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { CommonDateService } from '../../../core/common-data/common-date';
@@ -20,11 +19,10 @@ import { resolveAdminFileUrl } from '../utils/admin-file-url';
 import { formatWorkingHours } from '../utils/admin-time';
 import { isRestaurantStatusOpen } from '../../../shared/utils/restaurant-open-status';
 import { ToastService } from '../../../core/services/toast.service';
-import { SearchInputComponent } from '../../../shared/components/search-input/search-input.component';
-import { FormSelectComponent } from '../../../shared/components/form-select/form-select.component';
-import { FormSelectOption } from '../../../shared/models/form-select-option.model';
 import { Router, RouterLink } from '@angular/router';
 import { AdminRestaurantCardComponent } from './components/restaurant-card/restaurant-card.component';
+import { AdminRestaurantFiltersComponent } from './components/restaurant-filters/restaurant-filters.component';
+import { FormSelectOption } from '../../../shared/models/form-select-option.model';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 
 const PAGE_SIZE = 20;
@@ -32,12 +30,10 @@ const PAGE_SIZE = 20;
 @Component({
   selector: 'app-admin-restaurants',
   imports: [
-    SearchInputComponent,
     DecimalPipe,
-    FormsModule,
-    FormSelectComponent,
     RouterLink,
     AdminRestaurantCardComponent,
+    AdminRestaurantFiltersComponent,
     ConfirmModalComponent,
   ],
   templateUrl: './admin-restaurants.component.html',
@@ -84,15 +80,8 @@ export class AdminRestaurantsComponent implements OnInit {
     ...this.cities().map((c) => ({ value: c.id, label: c.name })),
   ]);
 
-  /** Whether the government/city filter panel is open. */
-  readonly showFilters = signal(false);
-
   readonly hasFilters = computed(
     () => !!this.search().trim() || !!this.governmentId() || !!this.cityId(),
-  );
-  /** Dropdown filters in use (badge on the filter button). */
-  readonly activeFilterCount = computed(
-    () => (this.governmentId() ? 1 : 0) + (this.cityId() ? 1 : 0),
   );
 
   private readonly _governmentNames = computed(

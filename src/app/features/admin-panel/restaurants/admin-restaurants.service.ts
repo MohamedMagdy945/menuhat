@@ -11,6 +11,7 @@ import { AdminMenuPreparedInsert } from './models/admin-menu-prepared-insert.mod
 import { AdminMenuCreateRequest } from './models/admin-menu-create-request.model';
 import { AdminMenuFilePayload } from './models/admin-menu-file-payload.model';
 import { AdminMenuRecord } from './models/admin-menu-record.model';
+import { AdminDeletedMenusResponse } from './models/admin-deleted-menus-response.model';
 
 @Injectable({
   providedIn: 'root',
@@ -98,6 +99,39 @@ export class AdminRestaurantsService {
   /** DELETE /Admin/SoftDeleteMenu/{id} — can be restored later (RestoreMenu). */
   softDeleteMenu(id: number): Observable<unknown> {
     return this._http.delete(`${ADMIN_API_ENDPOINTS.softDeleteMenu}/${id}`);
+  }
+
+  /** GET /Admin/GetDeletedMenus?SortField=id&PageNumber=&PageSize=&SearchValue=&GovernmentId=&CityId= */
+  getDeletedMenus(query: AdminMenusQuery): Observable<AdminDeletedMenusResponse> {
+    let params = new HttpParams()
+      .set('SortField', 'id')
+      .set('PageNumber', query.pageNumber)
+      .set('PageSize', query.pageSize);
+
+    const search = query.searchValue?.trim();
+    if (search) params = params.set('SearchValue', search);
+    if (query.governmentId) params = params.set('GovernmentId', query.governmentId);
+    if (query.cityId) params = params.set('CityId', query.cityId);
+
+    return this._http
+      .get<AdminDeletedMenusResponse>(ADMIN_API_ENDPOINTS.deletedMenus, { params })
+      .pipe(
+        map((res) => {
+          const items = Array.isArray(res?.items) ? res.items : [];
+          return {
+            items,
+            totalCount: res?.totalCount ?? items.length,
+            pageSize: res?.pageSize ?? query.pageSize,
+            pageNumber: res?.pageNumber ?? query.pageNumber,
+            totalPages: res?.totalPages ?? 1,
+          };
+        }),
+      );
+  }
+
+  /** PUT /Admin/RestoreMenu/{id} — restores a soft-deleted restaurant menu. */
+  restoreMenu(id: number): Observable<unknown> {
+    return this._http.put(`${ADMIN_API_ENDPOINTS.restoreMenu}/${id}`, null);
   }
 
   /** PUT /Admin/SetVisable|SetUnVisable/{serial} — shows or hides the restaurant for customers. */

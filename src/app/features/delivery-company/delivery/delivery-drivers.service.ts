@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { environment } from '../../../core/environments/environment';
+import { DELIVERY_API_ENDPOINTS } from '../../../core/constants/delivery-api.constants';
 import { DeliveryApiResponse } from './models/delivery-api-response.model';
 import { DeliveryDriver } from './models/delivery-driver.model';
 import { DeliveryDriverCreateRequest } from './models/delivery-driver-create-request.model';
@@ -13,7 +13,7 @@ import { DeliveryDriverUpdateRequest } from './models/delivery-driver-update-req
 })
 export class DeliveryDriversService {
   private readonly _http = inject(HttpClient);
-  private readonly _url = `${environment.apiUrl}/DeliveryCompany/drivers`;
+  private readonly _url = DELIVERY_API_ENDPOINTS.drivers;
 
   getDrivers(search = ''): Observable<DeliveryDriver[]> {
     let params = new HttpParams();

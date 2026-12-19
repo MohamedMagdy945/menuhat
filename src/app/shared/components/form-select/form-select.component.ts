@@ -26,6 +26,7 @@ export class FormSelectComponent implements ControlValueAccessor, AfterViewInit 
   readonly id = input<string>('');
   readonly options = input<FormSelectOption[] | any[]>([]);
   readonly disabledInput = input<boolean>(false, { alias: 'disabled' });
+  readonly compact = input<boolean>(false);
   readonly errorMessage = input<string>('');
   readonly customErrors = input<Record<string, string>>({});
 

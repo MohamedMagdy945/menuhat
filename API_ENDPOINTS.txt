@@ -1,0 +1,239 @@
+Menuhat - All Used API Endpoints
+==================================
+
+Base URLs by Environment
+------------------------
+Production  : https://api.zahran4it.com/api
+Development : http://zits.ddns.net:500/api
+Local LAN   : http://192.168.1.150:500/api
+
+Files / Reports Origins
+-----------------------
+Production  : https://api.zahran4it.com/UploadedFiles | https://api.zahran4it.com
+Development : http://zits.ddns.net:500/UploadedFiles  | http://zits.ddns.net:500
+Local LAN   : http://192.168.1.150:500/UploadedFiles  | http://192.168.1.150:500
+
+
+1. Customer, Auth & Common Data (USER_API_ENDPOINTS)
+----------------------------------------------------
+[Auth]
+login                    = /Auth/login
+sendOtp                  = /Auth/SendOtp
+validateOtp              = /Auth/ValidateOtp
+register                 = /Auth/register
+forgetPassword           = /Auth/forgetPassword
+changePassword           = /Auth/changePassword
+ownerDashboard           = /Dashboard
+
+[Phone Verification]
+receivePhoneVerification = /PhoneVerifications/RecievePhoneVerification
+checkPhoneVerified       = /PhoneVerifications/CheckVerified
+phoneNumbersForUser      = /PhoneVerifications/GetAllNumbersForUser/{appId}
+
+[Common Data]
+governments              = /CommonData/FillGovernmentsDropdown
+cities                   = /CommonData/FillCitiesDropdown/{governmentId}
+orderStatuses            = /CommonData/FillOrderStatusDropdown
+menuOrderStatuses        = /CommonData/FillMenuOrderStatusDropdown
+orderTypes               = /CommonData/FillOrderTypesDropdown
+fields                   = /CommonData/FillFieldsDropdown
+orderConditions          = /CommonData/FillOrderConditionsDropdown
+currentSettings          = /MenuhatSettings/GetCurrentSettings
+
+[Home & Discovery]
+homeTop                  = /EMHome/GetAllTop
+mostRequested            = /EMHome/Mostrequested
+restaurantsByGovAndCity  = /EMHomeApp/GetByGovAndCity
+topVisitedRestaurants    = /EMHomeApp/GetTopVisits
+nearestRestaurants       = /EMHomeApp/GetNearest
+topRatedRestaurants      = /EMHomeApp/GetTopRates
+trendingRestaurants      = /EMHomeApp/GetTrends
+
+[Restaurants & Ratings]
+clientsMenus             = /ClientsMenus
+restaurantMenus          = /ClientsMenus/GetMenus/{serial}
+mostPopularProducts      = /ClientsMenus/GetMostPopularProducts
+topFiveRates             = /ClientsMenus/GetTopFiveRates/{serial}
+addEditRate              = /EMRates/AddEditRate
+albums                   = /Albums/menu/{menuId} | /Albums/{albumId}/images
+
+[Products & Favorites]
+menuProducts             = /MenuProducts (and /MenuProducts/{id})
+favorites                = /MenuProductsFavorites/GetUPFavouriteByUserId
+favoritesBase            = /MenuProductsFavorites (and /MenuProductsFavorites/{menuProductId})
+
+[Cart & Customer Orders]
+cart                     = /CartMenus/GetCartsByUserId
+addToCart                = /CartMenus/AddItemsToCart
+cartItem                 = /CartMenus/{cartItemId}
+menusOrders              = /MenusOrders (and /MenusOrders/Order/{menuId})
+myOrders                 = /EMHome/GetMyOrders
+undoOrder                = /MenusOrders/UndoOrder/{serialOrder}
+
+[Addresses & Profile]
+userAddresses            = /Profile/GetAddressByUserId
+addAddress               = /UsersAddress
+updateAddress            = /Profile/PutAddress/{id}
+deleteAddress            = /Profile/DeleteAddress/{id}
+profile                  = /Profile/GetProfileByUserId
+updateProfile            = /Profile/PutProfile
+updateProfilePhoto       = /Profile/UpdatePhoto
+deleteProfilePhoto       = /Profile/DeletePhoto
+deleteAccount            = /Profile/DeleteAccount
+
+[Restaurant Subscriptions & Notifications]
+mySubscribedMenus        = /EMHome/GetMyMenus
+subscribe                = /EMHome/Subscribe/{menuId}
+unsubscribe              = /EMHome/Unsubscribe/{menuId}
+notifications            = /notifications (and /notifications/{id})
+allNotifications         = /notifications/GetAllNotifications
+markAllNotificationsRead = /notifications/MarkAllNotificationAsRead
+deleteAllNotifications   = /notifications/DeleteAllNotifications
+
+
+2. Restaurant Owner Dashboard (DASHBOARD_API_ENDPOINTS)
+-------------------------------------------------------
+[Orders]
+ownerMenusOrders         = /MenusOrders/GetOrdersOfMenusByUId
+ownerAllOrders           = /MenusOrders/GetAllOrder{serial}
+ownerGetOrderDetails     = /MenusOrders/GetOrderDetails
+ownerGetOrderAndDetails  = /MenusOrders/GetOrderAndDetails/{id}
+receiveOwnerOrder        = /MenusOrders/Receive/{id}
+cancelOwnerOrder         = /MenusOrders/Cancel/{id}
+shipOwnerOrder           = /MenusOrders/Deliver/{id}
+completeOwnerOrder       = /MenusOrders/Complete/{id}
+
+[Restaurant & Delivery Settings]
+clientsMenus             = /ClientsMenus/{restaurantId}
+menuSetOpen              = /ClientsMenus/SetOpen
+menuSetClose             = /ClientsMenus/SetClose
+menuSetVisible           = /ClientsMenus/SetVisable
+menuSetHidden            = /ClientsMenus/SetUnVisable
+allDeliveryCompanies     = /CommonData/GetAllDeliveryCompanies
+deliveryMethods          = /EMHome/getAllDeliveryMthods
+
+[Categories, Products & Offers]
+menuMainCategories       = /MenuMainCategories/{id} | /MenuMainCategories/{restaurantSerial}
+menuMainCategoriesGetAll = /MenuMainCategories/GetAll
+menuSubCategories        = /MenuSubCategories/{id} | /MenuSubCategories/{restaurantSerial}
+menuSubCategoriesGetAll  = /MenuSubCategories/GetAll
+menuProducts             = /MenuProducts
+addMenuProduct           = /MenuProducts/AddMenuProduct
+addMenuProductOffer      = /MenuProductsOffers/AddMenuProductOffer/{restaurantSerial}
+updateMenuProductPriceOffer = /MenuProductsOffers/UpdateMenuProductPriceOffer/{restaurantSerial}
+products                 = /Products
+suggestSystemImages      = /Products/SuggestSystemImages
+
+[Dashboard, Reports & Media]
+ownerDashboard           = /Dashboard
+ownerProductStats        = /Reports/product-stats
+ownerDailyMenuOrders     = /Reports/DailyMenuOrders
+ownerMenuOwnerReports    = /Reports/MenuOwnerReports
+ownerProfileMenu         = /Profile/menu
+albums                   = /Albums/menu
+baseAlbums               = /Albums
+selectProfilePicture     = /ClientsMenus/profile/select
+selectCoverPicture       = /ClientsMenus/cover/select
+
+[Subscriptions (LicensePricing)]
+subscriptionPlans        = /LicensePricing/GetServicePricing
+subscriptionInfo         = /LicensePricing/GetRequestInfo
+subscriptionRequest      = /LicensePricing/SubscriptionRequest
+deliverySubscriptionInfo    = /LicensePricing/GetDeliveryCompanyRequestInfo
+deliverySubscriptionRequest = /LicensePricing/SubscriptionDeliveryCompanyRequest
+
+[Support & Complaints]
+complaints               = /SupportComplaints
+complaintDetails         = /SupportComplaints/GetSupportComplaint/{id}
+
+
+3. Platform Admin Panel (ADMIN_API_ENDPOINTS)
+---------------------------------------------
+[Dashboard & Restaurants]
+dashboardStats           = /Admin/GetDashboardStats
+topVisits                = /Admin/GetTopVisits
+allMenus                 = /Admin/GetAllMenu
+menuById                 = /Admin/GetMenu/{id}
+menuBySerial             = /Admin/GetMenus/{serial}
+preparedForInsertMenu    = /Admin/PreparedForInsertMenu
+createMenu               = /Admin/PostMenu
+updateMenu               = /Admin/PutMenu/{id}
+updateMenuPdf            = /Admin/UpdatePdfURMenuL/{id}
+updateMenuLogo           = /Admin/UpdateLogoURLMenu/{id}
+deleteMenuPdf            = /Admin/DeletePdfURLMenu/{id}
+deleteMenuLogo           = /Admin/DeleteLogoURLMenu/{id}
+softDeleteMenu           = /Admin/SoftDeleteMenu/{id}
+deletedMenus             = /Admin/GetDeletedMenus
+restoreMenu              = /Admin/RestoreMenu/{id}
+setMenuVisible           = /Admin/SetVisable/{serial}
+setMenuHidden            = /Admin/SetUnVisable/{serial}
+setMenuOpen              = /Admin/SetOpen/{serial}
+setMenuClose             = /Admin/SetClose/{serial}
+
+[Main Categories]
+allMainCategories            = /Admin/GetAllMainCategory
+mainCategoryById             = /Admin/GetMainCategory/{id}
+preparedForInsertMainCategory = /Admin/PreparedForInsertMainCategory
+createMainCategory           = /Admin/PostMainCategory/{menuSerial}
+updateMainCategory           = /Admin/PutMainCategory/{id}
+updateMainCategoryPhoto      = /Admin/UpdatePhotoMainCategory/{id}
+deleteMainCategoryPhoto      = /Admin/DeletePhotoMainCategory/{id}
+deleteMainCategory           = /Admin/DeleteMainCategory/{id}
+
+[Sub Categories]
+allSubCategories             = /Admin/GetAllSubCategory
+subCategoryById              = /Admin/GetSubCategory/{subId}
+preparedForInsertSubCategory = /Admin/PreparedForInsertSubCategory
+createSubCategory            = /Admin/PostSubCategory/{menuSerial}
+updateSubCategory            = /Admin/PutSubCategory/{id}
+updateSubCategoryPhoto       = /Admin/UpdatePhotoSubCategory/{id}
+deleteSubCategoryPhoto       = /Admin/DeletePhotoSubCategory/{id}
+deleteSubCategory            = /Admin/DeleteSubCategory/{id}
+
+[Products]
+allProducts              = /Admin/GetAllProducts
+productById              = /Admin/GetProduct/{id}
+preparedForInsertProduct = /Admin/PreparedForInsertProduct
+createProduct            = /Admin/AddMenuProduct/{menuSerial}
+updateProduct            = /Admin/UpdateMenuProduct/{id}
+addProductPrice          = /Admin/AddMenuProductPrice
+deleteProductPrice       = /Admin/DeleteProductPrice/{id}
+updateProductPhoto       = /Admin/UpdatePhotoProduct/{id}
+deleteProductPhoto       = /Admin/DeletePhotoProduct/{id}
+deleteProduct            = /Admin/DeleteProduct/{id}
+
+[Users, Orders, Complaints, System Images & Permissions]
+allUsers                 = /Admin/GetUsers
+deleteUser               = /Admin/DeleteUser/{id}
+userById                 = /Admin/GetUserById/{id}
+allOrders                = /Admin/GetAllOrders
+complaints               = /Admin/GetComplaintSupport
+complaintById            = /SupportComplaints/GetSupportComplaint/{id}
+complaintImages          = /Admin/GetSupportComplaintImages
+complaintStatuses        = /CommonData/FillComplaintStatusesDropdown
+systemImages             = /Admin/GetAllSystemImage
+addSystemImage           = /Admin/AddCategoriesKeywords
+importSystemImages       = /Admin/ImportCategoriesImages
+allPermissions           = /UsersPermissions/GetAllPermission
+userPermissions          = /UsersPermissions
+setUserPermissions       = /UsersPermissions/SetUserPermissionsMenuhat
+
+
+4. Delivery Companies & Drivers (DELIVERY_API_ENDPOINTS)
+--------------------------------------------------------
+login                    = /DeliveryCompany/login
+sendRegisterOtp          = /DeliveryCompany/SendGamilOtp
+validateRegisterOtp      = /DeliveryCompany/ValidateGamilOtp
+checkActivation          = /DeliveryCompany/CheckActivation
+registerCompany          = /DeliveryCompany/Register
+orders                   = /DeliveryCompany/orders (and /DeliveryCompany/orders/{orderId}/assign-driver/{driverId})
+activeDrivers            = /DeliveryCompany/drivers/active
+driverMyOrders           = /DeliveryCompany/driver/my-orders
+completeOrder            = /MenusOrders/Complete/{orderId}
+drivers                  = /DeliveryCompany/drivers (and /DeliveryCompany/drivers/{id})
+profile                  = /DeliveryCompany/profile
+
+
+5. External Services
+--------------------
+nominatimReverse         = https://nominatim.openstreetmap.org/reverse
