@@ -10,7 +10,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { USER_TYPES } from '../../../core/constants/user-types.constants';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   ADMIN_USER_TYPE_CLASSES,
   ADMIN_USER_TYPE_FALLBACK_CLASS,
@@ -32,7 +32,7 @@ const PAGE_SIZE = 20;
 /** Admin users list — GET /Admin/GetUsers (search, user-type filter, paging, delete). */
 @Component({
   selector: 'app-admin-users',
-  imports: [SearchInputComponent, DecimalPipe, DatePipe, ConfirmModalComponent],
+  imports: [RouterLink, SearchInputComponent, DecimalPipe, DatePipe, ConfirmModalComponent],
   templateUrl: './admin-users.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -182,8 +182,18 @@ export class AdminUsersComponent {
   }
 
   /** Row click / Enter → user details page. */
-  openUser(id: number): void {
+  openUser(id: number, event?: Event): void {
+    event?.stopPropagation();
     this._router.navigate(['/admin/users', id]);
+  }
+
+  /** Edit button → user edit page (passes the row in router state for instant prefill). */
+  editUser(id: number, event?: Event): void {
+    event?.stopPropagation();
+    const user = this.users().find((u) => u.id === id);
+    this._router.navigate(['/admin/users', id, 'edit'], {
+      state: user ? { user } : undefined,
+    });
   }
 
   onPhotoError(id: number): void {

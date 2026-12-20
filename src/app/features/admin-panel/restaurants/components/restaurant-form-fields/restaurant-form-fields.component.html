@@ -126,17 +126,72 @@
         <div
           class="mb-5 rounded-2xl bg-slate-50/70 border border-slate-100 p-4 pb-0 grid grid-cols-1 sm:grid-cols-2 gap-x-4"
         >
-          <app-form-input
-            formControlName="userId"
-            label="رقم المستخدم (المالك) *"
-            placeholder="مثال: 1069"
-            type="number"
-            [customErrors]="userIdErrors"
-          >
-            <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
-              >badge</span
-            >
-          </app-form-input>
+          <div class="mb-4.5">
+            <label class="block text-sm font-medium text-slate-700 mb-2"> صاحب المطعم * </label>
+            <div class="relative flex items-center">
+              <button
+                type="button"
+                (click)="openOwnerPicker()"
+                [disabled]="locked() || saving()"
+                class="w-full min-h-12 px-3.5 py-2 rounded-2xl border-[1.5px] text-right flex items-center gap-2.5 cursor-pointer transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                [class]="
+                  ownerError()
+                    ? 'border-rose-400 bg-rose-50/30'
+                    : selectedOwner()
+                      ? 'border-orange-300 bg-white'
+                      : 'border-slate-200 bg-white'
+                "
+              >
+                <span
+                  class="material-symbols-sharp select-none leading-none text-[20px] shrink-0"
+                  [class]="selectedOwner() ? 'text-orange-500' : 'text-slate-400'"
+                  >badge</span
+                >
+                @if (selectedOwner()) {
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="text-sm font-semibold text-slate-800 truncate">{{
+                        selectedOwnerName()
+                      }}</span>
+                      <span
+                        class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md shrink-0"
+                        >#{{ selectedOwnerId() }}</span
+                      >
+                    </div>
+                    @if (selectedOwnerEmail()) {
+                      <p class="text-xs text-slate-400 truncate" dir="auto">
+                        {{ selectedOwnerEmail() }}
+                      </p>
+                    }
+                  </div>
+                } @else {
+                  <span class="flex-1 text-[13px] text-slate-400 truncate">
+                    اختر صاحب المطعم (بالاسم أو البريد)...
+                  </span>
+                }
+                <span
+                  class="material-symbols-sharp text-[20px] text-slate-400 shrink-0"
+                  [class.ml-7]="selectedOwner()"
+                  >keyboard_arrow_down</span
+                >
+              </button>
+
+              @if (selectedOwner() && !locked() && !saving()) {
+                <button
+                  type="button"
+                  (click)="clearOwner($event)"
+                  class="absolute left-2.5 w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"
+                  title="إلغاء الاختيار"
+                  aria-label="إلغاء الاختيار"
+                >
+                  <span class="material-symbols-sharp text-[16px]">close</span>
+                </button>
+              }
+            </div>
+            @if (ownerError(); as err) {
+              <p class="mt-1.5 text-xs font-medium text-rose-500">{{ err }}</p>
+            }
+          </div>
 
           <label
             class="flex items-center justify-between gap-3 h-12 mt-0 sm:mt-8 mb-4.5 px-4 rounded-2xl border-[1.5px] border-slate-200 bg-white cursor-pointer"
@@ -451,3 +506,12 @@
     </div>
   }
 </form>
+
+@if (!isEdit()) {
+  <app-owner-picker-modal
+    [open]="ownerModalOpen()"
+    [selectedUserId]="selectedOwnerId()"
+    (selected)="onOwnerSelected($event)"
+    (closed)="ownerModalOpen.set(false)"
+  />
+}

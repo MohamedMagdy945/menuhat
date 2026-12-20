@@ -750,6 +750,22 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'users/new',
+        data: { title: 'إضافة مستخدم' },
+        loadComponent: () =>
+          import('./features/admin-panel/users/components/user-create/user-create.component').then(
+            (m) => m.AdminUserCreateComponent,
+          ),
+      },
+      {
+        path: 'users/:id/edit',
+        data: { title: 'تعديل المستخدم' },
+        loadComponent: () =>
+          import('./features/admin-panel/users/components/user-edit/user-edit.component').then(
+            (m) => m.AdminUserEditComponent,
+          ),
+      },
+      {
         path: 'users/:id',
         data: { title: 'تفاصيل المستخدم' },
         loadComponent: () =>

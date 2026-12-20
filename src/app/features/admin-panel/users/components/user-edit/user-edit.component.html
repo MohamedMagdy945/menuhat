@@ -1,0 +1,204 @@
+<div class="motion-reveal space-y-5 pt-12 lg:pt-0 max-w-4xl mx-auto">
+  <!-- Page header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+    <div class="flex items-center gap-3.5 min-w-0">
+      <div
+        class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+      >
+        <span class="material-symbols-sharp text-2xl text-orange-500">manage_accounts</span>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+          تعديل المستخدم
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate">
+          @if (userId()) {
+            تحديث بيانات المستخدم #{{ userId() }}
+          } @else {
+            تحديث بيانات حساب المستخدم
+          }
+        </p>
+      </div>
+    </div>
+
+    <a
+      routerLink="/admin/users"
+      class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-2xs w-fit"
+    >
+      <span class="material-symbols-sharp text-base text-slate-500">arrow_forward</span>
+      <span>العودة للمستخدمين</span>
+    </a>
+  </div>
+
+  @if (isLoading()) {
+    <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-xs border border-gray-100 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+          <span class="h-12 rounded-2xl bg-slate-100 animate-pulse"></span>
+        }
+      </div>
+    </div>
+  } @else if (notFound()) {
+    <div class="bg-white rounded-3xl p-10 text-center space-y-3 shadow-xs border border-gray-100">
+      <span class="material-symbols-sharp text-4xl text-slate-300">person_off</span>
+      <p class="text-sm font-semibold text-slate-700">لم يتم العثور على هذا المستخدم</p>
+      <a
+        routerLink="/admin/users"
+        class="inline-block bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl"
+      >
+        العودة إلى المستخدمين
+      </a>
+    </div>
+  } @else if (error()) {
+    <div class="bg-white rounded-3xl p-10 text-center space-y-3 shadow-xs border border-gray-100">
+      <span class="material-symbols-sharp text-4xl text-rose-400">error</span>
+      <p class="text-sm font-semibold text-slate-700">{{ error() }}</p>
+      <button
+        type="button"
+        (click)="loadUser()"
+        class="bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+      >
+        إعادة المحاولة
+      </button>
+    </div>
+  } @else {
+    <form
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      class="bg-white rounded-3xl p-4 sm:p-6 shadow-xs border border-gray-100 space-y-6"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4">
+        <app-form-input
+          formControlName="fullName"
+          label="الاسم الكامل *"
+          placeholder="مثال: أحمد محمد"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >person</span
+          >
+        </app-form-input>
+
+        <app-form-select
+          formControlName="userTypeId"
+          label="نوع المستخدم *"
+          placeholder="اختر نوع المستخدم"
+          [options]="userTypeOptions"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >manage_accounts</span
+          >
+        </app-form-select>
+
+        <app-form-input
+          formControlName="email"
+          type="email"
+          label="البريد الإلكتروني *"
+          placeholder="user@example.com"
+          autocomplete="off"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >mail</span
+          >
+        </app-form-input>
+
+        <app-form-input
+          formControlName="mobile"
+          type="tel"
+          label="رقم الهاتف *"
+          placeholder="01xxxxxxxxx"
+          [customErrors]="customErrors.mobile"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >call</span
+          >
+        </app-form-input>
+
+        <app-form-select
+          formControlName="defaultLang"
+          label="اللغة الافتراضية *"
+          placeholder="اختر اللغة"
+          [options]="langOptions"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >translate</span
+          >
+        </app-form-select>
+
+        <label
+          class="flex items-center justify-between gap-3 h-12 mt-0 md:mt-8 mb-4.5 px-4 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 cursor-pointer"
+        >
+          <span class="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <span class="material-symbols-sharp text-[20px] text-orange-500"
+              >workspace_premium</span
+            >
+            <span>ضمن قائمة الأفضل (Top)</span>
+          </span>
+          <input
+            type="checkbox"
+            formControlName="isInTop"
+            class="w-5 h-5 accent-orange-500 cursor-pointer"
+          />
+        </label>
+
+        <app-form-select
+          formControlName="governmentId"
+          label="المحافظة *"
+          [placeholder]="loadingGovernments() ? 'جاري التحميل...' : 'اختر المحافظة'"
+          [options]="governmentOptions()"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >map</span
+          >
+        </app-form-select>
+
+        <app-form-select
+          formControlName="cityId"
+          label="المدينة *"
+          [placeholder]="loadingCities() ? 'جاري التحميل...' : 'اختر المدينة'"
+          [options]="cityOptions()"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >location_city</span
+          >
+        </app-form-select>
+
+        <app-form-input
+          class="md:col-span-2"
+          formControlName="address"
+          label="العنوان"
+          placeholder="الشارع، رقم المبنى، علامة مميزة..."
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >home</span
+          >
+        </app-form-input>
+      </div>
+
+      <!-- Actions -->
+      <div
+        class="pt-5 border-t border-gray-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <p class="text-xs text-slate-400">
+          الحقول المعلّمة بـ <span class="text-rose-500">*</span> مطلوبة
+        </p>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <a
+            routerLink="/admin/users"
+            class="flex-1 sm:flex-none sm:w-28 flex items-center justify-center h-12 bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-6 rounded-2xl"
+          >
+            إلغاء
+          </a>
+          <div class="min-w-0 flex-1 sm:flex-none sm:w-44">
+            <app-loading-button
+              type="submit"
+              text="حفظ التعديلات"
+              loadingText="جاري الحفظ..."
+              [loading]="saving()"
+              [showArrow]="false"
+            />
+          </div>
+        </div>
+      </div>
+    </form>
+  }
+</div>

@@ -24,7 +24,9 @@ import { RestaurantFormGroup } from '../../models/restaurant-form-group.model';
 import { RestaurantMediaKind } from '../../models/restaurant-media-kind.model';
 import { RestaurantMediaSelection } from '../../models/restaurant-media-selection.model';
 import { toSelectOptions } from '../../restaurant-form.utils';
+import { AdminUser } from '../../../users/models/admin-user.model';
 import { AdminRestaurantMediaFieldComponent } from '../restaurant-media-field/restaurant-media-field.component';
+import { OwnerPickerModalComponent } from '../owner-picker-modal/owner-picker-modal.component';
 
 /**
  * The restaurant form body shared by the add page (restaurant-create) and the edit page
@@ -41,6 +43,7 @@ import { AdminRestaurantMediaFieldComponent } from '../restaurant-media-field/re
     FormSelectComponent,
     LoadingButtonComponent,
     AdminRestaurantMediaFieldComponent,
+    OwnerPickerModalComponent,
   ],
   templateUrl: './restaurant-form-fields.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,6 +81,20 @@ export class RestaurantFormFieldsComponent implements OnInit {
   /** True while the browser geolocation request runs. */
   readonly locating = signal(false);
 
+  /** Create mode: searchable modal to pick the restaurant owner (userId). */
+  readonly ownerModalOpen = signal(false);
+  readonly selectedOwner = signal<AdminUser | null>(null);
+  readonly ownerError = signal<string | null>(null);
+  readonly selectedOwnerId = computed(() => {
+    const owner = this.selectedOwner();
+    return owner ? owner.id : null;
+  });
+  readonly selectedOwnerName = computed(() => {
+    const owner = this.selectedOwner();
+    return owner?.fullName?.trim() || owner?.username?.trim() || (owner ? `#${owner.id}` : '');
+  });
+  readonly selectedOwnerEmail = computed(() => this.selectedOwner()?.email?.trim() || '');
+
   /** Name + coordinates as signals for the location preview (the page is zoneless/OnPush). */
   private readonly _clientName = signal('');
   private readonly _lat = signal('');
@@ -100,13 +117,13 @@ export class RestaurantFormFieldsComponent implements OnInit {
   });
 
   readonly coordinateErrors = { pattern: 'أدخل رقمًا صحيحًا مثل 30.0444' };
-  readonly userIdErrors = {
-    required: 'رقم المالك مطلوب',
-    pattern: 'أدخل رقم مستخدم صحيح',
-  };
 
   ngOnInit(): void {
     const form = this.form();
+
+    form.controls.userId.events
+      .pipe(startWith(null), takeUntilDestroyed(this._destroyRef))
+      .subscribe(() => this.syncOwnerError());
 
     form.valueChanges
       .pipe(startWith(form.getRawValue()), takeUntilDestroyed(this._destroyRef))
@@ -134,6 +151,43 @@ export class RestaurantFormFieldsComponent implements OnInit {
       this.orderConditionOptions,
       'order conditions',
     );
+  }
+
+  openOwnerPicker(): void {
+    if (this.locked() || this.saving()) return;
+    this.form().controls.userId.markAsTouched();
+    this.ownerModalOpen.set(true);
+  }
+
+  onOwnerSelected(user: AdminUser): void {
+    this.selectedOwner.set(user);
+    const ctrl = this.form().controls.userId;
+    ctrl.setValue(String(user.id));
+    ctrl.markAsDirty();
+    ctrl.markAsTouched();
+    this.syncOwnerError();
+    this.ownerModalOpen.set(false);
+  }
+
+  clearOwner(event: Event): void {
+    event.stopPropagation();
+    this.selectedOwner.set(null);
+    const ctrl = this.form().controls.userId;
+    ctrl.setValue('');
+    ctrl.markAsDirty();
+    ctrl.markAsTouched();
+    this.syncOwnerError();
+  }
+
+  private syncOwnerError(): void {
+    const ctrl = this.form().controls.userId;
+    if (ctrl.invalid && (ctrl.touched || ctrl.dirty)) {
+      this.ownerError.set(
+        ctrl.hasError('required') ? 'يرجى اختيار صاحب المطعم' : 'أدخل رقم مستخدم صحيح',
+      );
+    } else {
+      this.ownerError.set(null);
+    }
   }
 
   /** Fills latitude/longitude from the browser (useful when the admin is at the branch). */

@@ -113,6 +113,10 @@ export const ADMIN_API_ENDPOINTS = {
   /** GET (paged) ?SortField=id&PageNumber&PageSize&SearchValue&UserTypeId&GovernmentId&CityId
    *  → { items: AdminUser[], itemsCount, totalPages } */
   allUsers: `${environment.apiUrl}/Admin/GetUsers`,
+  /** POST ← AdminAddUserRequest — creates a new user */
+  addUser: `${environment.apiUrl}/Admin/AddUser`,
+  /** PUT /{id} ← AdminUpdateUserRequest — updates a user */
+  updateUser: `${environment.apiUrl}/Admin/UpdateUser`,
   /** DELETE /{id} — removes the user */
   deleteUser: `${environment.apiUrl}/Admin/DeleteUser`,
   /** GET /{id} — one user (AdminUser shape; may be wrapped in `result`) */

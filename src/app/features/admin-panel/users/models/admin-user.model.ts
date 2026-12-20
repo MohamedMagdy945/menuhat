@@ -20,6 +20,8 @@ export interface AdminUser {
   photoTitle: string | null;
   photoDiscription: string | null;
   isAdmin: boolean | null;
+  defaultLang?: string | null;
+  isInTop?: boolean | null;
   insertedUserId: number | null;
   lastModifiedUserId: number | null;
   lastModifiedDate: string | null;

@@ -4,6 +4,8 @@ import { map, Observable } from 'rxjs';
 import { ADMIN_API_ENDPOINTS } from '../../../core/constants/admin-api.constants';
 import { AdminMenu } from '../restaurants/models/admin-menu.model';
 import { AdminMenusResponse } from '../restaurants/models/admin-menus-response.model';
+import { AdminAddUserRequest } from './models/admin-add-user-request.model';
+import { AdminUpdateUserRequest } from './models/admin-update-user-request.model';
 import { AdminUser } from './models/admin-user.model';
 import { AdminUsersQuery } from './models/admin-users-query.model';
 import { AdminUsersResponse } from './models/admin-users-response.model';
@@ -72,6 +74,16 @@ export class AdminUsersService {
         ),
       ),
     );
+  }
+
+  /** POST /Admin/AddUser */
+  addUser(payload: AdminAddUserRequest): Observable<unknown> {
+    return this._http.post(ADMIN_API_ENDPOINTS.addUser, payload);
+  }
+
+  /** PUT /Admin/UpdateUser/{id} */
+  updateUser(id: number, payload: AdminUpdateUserRequest): Observable<unknown> {
+    return this._http.put(`${ADMIN_API_ENDPOINTS.updateUser}/${id}`, payload);
   }
 
   /** DELETE /Admin/DeleteUser/{id} */
