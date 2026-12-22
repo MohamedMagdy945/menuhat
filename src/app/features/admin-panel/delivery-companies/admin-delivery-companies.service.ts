@@ -4,6 +4,7 @@ import { map, Observable } from 'rxjs';
 import { ADMIN_API_ENDPOINTS } from '../../../core/constants/admin-api.constants';
 import { AdminDeliveryCompaniesQuery } from './models/admin-delivery-companies-query.model';
 import { AdminDeliveryCompaniesResponse } from './models/admin-delivery-companies-response.model';
+import { AdminDeliveryCompany } from './models/admin-delivery-company.model';
 import { AdminDeliveryCompanyCreateRequest } from './models/admin-delivery-company-create-request.model';
 import { AdminDeliveryCompanyUpdateRequest } from './models/admin-delivery-company-update-request.model';
 import { AdminDeliveryRequest } from './models/admin-delivery-request.model';
@@ -44,6 +45,22 @@ export class AdminDeliveryCompaniesService {
           itemsCount: res?.itemsCount ?? 0,
           totalPages: Math.max(res?.totalPages ?? 1, 1),
         })),
+      );
+  }
+
+  /** GET /Admin/GetDeliveryCompanyById/{id} → AdminDeliveryCompany */
+  getById(id: number): Observable<AdminDeliveryCompany | null> {
+    return this._http
+      .get<
+        AdminDeliveryCompany | { result?: AdminDeliveryCompany; data?: AdminDeliveryCompany } | null
+      >(`${ADMIN_API_ENDPOINTS.deliveryCompanyById}/${id}`)
+      .pipe(
+        map((res) => {
+          if (!res) return null;
+          const wrapped = res as { result?: AdminDeliveryCompany; data?: AdminDeliveryCompany };
+          const company = wrapped.result ?? wrapped.data ?? (res as AdminDeliveryCompany);
+          return company && typeof company === 'object' && 'id' in company ? company : null;
+        }),
       );
   }
 

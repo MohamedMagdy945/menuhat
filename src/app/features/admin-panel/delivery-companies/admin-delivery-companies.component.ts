@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
@@ -20,6 +21,7 @@ import { AdminRestaurantMediaFieldComponent } from '../restaurants/components/re
 import { apiErrorMessage, readFileAsDataUrl } from '../restaurants/restaurant-form.utils';
 import { resolveAdminFileUrl } from '../utils/admin-file-url';
 import { AdminDeliveryCompaniesService } from './admin-delivery-companies.service';
+import { DeliveryRequestsSectionComponent } from './components/delivery-requests-section/delivery-requests-section.component';
 import { AdminDeliveryCompany } from './models/admin-delivery-company.model';
 import { AdminDeliveryRequest } from './models/admin-delivery-request.model';
 
@@ -43,6 +45,7 @@ const MAX_LOGO_MB = 5;
     LoadingButtonComponent,
     SlidingIndicatorDirective,
     AdminRestaurantMediaFieldComponent,
+    DeliveryRequestsSectionComponent,
   ],
   templateUrl: './admin-delivery-companies.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +58,7 @@ export class AdminDeliveryCompaniesComponent {
   private readonly _service = inject(AdminDeliveryCompaniesService);
   private readonly _toast = inject(ToastService);
   private readonly _fb = inject(FormBuilder);
+  private readonly _router = inject(Router);
 
   readonly activeTab = signal<'companies' | 'requests'>('companies');
 
@@ -270,6 +274,12 @@ export class AdminDeliveryCompaniesComponent {
     const v = clean(url);
     if (!v) return '';
     return v.startsWith('http://') || v.startsWith('https://') ? v : `https://${v}`;
+  }
+
+  openCompanyDetails(company: AdminDeliveryCompany): void {
+    this._router.navigate(['/admin/delivery-companies', company.id], {
+      state: { company },
+    });
   }
 
   // ---------- Toggle Active ----------

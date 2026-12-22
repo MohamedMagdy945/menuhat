@@ -804,6 +804,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'delivery-companies/:id',
+        data: { title: 'تفاصيل شركة التوصيل' },
+        loadComponent: () =>
+          import('./features/admin-panel/delivery-companies/components/delivery-company-details/delivery-company-details.component').then(
+            (m) => m.AdminDeliveryCompanyDetailsComponent,
+          ),
+      },
+      {
         path: 'permissions',
         data: { title: 'الصلاحيات' },
         // Super admin only (login `isAdmin: true`).

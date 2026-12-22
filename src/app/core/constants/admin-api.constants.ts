@@ -173,6 +173,8 @@ export const ADMIN_API_ENDPOINTS = {
   /** GET (paged) ?SortField=id&SortDirection&PageNumber&PageSize&SearchValue&IsActive&IntegrationType
    *  → AdminDeliveryCompaniesResponse */
   allDeliveryCompanies: `${environment.apiUrl}/Admin/GetAllDeliveryCompanies`,
+  /** GET /{id} → AdminDeliveryCompany */
+  deliveryCompanyById: `${environment.apiUrl}/Admin/GetDeliveryCompanyById`,
   /** POST ← AdminDeliveryCompanyCreateRequest (AddDeliveryCompanyDTO) */
   addDeliveryCompany: `${environment.apiUrl}/Admin/AddDeliveryCompany`,
   /** PUT /{id} ← AdminDeliveryCompanyUpdateRequest (UpdateDeliveryCompanyDTO) */

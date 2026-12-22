@@ -1,0 +1,206 @@
+<div class="motion-reveal space-y-5 max-w-5xl pt-12 lg:pt-0" dir="rtl">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+    <div class="flex items-center gap-3.5 min-w-0">
+      <div
+        class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+      >
+        <span class="material-symbols-sharp text-2xl text-orange-500">local_shipping</span>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+          تفاصيل شركة التوصيل
+        </h1>
+        <p class="text-sm text-slate-400 mt-0.5 truncate">
+          {{ company() ? name() : 'عرض جميع بيانات شركة التوصيل' }}
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <a
+        routerLink="/admin/delivery-companies"
+        class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5"
+      >
+        <span class="material-symbols-sharp text-[18px] text-slate-500">arrow_forward</span>
+        <span>العودة</span>
+      </a>
+
+      @if (company()) {
+        <button
+          type="button"
+          (click)="confirmDeleteOpen.set(true)"
+          [disabled]="deleting()"
+          class="bg-red-50 text-red-500 font-semibold text-sm px-4 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+        >
+          <span class="material-symbols-sharp text-[18px]">delete</span>
+          <span>حذف الشركة</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-gray-100 space-y-5">
+      <div class="flex items-center gap-4">
+        <span class="w-20 h-20 rounded-2xl bg-slate-100 animate-pulse shrink-0"></span>
+        <div class="flex-1 space-y-2">
+          <span class="block h-4 w-1/3 rounded bg-slate-100 animate-pulse"></span>
+          <span class="block h-3 w-1/4 rounded bg-slate-100 animate-pulse"></span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+          <span class="h-16 rounded-2xl bg-slate-100 animate-pulse"></span>
+        }
+      </div>
+    </div>
+  } @else if (notFound()) {
+    <div class="bg-white rounded-3xl p-10 text-center space-y-3 shadow-xs border border-gray-100">
+      <span class="material-symbols-sharp text-4xl text-slate-300">local_shipping</span>
+      <p class="text-sm font-semibold text-slate-700">لم يتم العثور على شركة التوصيل</p>
+      <a
+        routerLink="/admin/delivery-companies"
+        class="inline-block bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl"
+      >
+        العودة إلى شركات التوصيل
+      </a>
+    </div>
+  } @else if (error()) {
+    <div class="bg-white rounded-3xl p-10 text-center space-y-3 shadow-xs border border-gray-100">
+      <span class="material-symbols-sharp text-4xl text-rose-400">error</span>
+      <p class="text-sm font-semibold text-slate-700">{{ error() }}</p>
+      <button
+        type="button"
+        (click)="load()"
+        class="bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+      >
+        إعادة المحاولة
+      </button>
+    </div>
+  } @else if (company(); as c) {
+    <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-gray-100">
+      <div class="flex flex-col md:flex-row md:items-center gap-5">
+        <div class="flex items-center gap-4 flex-1 min-w-0">
+          <div
+            class="w-20 h-20 rounded-2xl bg-orange-50 border border-orange-100 overflow-hidden flex items-center justify-center shrink-0"
+          >
+            @if (logoUrl()) {
+              <img
+                [src]="logoUrl()"
+                [alt]="name()"
+                (error)="logoBroken.set(true)"
+                class="w-full h-full object-contain"
+              />
+            } @else {
+              <span class="material-symbols-sharp text-3xl text-orange-500">local_shipping</span>
+            }
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg font-semibold text-slate-900 truncate">{{ name() }}</h2>
+              <span
+                class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                [class]="
+                  c.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                "
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                {{ c.isActive ? 'مفعّل' : 'معطّل' }}
+              </span>
+            </div>
+            <p class="text-sm text-slate-400 mt-0.5 truncate" dir="auto">
+              @if (c.nameEn && c.nameEn !== 'string') {
+                {{ c.nameEn }} ·
+              }
+              #{{ c.id }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick actions / links -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            (click)="toggleActive()"
+            [disabled]="toggling()"
+            class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <span class="material-symbols-sharp text-[18px] text-orange-500">{{
+              c.isActive ? 'toggle_off' : 'toggle_on'
+            }}</span>
+            <span>{{ c.isActive ? 'تعطيل' : 'تفعيل' }}</span>
+          </button>
+
+          @if (!c.isActive) {
+            <button
+              type="button"
+              (click)="restore()"
+              [disabled]="restoring()"
+              class="bg-emerald-50 text-emerald-700 font-semibold text-sm px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <span class="material-symbols-sharp text-[18px]">restore</span>
+              <span>استعادة</span>
+            </button>
+          }
+
+          @if (websiteHref(); as href) {
+            <a
+              [href]="href"
+              target="_blank"
+              rel="noopener"
+              class="bg-orange-50 text-orange-600 font-semibold text-sm px-4 py-2 rounded-xl inline-flex items-center gap-1.5"
+            >
+              <span class="material-symbols-sharp text-[18px]">open_in_new</span>
+              <span>الموقع</span>
+            </a>
+          }
+        </div>
+      </div>
+
+      <!-- Field groups -->
+      @for (section of sections(); track section.title) {
+        <div class="mt-6">
+          <header class="flex items-center gap-3 mb-4">
+            <span
+              class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
+            >
+              <span class="material-symbols-sharp text-[20px]">{{ section.icon }}</span>
+            </span>
+            <h3 class="text-[15px] font-semibold text-slate-900">{{ section.title }}</h3>
+          </header>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            @for (field of section.fields; track field.label) {
+              <div class="rounded-2xl bg-slate-50 p-3.5 min-w-0">
+                <dt class="text-xs text-slate-500">{{ field.label }}</dt>
+                @if (field.value !== null) {
+                  <dd
+                    class="mt-1 text-sm font-semibold text-slate-800 break-words"
+                    [attr.dir]="field.ltr ? 'ltr' : null"
+                    [class.text-right]="field.ltr"
+                  >
+                    {{ field.value }}
+                  </dd>
+                } @else {
+                  <dd class="mt-1 text-sm font-medium text-slate-400">{{ emptyLabel }}</dd>
+                }
+              </div>
+            }
+          </dl>
+        </div>
+      }
+    </section>
+  }
+
+  <app-confirm-modal
+    [open]="confirmDeleteOpen()"
+    title="حذف شركة التوصيل"
+    [message]="deleteMessage()"
+    confirmText="حذف"
+    icon="delete"
+    [loading]="deleting()"
+    (confirmed)="deleteCompany()"
+    (cancelled)="confirmDeleteOpen.set(false)"
+  />
+</div>
