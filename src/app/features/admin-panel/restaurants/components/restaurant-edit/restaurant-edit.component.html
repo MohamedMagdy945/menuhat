@@ -84,6 +84,24 @@
           }
         </a>
         <a
+          [routerLink]="store.link('albums')"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'albums'"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-sm cursor-pointer transition-colors duration-200"
+          [class]="
+            activeTab() === 'albums' ? 'text-orange-500 font-bold' : 'text-slate-500 font-semibold'
+          "
+        >
+          <span class="material-symbols-sharp text-[18px]">photo_library</span>
+          الألبومات
+          @if (store.albumsCount() > 0) {
+            <span
+              class="min-w-5 h-5 px-1 rounded-full bg-slate-200/80 text-slate-600 text-[11px] font-bold inline-flex items-center justify-center"
+              >{{ store.albumsCount() }}</span
+            >
+          }
+        </a>
+        <a
           [routerLink]="store.link('orders')"
           role="tab"
           [attr.aria-selected]="activeTab() === 'orders'"

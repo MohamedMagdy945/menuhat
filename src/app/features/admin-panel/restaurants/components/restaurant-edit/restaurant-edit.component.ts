@@ -109,10 +109,11 @@ export class RestaurantEditComponent implements OnInit {
     ),
     { initialValue: this._router.url },
   );
-  /** Tabs: the form (no child route), the categories pages, the orders. */
-  readonly activeTab = computed<'info' | 'categories' | 'orders'>(() => {
+  /** Tabs: the form (no child route), the categories pages, the albums, the orders. */
+  readonly activeTab = computed<'info' | 'categories' | 'albums' | 'orders'>(() => {
     const path = this._url().split(/[?#]/)[0];
     if (/\/edit\/categories(\/|$)/.test(path)) return 'categories';
+    if (/\/edit\/albums(\/|$)/.test(path)) return 'albums';
     if (/\/edit\/orders$/.test(path)) return 'orders';
     return 'info';
   });

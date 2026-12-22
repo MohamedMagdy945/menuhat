@@ -18,7 +18,7 @@ import { AdminUser } from '../../models/admin-user.model';
 /**
  * Edit user page — `/admin/users/:id/edit`.
  * Prefills from router state `user` when available, then refreshes via GET /Admin/GetUserById/{id}.
- * Saves via PUT /Admin/UpdateUser/{id}.
+ * Saves via PUT /Admin/UpdateUser/{id} (passes optional `?addressId=` when present on the user).
  */
 @Component({
   selector: 'app-admin-user-edit',
@@ -51,6 +51,7 @@ export class AdminUserEditComponent {
   ];
 
   readonly userId = signal<number>(0);
+  readonly addressId = signal<number | null>(null);
   readonly isLoading = signal(false);
   readonly notFound = signal(false);
   readonly error = signal<string | null>(null);
@@ -139,6 +140,8 @@ export class AdminUserEditComponent {
   private patchUser(user: AdminUser): void {
     const govId = user.governmentId ? Number(user.governmentId) : null;
     const cityId = user.cityId ? Number(user.cityId) : null;
+    const rawAddressId = Number(user.addressId);
+    this.addressId.set(Number.isInteger(rawAddressId) && rawAddressId > 0 ? rawAddressId : null);
 
     this.form.patchValue(
       {
@@ -232,7 +235,7 @@ export class AdminUserEditComponent {
     };
 
     this.saving.set(true);
-    this._usersService.updateUser(id, payload).subscribe({
+    this._usersService.updateUser(id, payload, this.addressId()).subscribe({
       next: () => {
         this.saving.set(false);
         this._toast.success('تم تحديث بيانات المستخدم بنجاح');

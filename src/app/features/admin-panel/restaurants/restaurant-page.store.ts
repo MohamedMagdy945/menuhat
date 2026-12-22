@@ -12,6 +12,7 @@ export class RestaurantPageStore {
   readonly menuId = signal(0);
   readonly clientName = signal('');
   readonly categoriesCount = signal(0);
+  readonly albumsCount = signal(0);
 
   readonly ready = computed(() => this.menuId() > 0);
 

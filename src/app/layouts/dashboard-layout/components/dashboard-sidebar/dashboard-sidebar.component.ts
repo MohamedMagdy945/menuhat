@@ -53,6 +53,12 @@ export class DashboardSidebarComponent {
     { id: 'orders', label: 'الطلبات', icon: 'receipt_long', route: '/dashboard/orders' },
     { id: 'menu', label: 'المنيو', icon: 'menu_book', route: '/dashboard/menu' },
     {
+      id: 'albums',
+      label: 'ألبومات الصور',
+      icon: 'photo_library',
+      route: '/dashboard/albums',
+    },
+    {
       id: 'reports',
       label: 'التقارير (اليومية/الشهرية)',
       icon: 'bar_chart',
@@ -77,6 +83,12 @@ export class DashboardSidebarComponent {
       icon: 'warning',
       route: '/dashboard/support',
       queryParams: { tab: 'tracking' },
+    },
+    {
+      id: 'profile',
+      label: 'الملف الشخصي',
+      icon: 'person',
+      route: '/dashboard/profile',
     },
   ];
 

@@ -32,6 +32,12 @@ export class AdminSidebarComponent {
     { id: 'home', label: 'الرئيسية', icon: 'space_dashboard', route: '/admin', exact: true },
     { id: 'restaurants', label: 'المطاعم', icon: 'storefront', route: '/admin/restaurants' },
     { id: 'users', label: 'المستخدمين', icon: 'group', route: '/admin/users' },
+    {
+      id: 'delivery-companies',
+      label: 'شركات التوصيل',
+      icon: 'local_shipping',
+      route: '/admin/delivery-companies',
+    },
     { id: 'permissions', label: 'الصلاحيات', icon: 'shield_person', route: '/admin/permissions' },
     { id: 'complaints', label: 'الشكاوي', icon: 'support_agent', route: '/admin/complaints' },
     {

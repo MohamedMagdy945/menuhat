@@ -44,6 +44,22 @@ export const ADMIN_API_ENDPOINTS = {
   /** PUT /{serial} — closes the restaurant (no orders) */
   setMenuClose: `${environment.apiUrl}/Admin/SetClose`,
 
+  // ---------- Restaurant albums ----------
+  /** GET /{menuId} → RestaurantAlbum[] (AlbumVM[]) */
+  albumsByMenu: `${environment.apiUrl}/Admin/GetAlbumsByMenu`,
+  /** GET /{albumId}?Page=&PageSize= → RestaurantAlbumImagesResponse (StringPaginatedList) */
+  albumImages: `${environment.apiUrl}/Admin/GetAlbumImages`,
+  /** POST /{menuId} ← AdminAlbumCreateRequest (AlbumDto) → 204 */
+  addAlbum: `${environment.apiUrl}/Admin/AddAlbum`,
+  /** POST /{albumId} ← AdminAddAlbumImagesRequest (AddAlbumImagesDto) → 204 */
+  addAlbumImages: `${environment.apiUrl}/Admin/AddAlbumImages`,
+  /** PUT /{albumId} ← AdminAlbumUpdateRequest (UpdateAlbumDto) → 204 */
+  updateAlbum: `${environment.apiUrl}/Admin/UpdateAlbum`,
+  /** DELETE ← AdminDeleteAlbumsRequest (DeleteAlbumsDto { ids }) → 204 */
+  deleteAlbums: `${environment.apiUrl}/Admin/DeleteAlbums`,
+  /** DELETE /{albumId} ← AdminDeleteAlbumImagesRequest (DeleteAlbumImagesDto { images }) → 204 */
+  deleteAlbumImages: `${environment.apiUrl}/Admin/DeleteAlbumImages`,
+
   // ---------- Main categories ----------
   /** GET (paged) ?SortField=Id&PageNumber&PageSize&SearchValue&MenuId → AdminCategoriesResponse.
    *  SearchValue matches the Arabic name, description and restaurant name (not name_En). */
@@ -115,7 +131,7 @@ export const ADMIN_API_ENDPOINTS = {
   allUsers: `${environment.apiUrl}/Admin/GetUsers`,
   /** POST ← AdminAddUserRequest — creates a new user */
   addUser: `${environment.apiUrl}/Admin/AddUser`,
-  /** PUT /{id} ← AdminUpdateUserRequest — updates a user */
+  /** PUT /{id}?addressId= ← AdminUpdateUserRequest — updates a user */
   updateUser: `${environment.apiUrl}/Admin/UpdateUser`,
   /** DELETE /{id} — removes the user */
   deleteUser: `${environment.apiUrl}/Admin/DeleteUser`,
@@ -152,4 +168,23 @@ export const ADMIN_API_ENDPOINTS = {
   userPermissions: `${environment.apiUrl}/UsersPermissions`,
   /** POST ← AdminUserPermissions — saves the user's Menuhat permissions */
   setUserPermissions: `${environment.apiUrl}/UsersPermissions/SetUserPermissionsMenuhat`,
+
+  // ---------- Delivery companies ----------
+  /** GET (paged) ?SortField=id&SortDirection&PageNumber&PageSize&SearchValue&IsActive&IntegrationType
+   *  → AdminDeliveryCompaniesResponse */
+  allDeliveryCompanies: `${environment.apiUrl}/Admin/GetAllDeliveryCompanies`,
+  /** POST ← AdminDeliveryCompanyCreateRequest (AddDeliveryCompanyDTO) */
+  addDeliveryCompany: `${environment.apiUrl}/Admin/AddDeliveryCompany`,
+  /** PUT /{id} ← AdminDeliveryCompanyUpdateRequest (UpdateDeliveryCompanyDTO) */
+  updateDeliveryCompany: `${environment.apiUrl}/Admin/UpdateDeliveryCompany`,
+  /** PUT /{id} — toggles isActive on a delivery company (no body) */
+  toggleDeliveryCompanyActive: `${environment.apiUrl}/Admin/ToggleDeliveryCompanyActive`,
+  /** DELETE /{id} — soft-deletes a delivery company */
+  deleteDeliveryCompany: `${environment.apiUrl}/Admin/DeleteDeliveryCompany`,
+  /** PUT /{id} — restores a deleted delivery company (no body) */
+  restoreDeliveryCompany: `${environment.apiUrl}/Admin/RestoreDeliveryCompany`,
+  /** GET ?status= → AdminDeliveryRequestsResponse ({ message, data }) */
+  deliveryRequests: `${environment.apiUrl}/Admin/GetDeliveryRequests`,
+  /** PUT ← raw JSON integer company id (application/json) — approves/reviews a pending request */
+  reviewDeliveryRequest: `${environment.apiUrl}/Admin/ReviewDeliveryRequest`,
 } as const;

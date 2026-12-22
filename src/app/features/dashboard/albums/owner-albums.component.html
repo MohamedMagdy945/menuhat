@@ -1,0 +1,636 @@
+<div class="motion-reveal space-y-5 max-w-6xl mx-auto pt-12 lg:pt-0" dir="rtl">
+  @if (activeAlbum(); as album) {
+    <!-- Album images header -->
+    <section
+      class="rounded-2xl px-4 py-4 bg-white border border-gray-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          (click)="backToAlbums()"
+          class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 cursor-pointer"
+          aria-label="العودة للألبومات"
+          title="العودة للألبومات"
+        >
+          <span class="material-symbols-sharp text-[20px]">arrow_forward</span>
+        </button>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-semibold text-slate-900 truncate">
+              {{ albumTitle(album) }}
+            </h1>
+            <span
+              class="rounded-full bg-orange-50 border border-orange-100 px-2.5 py-0.5 text-xs font-semibold text-orange-500"
+            >
+              {{ imagesTotalCount() }} صورة
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">{{ albumTypeLabel(album) }}</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        @if (images().length > 0) {
+          <button
+            type="button"
+            (click)="toggleAllImages()"
+            class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <span class="material-symbols-sharp text-[18px]">{{
+              allImagesSelected() ? 'deselect' : 'select_all'
+            }}</span>
+            <span>{{ allImagesSelected() ? 'إلغاء التحديد' : 'تحديد الكل' }}</span>
+          </button>
+        }
+
+        @if (selectedImages().size > 0) {
+          <button
+            type="button"
+            (click)="askDeleteSelectedImages()"
+            [disabled]="deletingImages()"
+            class="bg-red-50 text-red-600 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <span class="material-symbols-sharp text-[18px]">delete</span>
+            <span>حذف المحدد ({{ selectedImages().size }})</span>
+          </button>
+        }
+
+        <label
+          class="bg-orange-500 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 shadow-[0_2px_8px_rgba(249,115,22,0.3)]"
+          [class.opacity-60]="uploadingImages()"
+          [class.pointer-events-none]="uploadingImages()"
+        >
+          @if (uploadingImages()) {
+            <span
+              class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+            ></span>
+            <span>جاري الرفع...</span>
+          } @else {
+            <span class="material-symbols-sharp text-[18px]">add_photo_alternate</span>
+            <span>إضافة صور</span>
+          }
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            class="sr-only"
+            (change)="onUploadImagesSelected($event)"
+            [disabled]="uploadingImages()"
+          />
+        </label>
+      </div>
+    </section>
+
+    <!-- Album images grid -->
+    @if (imagesError()) {
+      <div
+        class="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-center justify-between gap-3 text-red-700"
+      >
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-sharp text-xl text-red-500">error</span>
+          <span class="text-sm font-semibold">تعذر تحميل صور الألبوم</span>
+        </div>
+        <button
+          type="button"
+          (click)="loadImages(images().length ? imagesPage() + 1 : 1)"
+          class="bg-white border border-red-200 text-red-700 font-semibold text-xs px-3 py-1.5 rounded-xl cursor-pointer shrink-0"
+        >
+          إعادة المحاولة
+        </button>
+      </div>
+    } @else if (isLoadingImages() && images().length === 0) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+          <div class="aspect-square rounded-2xl bg-slate-100 animate-pulse"></div>
+        }
+      </div>
+    } @else if (images().length === 0) {
+      <div class="p-12 text-center bg-white rounded-2xl border border-gray-100 space-y-2">
+        <div
+          class="w-12 h-12 rounded-full bg-orange-50 flex items-center justify-center mx-auto text-orange-500"
+        >
+          <span class="material-symbols-sharp text-2xl">photo_library</span>
+        </div>
+        <p class="text-slate-700 font-semibold">لا توجد صور في هذا الألبوم</p>
+        <p class="text-xs text-slate-400">اضغط على "إضافة صور" لرفع صور جديدة</p>
+      </div>
+    } @else {
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        @for (path of images(); track path) {
+          <div
+            [style.--i]="$index"
+            class="motion-stagger relative aspect-square rounded-2xl overflow-hidden bg-slate-100 border shadow-xs"
+            [class]="
+              selectedImages().has(path)
+                ? 'border-orange-500 ring-2 ring-orange-200'
+                : 'border-gray-100'
+            "
+          >
+            <button
+              type="button"
+              (click)="openViewer($index)"
+              class="w-full h-full block cursor-pointer"
+              [attr.aria-label]="'معاينة الصورة ' + ($index + 1)"
+            >
+              <img
+                [src]="imageUrls()[$index]"
+                [alt]="albumTitle(album) + ' ' + ($index + 1)"
+                loading="lazy"
+                (error)="onImageError($event)"
+                class="w-full h-full object-cover"
+              />
+            </button>
+
+            <button
+              type="button"
+              (click)="toggleImageSelection(path, $event)"
+              class="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer absolute top-2 right-2 shadow-sm border"
+              [class]="
+                selectedImages().has(path)
+                  ? 'bg-orange-500 border-orange-500 text-white'
+                  : 'bg-white/95 border-slate-200 text-slate-400'
+              "
+              [attr.aria-pressed]="selectedImages().has(path)"
+              [attr.aria-label]="selectedImages().has(path) ? 'إلغاء تحديد الصورة' : 'تحديد الصورة'"
+            >
+              <span class="material-symbols-sharp text-[16px]">check</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="askDeleteImage(path, $event)"
+              [disabled]="deletingImages()"
+              class="w-8 h-8 rounded-full bg-red-50/95 text-red-500 flex items-center justify-center cursor-pointer absolute top-2 left-2 shadow-sm disabled:opacity-50"
+              title="حذف الصورة"
+              aria-label="حذف الصورة"
+            >
+              <span class="material-symbols-sharp text-[17px]">delete</span>
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (hasMoreImages()) {
+        <div class="flex justify-center pt-2">
+          <button
+            type="button"
+            (click)="loadMoreImages()"
+            [disabled]="isLoadingImages()"
+            class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-5 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
+          >
+            @if (isLoadingImages()) {
+              <span
+                class="h-4 w-4 animate-spin rounded-full border-2 border-slate-500 border-t-transparent"
+              ></span>
+              <span>جاري التحميل...</span>
+            } @else {
+              <span>عرض المزيد</span>
+            }
+          </button>
+        </div>
+      }
+    }
+  } @else {
+    <!-- Page header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div
+          class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+        >
+          <span class="material-symbols-sharp text-2xl text-orange-500">photo_library</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+              ألبومات الصور
+            </h1>
+            @if (!isLoadingAlbums() && !albumsError() && albums().length > 0) {
+              <span
+                class="px-2.5 py-0.5 rounded-full text-sm font-semibold bg-orange-50 text-orange-600 border border-orange-100 shrink-0"
+              >
+                {{ albums().length }}
+              </span>
+            }
+          </div>
+          <p class="text-sm text-slate-400 mt-0.5 truncate">إدارة ألبومات وصور مطعمك</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        @if (selectedAlbumIds().size > 0) {
+          <button
+            type="button"
+            (click)="clearAlbumSelection()"
+            class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer"
+          >
+            إلغاء التحديد
+          </button>
+          <button
+            type="button"
+            (click)="askDeleteSelectedAlbums()"
+            [disabled]="deletingAlbums()"
+            class="bg-red-50 text-red-600 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <span class="material-symbols-sharp text-[18px]">delete</span>
+            <span>حذف المحدد ({{ selectedAlbumIds().size }})</span>
+          </button>
+        }
+
+        <button
+          type="button"
+          (click)="openCreateModal()"
+          [disabled]="!menuId()"
+          class="bg-orange-500 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+        >
+          <span class="material-symbols-sharp text-base">add_circle</span>
+          <span>إضافة ألبوم جديد</span>
+        </button>
+      </div>
+    </div>
+
+    @if (albumsError()) {
+      <div class="bg-white rounded-2xl p-8 text-center space-y-3 border border-gray-100">
+        <span class="material-symbols-sharp text-4xl text-rose-400">error</span>
+        <p class="text-sm font-semibold text-slate-700">{{ albumsError() }}</p>
+        <button
+          type="button"
+          (click)="loadAlbums()"
+          class="bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+        >
+          إعادة المحاولة
+        </button>
+      </div>
+    } @else if (isLoadingAlbums()) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden animate-pulse">
+            <div class="aspect-[16/10] bg-slate-100"></div>
+            <div class="p-4 space-y-2">
+              <div class="h-4 bg-slate-200 rounded w-1/2"></div>
+              <div class="h-3 bg-slate-100 rounded w-1/3"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        animate.enter="motion-fade-in"
+      >
+        @for (album of albums(); track album.id) {
+          <article
+            [style.--i]="$index"
+            role="button"
+            tabindex="0"
+            (click)="openAlbum(album)"
+            (keydown.enter)="openAlbum(album)"
+            (keydown.space)="$event.preventDefault(); openAlbum(album)"
+            class="motion-stagger bg-white rounded-2xl border overflow-hidden shadow-sm cursor-pointer flex flex-col focus-visible:outline-2 focus-visible:outline-orange-300"
+            [class]="
+              selectedAlbumIds().has(album.id)
+                ? 'border-orange-500 ring-2 ring-orange-200'
+                : 'border-gray-100'
+            "
+          >
+            <div class="relative aspect-[16/10] bg-orange-50 overflow-hidden">
+              @if (albumThumbUrl(album)) {
+                <img
+                  [src]="albumThumbUrl(album)"
+                  [alt]="albumTitle(album)"
+                  loading="lazy"
+                  (error)="onThumbError(album.id)"
+                  class="w-full h-full object-cover"
+                />
+              } @else {
+                <div class="w-full h-full flex items-center justify-center text-orange-300">
+                  <span class="material-symbols-sharp text-5xl">photo_library</span>
+                </div>
+              }
+
+              <span
+                class="absolute bottom-2 right-2 rounded-full bg-slate-900/75 text-white text-xs font-semibold px-2.5 py-1 inline-flex items-center gap-1"
+              >
+                <span class="material-symbols-sharp text-[14px]">image</span>
+                {{ album.imagesCount }}
+              </span>
+
+              <span
+                class="absolute top-2 left-2 rounded-full text-xs font-semibold px-2.5 py-0.5"
+                [class]="
+                  isEditableAlbum(album)
+                    ? 'bg-white/95 text-slate-700'
+                    : 'bg-sky-50/95 text-sky-700'
+                "
+              >
+                {{ albumTypeLabel(album) }}
+              </span>
+
+              @if (isEditableAlbum(album)) {
+                <button
+                  type="button"
+                  (click)="toggleAlbumSelection(album.id, $event)"
+                  (keydown.enter)="$event.stopPropagation()"
+                  (keydown.space)="$event.stopPropagation()"
+                  class="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer absolute top-2 right-2 shadow-sm border"
+                  [class]="
+                    selectedAlbumIds().has(album.id)
+                      ? 'bg-orange-500 border-orange-500 text-white'
+                      : 'bg-white/95 border-slate-200 text-slate-400'
+                  "
+                  [attr.aria-pressed]="selectedAlbumIds().has(album.id)"
+                  [attr.aria-label]="
+                    selectedAlbumIds().has(album.id) ? 'إلغاء تحديد الألبوم' : 'تحديد الألبوم'
+                  "
+                >
+                  <span class="material-symbols-sharp text-[16px]">check</span>
+                </button>
+              }
+            </div>
+
+            <div class="p-4 flex items-center justify-between gap-2 flex-1">
+              <div class="min-w-0">
+                <h3 class="font-semibold text-slate-800 truncate">{{ albumTitle(album) }}</h3>
+                <span
+                  class="mt-0.5 inline-flex items-center gap-0.5 text-xs font-semibold text-orange-500"
+                >
+                  <span>عرض الصور</span>
+                  <span class="material-symbols-sharp text-base" aria-hidden="true"
+                    >chevron_left</span
+                  >
+                </span>
+              </div>
+
+              @if (isEditableAlbum(album)) {
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    (click)="openEditModal(album, $event)"
+                    (keydown.enter)="$event.stopPropagation()"
+                    (keydown.space)="$event.stopPropagation()"
+                    class="w-9 h-9 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center cursor-pointer"
+                    title="تعديل الألبوم"
+                    aria-label="تعديل الألبوم"
+                  >
+                    <span class="material-symbols-sharp text-[19px]">edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="askDeleteAlbum(album.id, $event)"
+                    (keydown.enter)="$event.stopPropagation()"
+                    (keydown.space)="$event.stopPropagation()"
+                    [disabled]="deletingAlbums()"
+                    class="w-9 h-9 rounded-xl bg-red-50 text-red-500 flex items-center justify-center cursor-pointer disabled:opacity-50"
+                    title="حذف الألبوم"
+                    aria-label="حذف الألبوم"
+                  >
+                    <span class="material-symbols-sharp text-[19px]">delete</span>
+                  </button>
+                </div>
+              }
+            </div>
+          </article>
+        } @empty {
+          <div
+            class="col-span-full p-12 text-center bg-white rounded-2xl border border-gray-100 space-y-2"
+          >
+            <div
+              class="w-12 h-12 rounded-full bg-orange-50 flex items-center justify-center mx-auto text-orange-500"
+            >
+              <span class="material-symbols-sharp text-2xl">photo_library</span>
+            </div>
+            <p class="text-slate-700 font-semibold">لا توجد ألبومات لمطعمك حالياً</p>
+            <p class="text-xs text-slate-400">اضغط على "إضافة ألبوم جديد" للبدء</p>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+<!-- Create / Edit album modal -->
+@if (formOpen()) {
+  <div
+    animate.enter="motion-fade-in"
+    animate.leave="motion-backdrop-out"
+    (click)="closeFormModal()"
+    class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4"
+  >
+    <div
+      animate.enter="motion-dialog-in"
+      animate.leave="motion-dialog-out"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="editingAlbum() ? 'تعديل الألبوم' : 'إضافة ألبوم جديد'"
+      class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-xl p-5 sm:p-6 space-y-5 max-h-[90vh] overflow-y-auto"
+      dir="rtl"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span
+            class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
+          >
+            <span class="material-symbols-sharp text-[20px]">{{
+              editingAlbum() ? 'edit' : 'add_photo_alternate'
+            }}</span>
+          </span>
+          <h3 class="text-lg font-semibold text-slate-900 truncate">
+            {{ editingAlbum() ? 'تعديل الألبوم' : 'إضافة ألبوم جديد' }}
+          </h3>
+        </div>
+        <button
+          type="button"
+          (click)="closeFormModal()"
+          [disabled]="savingAlbum()"
+          class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer disabled:opacity-50"
+          aria-label="إغلاق"
+        >
+          <span class="material-symbols-sharp text-[20px]">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="albumForm" (ngSubmit)="saveAlbum()" class="space-y-4">
+        <app-form-input
+          formControlName="name"
+          label="اسم الألبوم *"
+          placeholder="مثال: صور المطعم من الداخل"
+        >
+          <span input-icon class="material-symbols-sharp select-none leading-none text-[20px]"
+            >photo_library</span
+          >
+        </app-form-input>
+
+        <app-admin-restaurant-media-field
+          label="الصورة المصغرة"
+          [required]="!editingAlbum()"
+          [labelNote]="
+            editingAlbum()
+              ? '(اختياري — بحد أقصى 5 ميجابايت)'
+              : '(بحد أقصى 5 ميجابايت — تُستخدم أيضاً كصورة للألبوم)'
+          "
+          title="اسحب الصورة المصغرة أو تصفح"
+          [hint]="
+            editingAlbum()
+              ? 'تظهر كغلاف للألبوم'
+              : 'إذا اخترت صورة واحدة فقط تُرسل تلقائياً كصورة مصغرة وصورة داخل الألبوم'
+          "
+          buttonText="اختيار صورة"
+          icon="image"
+          accept="image/*"
+          fit="cover"
+          [url]="formThumbPreview()"
+          [disabled]="savingAlbum()"
+          (fileSelected)="onFormThumbSelected($event)"
+          (remove)="removeFormThumb()"
+        />
+
+        @if (!editingAlbum()) {
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-slate-700">
+                صور الألبوم
+                <span class="text-xs font-normal text-slate-400">
+                  (اختياري عند اختيار صورة مصغرة)
+                </span>
+              </span>
+              <label
+                class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs px-3 py-1.5 rounded-xl cursor-pointer inline-flex items-center gap-1"
+              >
+                <span class="material-symbols-sharp text-[16px]">add_photo_alternate</span>
+                <span>إضافة صور</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  class="sr-only"
+                  (change)="onFormNewImagesSelected($event)"
+                  [disabled]="savingAlbum()"
+                />
+              </label>
+            </div>
+
+            @if (formNewImages().length > 0) {
+              <div class="grid grid-cols-4 gap-2">
+                @for (src of formNewImages(); track $index) {
+                  <div
+                    class="relative aspect-square rounded-xl overflow-hidden bg-slate-100 border border-gray-100"
+                  >
+                    <img [src]="src" alt="معاينة صورة" class="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      (click)="removeFormNewImage($index)"
+                      [disabled]="savingAlbum()"
+                      class="w-6 h-6 rounded-full bg-red-50 text-red-500 flex items-center justify-center cursor-pointer absolute top-1 left-1"
+                      aria-label="إزالة الصورة"
+                    >
+                      <span class="material-symbols-sharp text-[14px]">close</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <div class="pt-4 border-t border-gray-100 flex items-center gap-2">
+          <button
+            type="button"
+            (click)="closeFormModal()"
+            [disabled]="savingAlbum()"
+            class="flex-1 sm:flex-none sm:w-28 h-12 bg-white border border-gray-200 text-slate-700 font-semibold text-sm rounded-2xl cursor-pointer disabled:opacity-50"
+          >
+            إلغاء
+          </button>
+          <div class="flex-1 min-w-0">
+            <app-loading-button
+              type="submit"
+              [text]="editingAlbum() ? 'حفظ التعديلات' : 'إضافة الألبوم'"
+              loadingText="جاري الحفظ..."
+              [loading]="savingAlbum()"
+              [showArrow]="false"
+            />
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Full-screen image viewer -->
+@if (viewerUrl(); as url) {
+  <div
+    animate.enter="motion-fade-in"
+    animate.leave="motion-backdrop-out"
+    (click)="closeViewer()"
+    class="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="معاينة الصورة"
+  >
+    <button
+      type="button"
+      (click)="closeViewer(); $event.stopPropagation()"
+      class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"
+      aria-label="إغلاق المعاينة"
+    >
+      <span class="material-symbols-sharp text-[22px]">close</span>
+    </button>
+
+    @if (imageUrls().length > 1) {
+      <button
+        type="button"
+        (click)="stepViewer(-1); $event.stopPropagation()"
+        class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"
+        aria-label="الصورة السابقة"
+      >
+        <span class="material-symbols-sharp text-[26px]">chevron_right</span>
+      </button>
+      <button
+        type="button"
+        (click)="stepViewer(1); $event.stopPropagation()"
+        class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"
+        aria-label="الصورة التالية"
+      >
+        <span class="material-symbols-sharp text-[26px]">chevron_left</span>
+      </button>
+    }
+
+    <img
+      [src]="url"
+      alt="معاينة الصورة"
+      (click)="$event.stopPropagation()"
+      (error)="onImageError($event)"
+      class="max-w-full max-h-[85vh] rounded-2xl object-contain"
+    />
+
+    <span
+      class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/15 text-white text-xs font-semibold px-3 py-1"
+    >
+      {{ (viewerIndex() ?? 0) + 1 }} / {{ imageUrls().length }}
+    </span>
+  </div>
+}
+
+<!-- Delete albums confirmation -->
+<app-confirm-modal
+  [open]="pendingDeleteAlbumIds().length > 0"
+  [title]="deleteAlbumsTitle()"
+  [message]="deleteAlbumsMessage()"
+  confirmText="حذف"
+  icon="delete"
+  [loading]="deletingAlbums()"
+  (confirmed)="confirmDeleteAlbums()"
+  (cancelled)="pendingDeleteAlbumIds.set([])"
+/>
+
+<!-- Delete images confirmation -->
+<app-confirm-modal
+  [open]="pendingDeleteImages().length > 0"
+  [title]="deleteImagesTitle()"
+  [message]="deleteImagesMessage()"
+  confirmText="حذف"
+  icon="delete"
+  [loading]="deletingImages()"
+  (confirmed)="confirmDeleteImages()"
+  (cancelled)="pendingDeleteImages.set([])"
+/>

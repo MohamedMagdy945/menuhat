@@ -490,6 +490,20 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'albums',
+        loadComponent: () =>
+          import('./features/dashboard/albums/owner-albums.component').then(
+            (m) => m.OwnerAlbumsComponent,
+          ),
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./features/dashboard/profile/owner-profile.component').then(
+            (m) => m.OwnerProfileComponent,
+          ),
+      },
+      {
         path: 'menu/categories',
         loadComponent: () =>
           import('./features/dashboard/menus/components/menu-categories-page/menu-categories-page.component').then(
@@ -708,6 +722,14 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'albums',
+            data: { title: 'ألبومات المطعم' },
+            loadComponent: () =>
+              import('./features/admin-panel/restaurants/components/restaurant-albums-section/restaurant-albums-section.component').then(
+                (m) => m.RestaurantAlbumsSectionComponent,
+              ),
+          },
+          {
             path: 'orders',
             data: { title: 'طلبات المطعم' },
             loadComponent: () =>
@@ -771,6 +793,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin-panel/users/components/user-details/user-details.component').then(
             (m) => m.AdminUserDetailsComponent,
+          ),
+      },
+      {
+        path: 'delivery-companies',
+        data: { title: 'شركات التوصيل' },
+        loadComponent: () =>
+          import('./features/admin-panel/delivery-companies/admin-delivery-companies.component').then(
+            (m) => m.AdminDeliveryCompaniesComponent,
           ),
       },
       {

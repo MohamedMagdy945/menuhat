@@ -1,0 +1,289 @@
+<div class="motion-reveal space-y-5 max-w-5xl mx-auto pt-12 lg:pt-0" dir="rtl">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+    <div class="flex items-center gap-3.5 min-w-0">
+      <div
+        class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 shadow-xs"
+      >
+        <span class="material-symbols-sharp text-2xl text-orange-500">person</span>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+          الملف الشخصي
+        </h1>
+        <p class="text-sm text-slate-400 mt-0.5 truncate">
+          بيانات مطعمك والاشتراك والعناوين المسجلة
+        </p>
+      </div>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="bg-white rounded-3xl border border-gray-100 overflow-hidden animate-pulse">
+      <div class="h-44 bg-slate-100"></div>
+      <div class="p-6 space-y-4">
+        <div class="relative z-10 flex items-center gap-4">
+          <div
+            class="w-20 h-20 rounded-2xl bg-slate-200 shrink-0 -mt-12 border-4 border-white"
+          ></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-5 bg-slate-200 rounded w-1/3"></div>
+            <div class="h-3.5 bg-slate-100 rounded w-1/4"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="h-20 rounded-2xl bg-slate-100"></div>
+          <div class="h-20 rounded-2xl bg-slate-100"></div>
+          <div class="h-20 rounded-2xl bg-slate-100"></div>
+        </div>
+      </div>
+    </div>
+  } @else if (notFound()) {
+    <div class="bg-white rounded-3xl border border-gray-100 p-10 text-center space-y-3">
+      <span class="material-symbols-sharp text-4xl text-slate-300">store_off</span>
+      <p class="text-sm font-semibold text-slate-700">لم يتم العثور على ملف المطعم</p>
+      <a
+        routerLink="/dashboard"
+        class="inline-block bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl"
+      >
+        العودة للرئيسية
+      </a>
+    </div>
+  } @else if (error()) {
+    <div class="bg-white rounded-3xl border border-gray-100 p-10 text-center space-y-3">
+      <span class="material-symbols-sharp text-4xl text-rose-400">error</span>
+      <p class="text-sm font-semibold text-slate-700">{{ error() }}</p>
+      <button
+        type="button"
+        (click)="load()"
+        class="bg-orange-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+      >
+        إعادة المحاولة
+      </button>
+    </div>
+  } @else if (profile(); as p) {
+    <!-- Hero card (cover + avatar + name + quick links) -->
+    <section class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+      <div
+        class="relative h-40 sm:h-52 bg-gradient-to-l from-orange-100 via-orange-50 to-slate-100"
+      >
+        @if (coverUrl()) {
+          <img
+            [src]="coverUrl()"
+            [alt]="'غلاف ' + displayName()"
+            (error)="coverBroken.set(true)"
+            class="w-full h-full object-cover"
+          />
+        } @else {
+          <div class="w-full h-full flex items-center justify-center text-orange-200">
+            <span class="material-symbols-sharp text-6xl">storefront</span>
+          </div>
+        }
+      </div>
+
+      <div class="relative z-10 px-5 sm:px-6 pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 sm:-mt-12">
+          <div class="flex items-end gap-4 min-w-0">
+            <div
+              class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-4 border-white shadow-md overflow-hidden flex items-center justify-center shrink-0"
+            >
+              @if (avatarUrl()) {
+                <img
+                  [src]="avatarUrl()"
+                  [alt]="displayName()"
+                  (error)="avatarBroken.set(true)"
+                  class="w-full h-full object-contain"
+                />
+              } @else {
+                <span class="text-3xl font-bold text-orange-500">{{ initial() }}</span>
+              }
+            </div>
+
+            <div class="min-w-0 pb-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                  {{ displayName() }}
+                </h2>
+                @if (p.subscription; as sub) {
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                    [class]="
+                      sub.isActive
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                        : 'bg-slate-100 text-slate-500 border border-slate-200'
+                    "
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                    {{ sub.isActive ? 'اشتراك نشط' : 'غير نشط' }}
+                  </span>
+                }
+              </div>
+              @if (p.email?.trim()) {
+                <p class="text-sm text-slate-400 truncate mt-0.5 text-right" dir="ltr">
+                  {{ p.email }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              routerLink="/dashboard/menu/edit"
+              class="bg-orange-500 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl inline-flex items-center gap-1.5"
+            >
+              <span class="material-symbols-sharp text-[17px]">edit</span>
+              <span>تعديل المطعم</span>
+            </a>
+            <a
+              routerLink="/dashboard/albums"
+              class="bg-white border border-gray-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl inline-flex items-center gap-1.5"
+            >
+              <span class="material-symbols-sharp text-[17px] text-slate-500">photo_library</span>
+              <span>الألبومات</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Contact & basic info -->
+      <section
+        class="lg:col-span-2 bg-white rounded-3xl border border-gray-100 shadow-sm p-5 sm:p-6 space-y-4"
+      >
+        <header class="flex items-center gap-3">
+          <span
+            class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
+          >
+            <span class="material-symbols-sharp text-[20px]">contact_phone</span>
+          </span>
+          <h3 class="text-[15px] font-semibold text-slate-900">بيانات التواصل</h3>
+        </header>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-slate-50 p-4 min-w-0 sm:col-span-2">
+            <dt class="text-xs text-slate-500">الاسم</dt>
+            <dd class="mt-1 text-sm font-semibold text-slate-800 break-words">
+              {{ p.name?.trim() || 'غير محدد' }}
+            </dd>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 p-4 min-w-0">
+            <dt class="text-xs text-slate-500">البريد الإلكتروني</dt>
+            <dd class="mt-1 text-sm font-semibold text-slate-800 truncate text-right" dir="ltr">
+              @if (p.email?.trim()) {
+                <a [href]="'mailto:' + p.email" class="text-slate-800">{{ p.email }}</a>
+              } @else {
+                <span class="text-slate-400 font-medium">غير محدد</span>
+              }
+            </dd>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 p-4 min-w-0">
+            <dt class="text-xs text-slate-500">رقم الهاتف</dt>
+            <dd class="mt-1 text-sm font-semibold text-slate-800 truncate text-right" dir="ltr">
+              @if (p.phoneNumber?.trim()) {
+                <a [href]="'tel:' + p.phoneNumber" class="text-slate-800">{{ p.phoneNumber }}</a>
+              } @else {
+                <span class="text-slate-400 font-medium">غير محدد</span>
+              }
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Subscription summary -->
+      <section
+        class="bg-white rounded-3xl border border-gray-100 shadow-sm p-5 sm:p-6 flex flex-col gap-4"
+      >
+        <header class="flex items-center gap-3">
+          <span
+            class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
+          >
+            <span class="material-symbols-sharp text-[20px]">workspace_premium</span>
+          </span>
+          <h3 class="text-[15px] font-semibold text-slate-900">الاشتراك</h3>
+        </header>
+
+        @if (p.subscription; as sub) {
+          <div class="space-y-3 flex-1">
+            <div class="rounded-2xl bg-slate-50 p-4">
+              <p class="text-xs text-slate-500">نوع الباقة</p>
+              <p class="mt-1 text-sm font-bold text-slate-900">
+                {{ sub.type?.trim() || 'غير محدد' }}
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-slate-50 p-4">
+              <p class="text-xs text-slate-500">الأيام المتبقية</p>
+              @if (sub.remainingDays != null) {
+                <p class="mt-1 text-2xl font-bold text-orange-500">
+                  <app-count-up [value]="sub.remainingDays" />
+                  <span class="text-sm font-semibold text-slate-500 ms-1">يوم</span>
+                </p>
+              } @else {
+                <p class="mt-1 text-sm font-medium text-slate-400">غير محدد</p>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="rounded-2xl bg-slate-50 p-4 text-center text-sm text-slate-400 flex-1">
+            لا توجد بيانات اشتراك حالياً
+          </div>
+        }
+
+        <a
+          routerLink="/dashboard/subscriptions"
+          class="bg-white border border-gray-200 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl text-center"
+        >
+          إدارة الاشتراك
+        </a>
+      </section>
+    </div>
+
+    <!-- Addresses -->
+    <section class="bg-white rounded-3xl border border-gray-100 shadow-sm p-5 sm:p-6 space-y-4">
+      <header class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span
+            class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0"
+          >
+            <span class="material-symbols-sharp text-[20px]">location_on</span>
+          </span>
+          <h3 class="text-[15px] font-semibold text-slate-900">العناوين</h3>
+        </div>
+        @if (addresses().length > 0) {
+          <span
+            class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-500"
+          >
+            {{ addresses().length }}
+          </span>
+        }
+      </header>
+
+      @if (addresses().length === 0) {
+        <div class="rounded-2xl border-[1.5px] border-dashed border-slate-200 p-6 text-center">
+          <span class="material-symbols-sharp text-3xl text-slate-300">location_off</span>
+          <p class="mt-1 text-sm font-semibold text-slate-500">لا توجد عناوين مسجلة</p>
+        </div>
+      } @else {
+        <ul class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          @for (addr of addresses(); track addr.id) {
+            <li
+              [style.--i]="$index"
+              class="motion-stagger flex items-start gap-3 rounded-2xl bg-slate-50 p-4"
+            >
+              <span class="material-symbols-sharp text-[20px] text-orange-500 shrink-0 mt-0.5"
+                >place</span
+              >
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-800 break-words">{{ addr.address }}</p>
+                <p class="text-xs text-slate-400 mt-0.5">#{{ addr.id }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

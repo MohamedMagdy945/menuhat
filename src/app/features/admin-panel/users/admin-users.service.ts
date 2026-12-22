@@ -81,9 +81,17 @@ export class AdminUsersService {
     return this._http.post(ADMIN_API_ENDPOINTS.addUser, payload);
   }
 
-  /** PUT /Admin/UpdateUser/{id} */
-  updateUser(id: number, payload: AdminUpdateUserRequest): Observable<unknown> {
-    return this._http.put(`${ADMIN_API_ENDPOINTS.updateUser}/${id}`, payload);
+  /** PUT /Admin/UpdateUser/{id}?addressId= */
+  updateUser(
+    id: number,
+    payload: AdminUpdateUserRequest,
+    addressId?: number | null,
+  ): Observable<unknown> {
+    let params = new HttpParams();
+    if (addressId != null && Number.isInteger(addressId) && addressId > 0) {
+      params = params.set('addressId', addressId);
+    }
+    return this._http.put(`${ADMIN_API_ENDPOINTS.updateUser}/${id}`, payload, { params });
   }
 
   /** DELETE /Admin/DeleteUser/{id} */

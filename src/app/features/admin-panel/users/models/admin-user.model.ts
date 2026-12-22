@@ -14,6 +14,7 @@ export interface AdminUser {
   city_Ar: string | null;
   city_En: string | null;
   address: string | null;
+  addressId?: number | null;
   mobile: string | null;
   insertDate: string | null;
   photoURL: string | null;
