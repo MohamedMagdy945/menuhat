@@ -263,8 +263,8 @@
         </button>
       </div>
     } @else if (isLoadingAlbums()) {
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        @for (i of [1, 2, 3]; track i) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (i of [1, 2, 3, 4]; track i) {
           <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden animate-pulse">
             <div class="aspect-[16/10] bg-slate-100"></div>
             <div class="p-4 space-y-2">
@@ -276,7 +276,7 @@
       </div>
     } @else {
       <div
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         animate.enter="motion-fade-in"
       >
         @for (album of albums(); track album.id) {

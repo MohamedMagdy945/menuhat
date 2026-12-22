@@ -206,14 +206,15 @@ export class OwnerAlbumsComponent {
 
     this._albumsRequest = this._albumsService.getAlbumsByMenu(id).subscribe({
       next: (list) => {
+        const customAlbums = list.filter((a) => a.albumType === 0);
         this.brokenThumbs.set(new Set());
-        this.albums.set(list);
+        this.albums.set(customAlbums);
         this.selectedAlbumIds.update((set) => {
-          const valid = new Set(list.map((a) => a.id));
+          const valid = new Set(customAlbums.map((a) => a.id));
           return new Set([...set].filter((aid) => valid.has(aid)));
         });
         const currentId = this.activeAlbumId();
-        if (currentId !== null && !list.some((a) => a.id === currentId)) {
+        if (currentId !== null && !customAlbums.some((a) => a.id === currentId)) {
           this.backToAlbums();
         }
         this.isLoadingAlbums.set(false);

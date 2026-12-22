@@ -115,7 +115,7 @@
         <p class="text-xs text-slate-400">اضغط على "إضافة صور" لرفع صور جديدة</p>
       </div>
     } @else {
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
         @for (path of images(); track path) {
           <div
             [style.--i]="$index"
@@ -261,8 +261,8 @@
         </button>
       </div>
     } @else if (isLoadingAlbums()) {
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        @for (i of [1, 2, 3]; track i) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (i of [1, 2, 3, 4]; track i) {
           <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden animate-pulse">
             <div class="aspect-[16/10] bg-slate-100"></div>
             <div class="p-4 space-y-2">
@@ -274,7 +274,7 @@
       </div>
     } @else {
       <div
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
         animate.enter="motion-fade-in"
       >
         @for (album of albums(); track album.id) {
@@ -285,7 +285,7 @@
             (click)="openAlbum(album)"
             (keydown.enter)="openAlbum(album)"
             (keydown.space)="$event.preventDefault(); openAlbum(album)"
-            class="motion-stagger bg-white rounded-2xl border overflow-hidden shadow-sm cursor-pointer flex flex-col focus-visible:outline-2 focus-visible:outline-orange-300"
+            class="motion-stagger bg-white rounded-2xl border overflow-hidden shadow-xs cursor-pointer flex flex-col focus-visible:outline-2 focus-visible:outline-orange-300"
             [class]="
               selectedAlbumIds().has(album.id)
                 ? 'border-orange-500 ring-2 ring-orange-200'

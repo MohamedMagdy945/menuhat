@@ -54,7 +54,7 @@ export class DashboardSidebarComponent {
     { id: 'menu', label: 'المنيو', icon: 'menu_book', route: '/dashboard/menu' },
     {
       id: 'albums',
-      label: 'ألبومات الصور',
+      label: 'ألبومات',
       icon: 'photo_library',
       route: '/dashboard/albums',
     },

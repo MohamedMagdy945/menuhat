@@ -190,16 +190,17 @@ export class RestaurantAlbumsSectionComponent {
 
     this._albumsRequest = this._albumsService.getAlbumsByMenu(menuId).subscribe({
       next: (list) => {
+        const customAlbums = list.filter((a) => a.albumType === 0);
         this.brokenThumbs.set(new Set());
-        this.albums.set(list);
-        this.store.albumsCount.set(list.length);
+        this.albums.set(customAlbums);
+        this.store.albumsCount.set(customAlbums.length);
         // Drop selections for albums that no longer exist.
         this.selectedAlbumIds.update((set) => {
-          const valid = new Set(list.map((a) => a.id));
+          const valid = new Set(customAlbums.map((a) => a.id));
           return new Set([...set].filter((id) => valid.has(id)));
         });
         const currentId = this.activeAlbumId();
-        if (currentId !== null && !list.some((a) => a.id === currentId)) {
+        if (currentId !== null && !customAlbums.some((a) => a.id === currentId)) {
           this.backToAlbums();
         }
         this.isLoadingAlbums.set(false);
